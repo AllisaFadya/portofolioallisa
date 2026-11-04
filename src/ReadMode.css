@@ -1,0 +1,1738 @@
+/* ============================================================
+   READ MODE COMPREHENSIVE STYLES
+   - Hero Wide Panel (Revamped, English, Rotating Frame, Typewriter)
+   - About Me Comic Section (Stats & Highlights)
+   - Shinchan Career Road (Scroll-Tracking Car & Bus Stops)
+   - Pokemon TCG Project Cards (Screenshot Gallery, Modal, Coming Soon)
+   - Enhanced Kasukabe Defense Force Skill Cards (Popup Modal)
+   - Dark Mode / Light Mode Adaptations
+   - Documentation Modal (Grayscale to Color Hover Effect)
+   ============================================================ */
+
+/* --- Top Presentation Progress Bar --- */
+.ppt-progress-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 6px;
+  background: rgba(0, 0, 0, 0.1);
+  z-index: 999;
+}
+.ppt-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #ed1c24, #ffda58, #22b14c, #1e22ce);
+  width: 0%;
+  transition: width 0.15s ease-out;
+  border-bottom: 2px solid #000;
+}
+
+/* --- Theme Toggle & Sound Toggle Pills --- */
+.theme-toggle-btn {
+  background: #f1f5f9;
+  border: 2.5px solid #000;
+  box-shadow: 3px 3px 0 #000;
+  border-radius: 30px;
+  padding: 6px 14px;
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+  user-select: none;
+  color: #000;
+}
+.dark .theme-toggle-btn {
+  background: #334155;
+  color: #fff;
+}
+.theme-toggle-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 4px 4px 0 #000;
+}
+
+.sound-toggle-btn {
+  background: #ffda58;
+  border: 2.5px solid #000;
+  box-shadow: 3px 3px 0 #000;
+  border-radius: 30px;
+  padding: 6px 14px;
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+  user-select: none;
+  color: #000;
+}
+.sound-toggle-btn:hover {
+  background: #fff;
+  transform: translateY(-2px);
+  box-shadow: 4px 4px 0 #000;
+}
+.sound-toggle-btn:active,
+.theme-toggle-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #000;
+}
+
+/* --- Floating PPT Remote / Slide Deck Navigator --- */
+.ppt-remote-nav {
+  position: fixed;
+  right: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border: 3px solid #000;
+  border-radius: 40px;
+  padding: 14px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 5px 5px 0 #000;
+  z-index: 95;
+  transition: all 0.3s ease;
+}
+.dark .ppt-remote-nav {
+  background: rgba(30, 41, 59, 0.95);
+  border-color: #000;
+}
+.ppt-remote-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid #000;
+  background: #f5e8c7;
+  color: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  box-shadow: 2px 2px 0 #000;
+  transition: all 0.15s ease;
+}
+.ppt-remote-btn:hover {
+  background: var(--kamen-red);
+  color: #fff;
+  transform: scale(1.1);
+}
+.ppt-dots-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  margin: 4px 0;
+}
+.ppt-dot-item {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #000;
+  background: #fff;
+  position: relative;
+  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.dark .ppt-dot-item {
+  background: #475569;
+}
+.ppt-dot-item:hover,
+.ppt-dot-item.active {
+  background: var(--kamen-blue);
+  transform: scale(1.35);
+  box-shadow: 0 0 0 2px #ffda58;
+}
+.ppt-dot-tooltip {
+  position: absolute;
+  right: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #000;
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.ppt-dot-item:hover .ppt-dot-tooltip {
+  opacity: 1;
+}
+
+/* ============================================================
+   STAGGERED CARD SCROLL REVEAL ANIMATION
+   ============================================================ */
+.scroll-reveal-card {
+  opacity: 0;
+  transform: translateY(35px) scale(0.96);
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--card-index, 0) * 0.08s);
+  will-change: opacity, transform;
+}
+.scroll-reveal-card.card-revealed {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Slide Section */
+.ppt-slide-section {
+  position: relative;
+  margin-top: 80px;
+  scroll-margin-top: 90px;
+}
+.ppt-slide-header {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.ppt-slide-indicator {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #555;
+  background: rgba(255, 255, 255, 0.85);
+  padding: 4px 12px;
+  border-radius: 12px;
+  border: 1.5px dashed #000;
+  box-shadow: 2px 2px 0 #000;
+}
+.dark .ppt-slide-indicator {
+  background: rgba(30, 41, 59, 0.85);
+  color: #cbd5e1;
+  border-color: #64748b;
+}
+
+/* ============================================================
+   1. HERO SECTION (REVAMPED, ENGLISH, ROTATING DOUBLE-BORDER & PARTICLES)
+   ============================================================ */
+.hero-wide-outer {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto 30px;
+  position: relative;
+}
+
+/* Floating Particles in Hero Background */
+.hero-particles-field {
+  position: absolute;
+  inset: -20px;
+  pointer-events: none;
+  z-index: 1;
+  overflow: visible;
+}
+.hero-particle {
+  position: absolute;
+  font-size: 1.2rem;
+  opacity: 0.7;
+  filter: drop-shadow(1px 1px 0 #000);
+  animation-duration: 4s;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+.hp-1 { top: 10%; left: 3%; color: #ed1c24; animation-name: floatParticle1; }
+.hp-2 { top: 80%; left: 8%; color: #ffda58; animation-name: floatParticle2; animation-delay: 0.5s; font-size: 1.5rem; }
+.hp-3 { top: 15%; right: 4%; color: #22b14c; animation-name: floatParticle1; animation-delay: 1.2s; }
+.hp-4 { top: 85%; right: 6%; color: #1e22ce; animation-name: floatParticle2; animation-delay: 1.8s; }
+.hp-5 { top: 45%; left: 48%; color: #f59e0b; animation-name: twinkleParticle; animation-delay: 0.8s; font-size: 1.4rem; }
+.hp-6 { top: 60%; right: 45%; color: #ec4899; animation-name: floatParticle1; animation-delay: 2.2s; }
+
+@keyframes floatParticle1 {
+  0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+  50% { transform: translateY(-16px) rotate(18deg) scale(1.15); }
+}
+@keyframes floatParticle2 {
+  0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+  50% { transform: translateY(18px) rotate(-22deg) scale(0.9); }
+}
+@keyframes twinkleParticle {
+  0%, 100% { opacity: 0.3; transform: scale(0.8) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.3) rotate(45deg); }
+}
+
+.hero-wide-card {
+  background: var(--card-bg);
+  border: 4px solid #000;
+  border-radius: 28px;
+  box-shadow: 8px 8px 0 #000;
+  padding: 40px;
+  position: relative;
+  z-index: 2;
+  border-top: 14px solid var(--kamen-blue);
+  overflow: hidden;
+  transition: background-color 0.3s ease;
+}
+.hero-wide-content {
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr;
+  gap: 36px;
+  align-items: center;
+}
+
+.hero-title {
+  font-size: 3.2rem;
+  line-height: 1.15;
+  color: var(--kamen-blue);
+  text-shadow: 2px 2px 0 #fff, 4px 4px 0 #000;
+}
+.dark .hero-title {
+  color: #60a5fa;
+  text-shadow: 2px 2px 0 #000, 4px 4px 0 #020617;
+}
+
+/* Animated Typewriter Subtitle */
+.hero-typewriter-container {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+}
+.hero-typewriter-text {
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--kamen-red);
+  background: #fff385;
+  padding: 2px 10px;
+  border-radius: 8px;
+  border: 2px solid #000;
+  box-shadow: 2px 2px 0 #000;
+  display: inline-block;
+}
+.dark .hero-typewriter-text {
+  background: #334155;
+  color: #facc15;
+  border-color: #64748b;
+}
+.hero-typewriter-cursor {
+  font-size: 1.4rem;
+  font-weight: 900;
+  margin-left: 4px;
+  color: var(--kamen-blue);
+  animation: blinkCursor 0.8s infinite;
+}
+@keyframes blinkCursor {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.hero-lead-text {
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.65;
+  color: #222;
+  margin-bottom: 20px;
+}
+.dark .hero-lead-text {
+  color: #e2e8f0;
+}
+
+/* Social Links Row in Hero */
+.hero-social-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.hero-social-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #fff;
+  color: #000;
+  border: 2px solid #000;
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 2.5px 2.5px 0 #000;
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.dark .hero-social-pill {
+  background: #1e293b;
+  color: #f8fafc;
+  border-color: #64748b;
+}
+.hero-social-pill:hover {
+  background: var(--kamen-yellow);
+  color: #000;
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 4px 4px 0 #000;
+}
+
+/* Photo Showcase: Rotating Double-Border & Glow Pulsing Effect */
+.hero-photo-showcase {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  padding: 16px;
+}
+.hero-photo-rotating-stage {
+  position: relative;
+  width: 270px;
+  height: 270px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Outer Rotating Double Dashed Ring */
+.hero-rotating-dashed-ring {
+  position: absolute;
+  inset: -10px;
+  border-radius: 38px;
+  border: 3.5px dashed #2563eb;
+  animation: spinOuterRing 18s linear infinite;
+  pointer-events: none;
+  transition: border-color 0.8s ease;
+}
+.theme-red .hero-rotating-dashed-ring {
+  border-color: #ed1c24;
+}
+
+@keyframes spinOuterRing {
+  100% { transform: rotate(360deg); }
+}
+
+/* Inner Photo Frame with Pulsing Glow */
+.hero-photo-inner-frame {
+  position: relative;
+  width: 260px;
+  height: 260px;
+  border-radius: 30px;
+  border: 5px solid #2563eb;
+  box-shadow: 0 0 25px rgba(37, 99, 235, 0.5), 6px 6px 0 #000;
+  overflow: hidden;
+  background: #ffda58;
+  transition: border-color 0.8s ease, box-shadow 0.8s ease;
+  animation: pulseGlowBlue 3s ease-in-out infinite;
+}
+.theme-red .hero-photo-inner-frame {
+  border-color: #ed1c24;
+  box-shadow: 0 0 25px rgba(237, 28, 36, 0.5), 6px 6px 0 #000;
+  animation: pulseGlowRed 3s ease-in-out infinite;
+}
+
+@keyframes pulseGlowBlue {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(37, 99, 235, 0.45), 6px 6px 0 #000;
+  }
+  50% {
+    box-shadow: 0 0 35px rgba(37, 99, 235, 0.8), 8px 8px 0 #000;
+  }
+}
+@keyframes pulseGlowRed {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(237, 28, 36, 0.45), 6px 6px 0 #000;
+  }
+  50% {
+    box-shadow: 0 0 35px rgba(237, 28, 36, 0.8), 8px 8px 0 #000;
+  }
+}
+
+/* Smooth Crossfade Images */
+.hero-crossfade-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 1s ease-in-out, transform 1s ease-in-out;
+}
+.hero-crossfade-img.is-visible {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+.hero-crossfade-img.is-hidden {
+  opacity: 0;
+  transform: scale(1.06);
+  pointer-events: none;
+}
+
+.hero-photo-badge {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  background: var(--kamen-red);
+  color: #ffda58;
+  border: 2px solid #000;
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  box-shadow: 2px 2px 0 #000;
+  transform: rotate(-3deg);
+  z-index: 10;
+}
+
+/* ============================================================
+   2. ABOUT ME SECTION (COMIC GRID, BIO & STAT BOXES)
+   ============================================================ */
+.about-me-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 24px;
+}
+.about-bio-card {
+  border-left: 10px solid var(--kamen-blue);
+  margin-bottom: 0;
+}
+.about-bio-text {
+  font-size: 1rem;
+  line-height: 1.7;
+  font-weight: 600;
+  color: #333;
+}
+.dark .about-bio-text {
+  color: #e2e8f0;
+}
+
+.about-tag-pill {
+  background: #fff;
+  color: #000;
+  border: 1.5px solid #000;
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  box-shadow: 1.5px 1.5px 0 #000;
+}
+.dark .about-tag-pill {
+  background: #334155;
+  color: #f1f5f9;
+  border-color: #64748b;
+}
+
+.about-stat-box {
+  background: var(--card-bg);
+  padding: 20px 16px;
+  margin-bottom: 0;
+  border-top: 8px solid #ffda58;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.stat-emoji {
+  font-size: 1.8rem;
+  margin-bottom: 4px;
+}
+.stat-number {
+  font-family: var(--font-heading);
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--kamen-blue);
+}
+.dark .stat-number {
+  color: #38bdf8;
+}
+.stat-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #666;
+  margin-top: 4px;
+  line-height: 1.3;
+}
+.dark .stat-label {
+  color: #94a3b8;
+}
+
+/* ============================================================
+   3. CAREER JOURNEY ROAD WITH ANIMATED SHINCHAN CAR
+   ============================================================ */
+.career-road-container {
+  position: relative;
+  margin-top: 30px;
+}
+.road-sign-banner {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+.road-sign-post {
+  background: #1e3a8a;
+  color: #fde047;
+  border: 3px solid #000;
+  border-radius: 14px;
+  padding: 8px 20px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.95rem;
+  box-shadow: 4px 4px 0 #000;
+  letter-spacing: 0.5px;
+  text-align: center;
+}
+
+/* Center Road Line */
+.road-timeline-line {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  margin-top: 20px;
+}
+.road-timeline-line::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 28px;
+  background: #475569;
+  border-left: 3px solid #000;
+  border-right: 3px solid #000;
+  transform: translateX(-50%);
+  border-radius: 14px;
+}
+.road-timeline-line::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 3px;
+  background: repeating-linear-gradient(
+    180deg,
+    #facc15 0,
+    #facc15 16px,
+    transparent 16px,
+    transparent 32px
+  );
+  transform: translateX(-50%);
+}
+
+/* Traveling Shinchan Car that tracks scroll */
+.traveling-shinchan-car {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 15;
+  pointer-events: auto;
+  transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.shinchan-car-vehicle {
+  position: relative;
+  cursor: pointer;
+  animation: carCruiseBounce 0.6s ease-in-out infinite alternate;
+  transition: transform 0.2s;
+}
+.shinchan-car-vehicle:hover {
+  transform: scale(1.1);
+}
+.shinchan-car-vehicle.is-honking {
+  animation: carHonkShake 0.4s ease-in-out;
+}
+@keyframes carCruiseBounce {
+  from { transform: translateY(-2px); }
+  to { transform: translateY(2px); }
+}
+@keyframes carHonkShake {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.15) rotate(-4deg); }
+  75% { transform: scale(1.15) rotate(4deg); }
+}
+
+.car-body-wrap {
+  position: relative;
+  display: inline-block;
+}
+.car-wheel {
+  animation: wheelSpin 0.5s linear infinite;
+  transform-origin: center;
+}
+.wheel-left { transform-origin: 38px 48px; }
+.wheel-right { transform-origin: 92px 48px; }
+
+@keyframes wheelSpin {
+  100% { transform: rotate(360deg); }
+}
+
+.exhaust-cloud {
+  position: absolute;
+  left: -18px;
+  bottom: 12px;
+  font-size: 1.2rem;
+  animation: puffExhaust 0.8s ease-out infinite;
+  opacity: 0.8;
+}
+@keyframes puffExhaust {
+  0% { transform: scale(0.6) translateX(10px); opacity: 0; }
+  50% { opacity: 1; }
+  100% { transform: scale(1.4) translateX(-15px); opacity: 0; }
+}
+
+.shinchan-speech-bubble {
+  position: absolute;
+  top: -24px;
+  right: -20px;
+  background: #fff;
+  color: #000;
+  border: 2px solid #000;
+  border-radius: 12px;
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  box-shadow: 2px 2px 0 #000;
+  white-space: nowrap;
+}
+
+/* Road Milestones */
+.road-milestone-item {
+  display: grid;
+  grid-template-columns: 1fr 60px 1fr;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+.road-milestone-item.milestone-left .road-station-card {
+  grid-column: 1;
+}
+.road-milestone-item.milestone-left .road-station-pin {
+  grid-column: 2;
+}
+.road-milestone-item.milestone-right .road-station-pin {
+  grid-column: 2;
+}
+.road-milestone-item.milestone-right .road-station-card {
+  grid-column: 3;
+}
+
+.road-station-pin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.station-pole {
+  width: 4px;
+  height: 24px;
+  background: #000;
+}
+.station-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #ffda58;
+  border: 3px solid #000;
+  box-shadow: 2px 2px 0 #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+}
+.station-num {
+  background: #ed1c24;
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 10px;
+  border: 1.5px solid #000;
+  margin-top: 4px;
+  white-space: nowrap;
+}
+
+.road-station-card {
+  background: var(--card-bg);
+  border: var(--comic-border);
+  border-radius: 20px;
+  box-shadow: 6px 6px 0 #000;
+  padding: 24px;
+  transition: transform 0.2s ease;
+}
+.road-station-card:hover {
+  transform: translateY(-4px);
+}
+.station-badge {
+  background: #ffe4e6;
+  color: #9f1239;
+  border: 1.5px solid #000;
+  border-radius: 12px;
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.station-period-pill {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1.5px solid #000;
+  border-radius: 12px;
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.dark .station-period-pill {
+  background: #334155;
+  color: #e2e8f0;
+}
+
+.station-role-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin: 8px 0 2px;
+}
+.station-company-name {
+  font-size: 0.88rem;
+  margin-bottom: 12px;
+}
+
+.station-comic-bubble {
+  background: #f8fafc;
+  border: 2px solid #000;
+  border-radius: 14px;
+  padding: 12px;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  margin-bottom: 12px;
+}
+.dark .station-comic-bubble {
+  background: #0f172a;
+}
+
+.station-highlights-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.station-highlight-pill {
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ============================================================
+   4. ENHANCED SKILL CARDS & FULL DETAIL MODAL
+   ============================================================ */
+.enhanced-skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 24px;
+  margin-top: 26px;
+}
+.enhanced-skill-card {
+  height: 380px;
+  cursor: pointer;
+  background: var(--card-bg);
+  border: 3.5px solid #000;
+  border-radius: 22px;
+  box-shadow: 6px 6px 0 #000;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.enhanced-skill-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 8px 8px 0 #000;
+}
+
+.tone-kazama { border-top: 10px solid var(--kamen-blue) !important; }
+.tone-shin { border-top: 10px solid var(--kamen-red) !important; }
+.tone-bo { border-top: 10px solid #ca8a04 !important; }
+.tone-nene { border-top: 10px solid var(--kamen-green) !important; }
+
+.skill-char-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.skill-char-tag {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #555;
+  text-transform: uppercase;
+}
+.dark .skill-char-tag {
+  color: #cbd5e1;
+}
+.skill-rank-badge {
+  background: #ffda58;
+  color: #000;
+  border: 1.5px solid #000;
+  border-radius: 6px;
+  padding: 1px 6px;
+  font-size: 0.65rem;
+  font-weight: 900;
+  box-shadow: 1.5px 1.5px 0 #000;
+}
+
+.skill-char-avatar-stage {
+  height: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin: 10px 0;
+}
+.skill-char-emoji {
+  font-size: 4.2rem;
+  filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, 0.2));
+  transition: transform 0.3s;
+}
+.enhanced-skill-card:hover .skill-char-emoji {
+  transform: scale(1.12) rotate(4deg);
+}
+
+.skill-3d-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+.skill-power-bar-wrap {
+  margin-bottom: 12px;
+}
+.skill-bar-track {
+  height: 10px;
+  background: #e2e8f0;
+  border: 2px solid #000;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.15);
+}
+.skill-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ffda58, #ed1c24);
+  border-radius: 10px;
+  transition: width 1s ease-in-out;
+}
+
+.skill-chips-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  margin-bottom: 10px;
+}
+.skill-pill-chip {
+  background: var(--card-bg);
+  border: 1.5px solid #000;
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.skill-flip-prompt {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #666;
+  text-align: center;
+}
+.dark .skill-flip-prompt {
+  color: #cbd5e1;
+}
+
+/* ============================================================
+   5. POKEMON PROJECT TCG CARDS & COMING SOON PLACEHOLDER
+   ============================================================ */
+.pokemon-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+  gap: 26px;
+  margin-top: 24px;
+}
+
+.pokemon-card-container {
+  height: 520px;
+  perspective: 1200px;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.pokemon-card-container:hover {
+  transform: translateY(-8px) scale(1.02);
+}
+
+.pokemon-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  border-radius: 20px;
+}
+.pokemon-card-container.is-flipped .pokemon-card-inner {
+  transform: rotateY(180deg);
+}
+
+.pokemon-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.pokemon-front {
+  background: linear-gradient(135deg, #fef08a 0%, #fde047 50%, #eab308 100%);
+  border: 3.5px solid #000;
+  box-shadow: 6px 6px 0 #000, 0 0 20px var(--card-glow, rgba(250, 204, 21, 0.4));
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- Pokemon Back Face --- */
+.pokemon-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+  border: 3.5px solid #000;
+  box-shadow: 6px 6px 0 #000, 0 0 20px rgba(59, 130, 246, 0.4);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+}
+.pokemon-back-frame {
+  background: #0f172a;
+  border: 2px solid #fbbf24;
+  border-radius: 12px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  color: #fff;
+  position: relative;
+}
+.pokemon-back-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px dashed rgba(251, 191, 36, 0.4);
+  padding-bottom: 6px;
+}
+.tcg-badge {
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  color: #fbbf24;
+}
+.pokemon-type-pill {
+  padding: 2px 7px;
+  border-radius: 12px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: #fff;
+  border: 1px solid #fff;
+}
+.pokemon-back-hero {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+.back-emoji-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #fbbf24;
+  border: 2px solid #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+  flex-shrink: 0;
+}
+.pokemon-back-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.2;
+}
+.box-title {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #fbbf24;
+  margin-bottom: 3px;
+}
+.pokemon-back-desc-box {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 7px 9px;
+  margin-top: 8px;
+}
+.pokemon-back-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+.pokemon-github-btn {
+  background: #111;
+  color: #fff;
+  border: 2px solid #fff;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 #000;
+  transition: all 0.15s;
+}
+.pokemon-github-btn:hover {
+  background: var(--kamen-blue);
+  transform: translateY(-2px);
+}
+.pokemon-details-btn {
+  background: #ffda58;
+  color: #000;
+  border: 2px solid #000;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  flex: 1;
+  justify-content: center;
+  box-shadow: 2px 2px 0 #000;
+  transition: all 0.15s;
+}
+.pokemon-details-btn:hover {
+  background: #fff;
+  transform: translateY(-2px);
+}
+.pokemon-flipback-btn {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  border: 1.5px solid #fff;
+  border-radius: 8px;
+  padding: 6px 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pokemon-flipback-btn:hover {
+  background: #fff;
+  color: #000;
+}
+
+.holo-sheen {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at var(--holo-x, 50%) var(--holo-y, 50%),
+    rgba(255, 255, 255, 0.5) 0%,
+    rgba(255, 255, 255, 0) 55%
+  );
+  pointer-events: none;
+  z-index: 5;
+  mix-blend-mode: overlay;
+}
+
+.pokemon-frame {
+  background: #fff;
+  border: 2px solid #000;
+  border-radius: 14px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  position: relative;
+  overflow: hidden;
+}
+.dark .pokemon-frame {
+  background: #1e293b;
+  color: #fff;
+}
+
+.pokemon-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #000;
+  padding-bottom: 4px;
+}
+.pokemon-stage-tag {
+  font-size: 0.58rem;
+  font-weight: 900;
+  color: #777;
+  text-transform: uppercase;
+  display: block;
+}
+.dark .pokemon-stage-tag {
+  color: #cbd5e1;
+}
+.pokemon-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #000;
+  line-height: 1.1;
+}
+.dark .pokemon-title {
+  color: #fff;
+}
+.pokemon-header-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.pokemon-hp {
+  font-size: 0.85rem;
+  font-weight: 900;
+  color: #ed1c24;
+}
+.pokemon-type-badge {
+  font-size: 1.1rem;
+}
+
+/* Screenshot / Mockup Window */
+.project-screenshot-window {
+  margin-top: 6px;
+  border: 2px solid #000;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f8fafc;
+  height: 168px;
+  display: flex;
+  flex-direction: column;
+}
+.browser-window-bar {
+  background: #e2e8f0;
+  border-bottom: 1.5px solid #000;
+  padding: 3px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.dark .browser-window-bar {
+  background: #334155;
+}
+.browser-dots {
+  display: flex;
+  gap: 3px;
+}
+.browser-dots .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1px solid #000;
+}
+.dot.red { background: #ef4444; }
+.dot.yellow { background: #facc15; }
+.dot.green { background: #22c55e; }
+
+.browser-url {
+  font-size: 0.58rem;
+  font-family: monospace;
+  color: #475569;
+}
+.dark .browser-url {
+  color: #cbd5e1;
+}
+.browser-tag {
+  font-size: 0.58rem;
+  font-weight: 800;
+  background: #fff;
+  border: 1px solid #000;
+  border-radius: 4px;
+  padding: 0 4px;
+  color: #000;
+}
+
+.screenshot-img-box {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+}
+.screenshot-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+.pokemon-card-container:hover .screenshot-img {
+  transform: scale(1.05);
+}
+
+.photo-caption-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  text-align: center;
+}
+
+/* In-Card Gallery Navigation Arrows & Dots */
+.gallery-nav-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  z-index: 10;
+  transition: background-color 0.15s ease;
+}
+.gallery-nav-arrow:hover {
+  background: #ed1c24;
+}
+.gallery-prev { left: 4px; }
+.gallery-next { right: 4px; }
+
+.gallery-dots-indicator {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  z-index: 10;
+}
+.gallery-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid #000;
+  padding: 0;
+}
+.gallery-dot.active {
+  background: #ffda58;
+  transform: scale(1.3);
+}
+
+.screenshot-mockup-stage {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px;
+}
+.mockup-big-icon {
+  font-size: 2.4rem;
+}
+.mockup-ui-lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.mockup-line {
+  height: 6px;
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 4px;
+}
+.mockup-badges {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+.mockup-badge {
+  background: #fff;
+  color: #000;
+  border: 1px solid #000;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 0.6rem;
+  font-weight: 800;
+}
+
+/* Pokemon Direct Card Bottom Actions */
+.pokemon-card-bottom-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+.pokemon-action-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 2px solid #000;
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 2px 2px 0 #000;
+  transition: all 0.15s ease;
+}
+.github-link-pill {
+  background: #111;
+  color: #fff;
+}
+.github-link-pill:hover {
+  background: var(--kamen-blue);
+  transform: translateY(-2px);
+}
+.detail-btn-pill {
+  background: #ffda58;
+  color: #000;
+}
+.detail-btn-pill:hover {
+  background: #fff;
+  transform: translateY(-2px);
+}
+
+/* Sparkles Burst Overlay */
+.pokemon-sparkles-overlay {
+  position: absolute;
+  inset: -15px;
+  pointer-events: none;
+  z-index: 50;
+  overflow: visible;
+}
+.pokemon-sparkles-overlay .sparkle {
+  position: absolute;
+  font-size: 1.5rem;
+  animation: burstSparkle 0.8s ease-out forwards;
+}
+.sparkle.s1 { top: 10%; left: 15%; animation-delay: 0s; }
+.sparkle.s2 { top: 20%; right: 15%; animation-delay: 0.1s; }
+.sparkle.s3 { bottom: 30%; left: 10%; animation-delay: 0.05s; }
+.sparkle.s4 { bottom: 15%; right: 20%; animation-delay: 0.15s; }
+.sparkle.s5 { top: 50%; left: 50%; animation-delay: 0.08s; }
+.sparkle.s6 { top: 5%; right: 40%; animation-delay: 0.12s; }
+
+@keyframes burstSparkle {
+  0% { transform: scale(0) rotate(0deg); opacity: 0; }
+  50% { transform: scale(1.4) rotate(90deg); opacity: 1; }
+  100% { transform: scale(0.6) rotate(180deg) translateY(-20px); opacity: 0; }
+}
+
+/* Coming Soon Placeholder Card (for uneven last row) */
+.pokemon-coming-soon-card {
+  height: 520px;
+}
+.coming-soon-dashed-box {
+  background: var(--card-bg);
+  border: 3.5px dashed #64748b;
+  border-radius: 20px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 20px;
+  text-align: center;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.coming-soon-dashed-box:hover {
+  transform: translateY(-6px);
+  border-color: var(--kamen-blue);
+}
+.coming-soon-sparkle-stars {
+  font-size: 1.2rem;
+  letter-spacing: 4px;
+  color: #f59e0b;
+}
+.coming-soon-icon-wrap {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: #fef08a;
+  border: 3px solid #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 16px 0;
+  box-shadow: 3px 3px 0 #000;
+  animation: pulseRocket 2s infinite ease-in-out;
+}
+@keyframes pulseRocket {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.1) rotate(8deg); }
+}
+.coming-soon-emoji {
+  font-size: 2.2rem;
+}
+.coming-soon-title {
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--kamen-blue);
+  margin-bottom: 8px;
+}
+.dark .coming-soon-title {
+  color: #38bdf8;
+}
+.coming-soon-desc {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: #64748b;
+  margin-bottom: 20px;
+  max-width: 220px;
+}
+.dark .coming-soon-desc {
+  color: #94a3b8;
+}
+
+.coming-soon-animated-dots {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.anim-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--kamen-red);
+  border: 1.5px solid #000;
+  animation: dotBlink 1.4s infinite ease-in-out both;
+}
+.dot-1 { animation-delay: -0.32s; }
+.dot-2 { animation-delay: -0.16s; }
+.dot-3 { animation-delay: 0s; }
+
+@keyframes dotBlink {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+  40% { transform: scale(1.3); opacity: 1; }
+}
+
+.coming-soon-footer-badge {
+  background: #ffda58;
+  color: #000;
+  font-size: 0.68rem;
+  font-weight: 900;
+  padding: 4px 12px;
+  border: 2px solid #000;
+  border-radius: 20px;
+  box-shadow: 2px 2px 0 #000;
+}
+
+/* ============================================================
+   6. DOCUMENTATION MODAL (GRAYSCALE TO COLOR HOVER)
+   ============================================================ */
+.modal-photos-scroll-container {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding: 10px 4px 16px;
+}
+.modal-photo-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  filter: grayscale(100%);
+  transform: scale(0.96);
+  cursor: pointer;
+}
+.modal-photo-item:hover {
+  filter: grayscale(0%);
+  transform: scale(1.05);
+  box-shadow: 0 0 20px rgba(237, 28, 36, 0.4), 0 0 12px rgba(255, 218, 88, 0.6);
+  border-radius: 14px;
+}
+.modal-photo-img {
+  height: 220px;
+  border-radius: 12px;
+  border: 3px solid #000;
+  box-shadow: 4px 4px 0 #000;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+.modal-photo-caption {
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin-top: 8px;
+  background: #fef08a;
+  color: #000;
+  padding: 3px 10px;
+  border-radius: 8px;
+  border: 1px solid #000;
+}
+
+/* Modal Image Gallery inside Project Detail Modal */
+.modal-gallery-container {
+  position: relative;
+}
+.modal-gallery-caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+}
+.modal-gallery-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.modal-gallery-nav:hover {
+  background: var(--kamen-red);
+}
+.modal-gallery-prev { left: 8px; }
+.modal-gallery-next { right: 8px; }
+
+.modal-gallery-dots {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  z-index: 10;
+}
+.modal-gdot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid #000;
+  padding: 0;
+  cursor: pointer;
+}
+.modal-gdot.active {
+  background: #ffda58;
+  transform: scale(1.4);
+}
+
+/* ============================================================
+   7. LIGHTBOX IMAGE VIEWER
+   ============================================================ */
+.lightbox-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(8px);
+  z-index: 20000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.lightbox-content {
+  position: relative;
+  max-width: 90vw;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: modalSlideUpIn 0.25s ease-out;
+}
+.lightbox-image {
+  max-width: 100%;
+  max-height: 80vh;
+  object-fit: contain;
+  border-radius: 12px;
+  border: 3px solid #ffda58;
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+}
+.lightbox-caption {
+  margin-top: 10px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 4px 14px;
+  border-radius: 20px;
+}
+.lightbox-close-btn {
+  position: absolute;
+  top: -16px;
+  right: -16px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--kamen-red);
+  color: #fff;
+  border: 2px solid #fff;
+  font-size: 1.1rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ============================================================
+   RESPONSIVE OVERRIDES
+   ============================================================ */
+@media (max-width: 900px) {
+  .hero-wide-content {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  .hero-photo-showcase {
+    order: -1;
+  }
+  .about-me-grid {
+    grid-template-columns: 1fr;
+  }
+  .ppt-remote-nav {
+    display: none;
+  }
+  .road-timeline-line::before,
+  .road-timeline-line::after {
+    left: 28px;
+    transform: none;
+  }
+  .traveling-shinchan-car {
+    left: 28px;
+    transform: translateX(-50%) scale(0.85);
+  }
+  .road-milestone-item {
+    display: flex;
+    flex-direction: column;
+    padding-left: 65px;
+  }
+  .road-milestone-item .road-station-pin {
+    position: absolute;
+    left: 4px;
+    top: 20px;
+  }
+  .road-milestone-item .road-station-card {
+    width: 100%;
+  }
+}

@@ -1,0 +1,1270 @@
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import {
+  experiences,
+  projects,
+  skillSets,
+  PAJAMA_SHAPES,
+} from "./data/portfolio";
+import PokemonProjectCard from "./components/PokemonProjectCard";
+import CareerJourneyRoad from "./components/CareerJourneyRoad";
+import EnhancedSkillCards from "./components/EnhancedSkillCards";
+import CustomCursor from "./components/CustomCursor";
+import GithubIcon from "./components/GithubIcon";
+import { playClickSound } from "./utils/audio";
+import "./ReadMode.css";
+import {
+  Volume2,
+  VolumeX,
+  Sparkles,
+  ChevronDown,
+  ChevronUp,
+  FolderGit2,
+  Send,
+  CheckCircle,
+  ChevronLeft,
+  ChevronRight,
+  Heart,
+} from "lucide-react";
+
+/* --- Social Icons as pure inline SVGs (v1.65 safe) --- */
+function LinkedInSvg({ size = 18, className = "" }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+      <rect x="2" y="9" width="4" height="12" />
+      <circle cx="4" cy="4" r="2" />
+    </svg>
+  );
+}
+
+function InstagramSvg({ size = 18, className = "" }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+    </svg>
+  );
+}
+
+function MailSvg({ size = 18, className = "" }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect width="20" height="16" x="2" y="4" rx="2" />
+      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+    </svg>
+  );
+}
+
+function SunSvg({ size = 16, className = "" }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2" />
+      <path d="M12 20v2" />
+      <path d="m4.93 4.93 1.41 1.41" />
+      <path d="m17.66 17.66 1.41 1.41" />
+      <path d="M2 12h2" />
+      <path d="M20 12h2" />
+      <path d="m6.34 17.66-1.41 1.41" />
+      <path d="m19.07 4.93-1.41 1.41" />
+    </svg>
+  );
+}
+
+function MoonSvg({ size = 16, className = "" }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+    </svg>
+  );
+}
+
+/* --- Shinchan Pajama Pattern Background --- */
+function PajamaBackground() {
+  return (
+    <div className="pajama-bg" aria-hidden="true">
+      {PAJAMA_SHAPES.map((item, idx) => (
+        <div
+          key={idx}
+          className="pajama-shape"
+          style={{
+            top: item.top,
+            left: item.left,
+            transform: `rotate(${item.rot}deg)`,
+          }}
+        >
+          {item.type === "circle" && (
+            <svg width="68" height="68" viewBox="0 0 70 70">
+              <path
+                d="M35,6 C53,5 64,18 64,35 C64,53 51,64 35,64 C18,64 6,52 6,35 C6,17 19,7 35,6 Z"
+                fill="#76E05B"
+                stroke="#1E1E1E"
+                strokeWidth="3"
+              />
+            </svg>
+          )}
+          {item.type === "square" && (
+            <svg width="68" height="68" viewBox="0 0 70 70">
+              <path
+                d="M14,12 L57,14 C60,14 61,16 60,19 L56,57 C55,59 53,60 50,60 L12,56 C10,55 9,53 10,50 L12,15 C12,13 13,12 14,12 Z"
+                fill="#FFDA58"
+                stroke="#1E1E1E"
+                strokeWidth="3"
+              />
+            </svg>
+          )}
+          {item.type === "triangle" && (
+            <svg width="72" height="72" viewBox="0 0 70 70">
+              <path
+                d="M34,8 L63,56 C64,58 63,60 60,60 L10,57 C7,57 6,55 8,52 L31,9 C32,7 33,7 34,8 Z"
+                fill="#FA5C5C"
+                stroke="#1E1E1E"
+                strokeWidth="3"
+              />
+            </svg>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// 6 Slides Navigation metadata (Education removed, About Me added)
+const SLIDES = [
+  { id: "home", num: "01", label: "Intro" },
+  { id: "about", num: "02", label: "About Me" },
+  { id: "experience", num: "03", label: "Career Road" },
+  { id: "skills", num: "04", label: "Skills" },
+  { id: "projects", num: "05", label: "Projects" },
+  { id: "contact", num: "06", label: "Contact" },
+];
+
+const TYPEWRITER_PHRASES = [
+  "Web Developer & Data Analyst",
+  "Laravel & PHP Specialist",
+  "React & Modern UI Builder",
+  "Python & R Data Modeler",
+];
+
+export default function ReadMode() {
+  const [selectedExperience, setSelectedExperience] = useState(null);
+  const [selectedProject, setSelectedProject] = useState(null);
+  const [lightboxImg, setLightboxImg] = useState(null);
+  const [modalPhotoIdx, setModalPhotoIdx] = useState(0);
+
+  const [filter, setFilter] = useState("all");
+  const [toast, setToast] = useState("");
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [activeSlide, setActiveSlide] = useState("home");
+  const [scrollProgress, setScrollProgress] = useState(0);
+
+  // Dark Mode State
+  const [darkMode, setDarkMode] = useState(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("allisa_theme");
+      if (saved) return saved === "dark";
+      return window.matchMedia("(prefers-color-scheme: dark)").matches;
+    }
+    return false;
+  });
+
+  // Hero Photo Toggle (every 5 seconds)
+  const [heroPhotoIdx, setHeroPhotoIdx] = useState(0);
+  const HERO_PHOTOS = ["/photo/all1.jpeg", "/photo/all2.jpeg"];
+
+  // Typewriter effect state
+  const [typewriterText, setTypewriterText] = useState("");
+  const [phraseIdx, setPhraseIdx] = useState(0);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const toastTimer = useRef(null);
+
+  // Sync Dark Mode to DOM & localStorage
+  useEffect(() => {
+    if (darkMode) {
+      document.documentElement.classList.add("dark");
+      document.body.classList.add("dark");
+      localStorage.setItem("allisa_theme", "dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+      document.body.classList.remove("dark");
+      localStorage.setItem("allisa_theme", "light");
+    }
+  }, [darkMode]);
+
+  // Hero photo auto-switching every 5 seconds
+  useEffect(() => {
+    const photoTimer = setInterval(() => {
+      setHeroPhotoIdx((prev) => (prev === 0 ? 1 : 0));
+    }, 5000);
+    return () => clearInterval(photoTimer);
+  }, []);
+
+  // Typewriter hook logic
+  useEffect(() => {
+    const currentPhrase = TYPEWRITER_PHRASES[phraseIdx % TYPEWRITER_PHRASES.length];
+    let timer;
+
+    if (!isDeleting && typewriterText === currentPhrase) {
+      timer = setTimeout(() => setIsDeleting(true), 2200);
+    } else if (isDeleting && typewriterText === "") {
+      timer = setTimeout(() => {
+        setIsDeleting(false);
+        setPhraseIdx((prev) => prev + 1);
+      }, 300);
+    } else {
+      timer = setTimeout(
+        () => {
+          setTypewriterText((prev) =>
+            isDeleting
+              ? currentPhrase.substring(0, prev.length - 1)
+              : currentPhrase.substring(0, prev.length + 1)
+          );
+        },
+        isDeleting ? 45 : 85
+      );
+    }
+
+    return () => clearTimeout(timer);
+  }, [typewriterText, isDeleting, phraseIdx]);
+
+  // Project Filter list
+  const visibleProjects = useMemo(
+    () => projects.filter((p) => filter === "all" || p.group === filter),
+    [filter]
+  );
+
+  const showToast = (message) => {
+    setToast(message);
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(""), 2800);
+  };
+
+  // Scroll Progress and Section Observer
+  useEffect(() => {
+    const handleScroll = () => {
+      const totalScroll =
+        document.documentElement.scrollHeight - window.innerHeight;
+      if (totalScroll > 0) {
+        setScrollProgress((window.scrollY / totalScroll) * 100);
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    // Section Observer for slide indicator
+    const sectionObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const slideId = entry.target.getAttribute("id");
+            if (slideId) setActiveSlide(slideId);
+          }
+        });
+      },
+      { threshold: 0.2, rootMargin: "0px 0px -15% 0px" }
+    );
+
+    document.querySelectorAll(".ppt-slide-section").forEach((s) => {
+      sectionObserver.observe(s);
+    });
+
+    // Staggered Card Reveal Observer
+    const cardObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("card-revealed");
+          }
+        });
+      },
+      { threshold: 0.1, rootMargin: "0px 0px -50px 0px" }
+    );
+
+    const cards = document.querySelectorAll(".scroll-reveal-card");
+    cards.forEach((card) => cardObserver.observe(card));
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      sectionObserver.disconnect();
+      cardObserver.disconnect();
+    };
+  }, [filter]);
+
+  const currentSlideIndex = SLIDES.findIndex((s) => s.id === activeSlide);
+
+  const scrollToSlide = (slideId) => {
+    playClickSound(!soundEnabled);
+    const elem = document.getElementById(slideId);
+    if (elem) {
+      elem.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  const handlePrevSlide = () => {
+    const prevIdx = Math.max(0, currentSlideIndex - 1);
+    scrollToSlide(SLIDES[prevIdx].id);
+  };
+
+  const handleNextSlide = () => {
+    const nextIdx = Math.min(SLIDES.length - 1, currentSlideIndex + 1);
+    scrollToSlide(SLIDES[nextIdx].id);
+  };
+
+  const handleContact = (event) => {
+    event.preventDefault();
+    playClickSound(!soundEnabled);
+    const data = new FormData(event.currentTarget);
+    window.location.href = `mailto:allisafdy16@gmail.com?subject=${encodeURIComponent(
+      data.get("subject")
+    )}&body=${encodeURIComponent(
+      `Hello Allisa,\n\nMy name is ${data.get("name")}\nEmail: ${data.get("email")}\n\n${data.get("message")}`
+    )}`;
+    showToast("Opening your email client... ✉️");
+  };
+
+  const toggleSound = () => {
+    const next = !soundEnabled;
+    setSoundEnabled(next);
+    if (next) {
+      playClickSound(false);
+      showToast("Sound effects enabled! 🔊");
+    } else {
+      showToast("Sound effects muted 🔇");
+    }
+  };
+
+  const toggleDarkMode = () => {
+    playClickSound(!soundEnabled);
+    setDarkMode((prev) => !prev);
+    showToast(!darkMode ? "Dark mode activated 🌙" : "Light mode activated ☀️");
+  };
+
+  return (
+    <>
+      <CustomCursor />
+      <PajamaBackground />
+
+      {/* Slide Deck Scroll Progress Bar */}
+      <div className="ppt-progress-track" aria-hidden="true">
+        <div
+          className="ppt-progress-bar"
+          style={{ width: `${scrollProgress}%` }}
+        />
+      </div>
+
+      {/* Main Top Navigation */}
+      <div className="nav-wrap">
+        <nav className="nav">
+          <a
+            href="#home"
+            onClick={() => playClickSound(!soundEnabled)}
+            className="brand-logo-link"
+          >
+            <span>⭐ Allisa's</span>
+          </a>
+          <a href="#about" onClick={() => playClickSound(!soundEnabled)}>
+            About Me
+          </a>
+          <a href="#experience" onClick={() => playClickSound(!soundEnabled)}>
+            Career Road 🚗
+          </a>
+          <a href="#skills" onClick={() => playClickSound(!soundEnabled)}>
+            Skills
+          </a>
+          <a href="#projects" onClick={() => playClickSound(!soundEnabled)}>
+            Projects ⚡
+          </a>
+          <a href="#contact" onClick={() => playClickSound(!soundEnabled)}>
+            Contact
+          </a>
+
+          {/* Dark Mode Toggle */}
+          <button
+            type="button"
+            className="theme-toggle-btn"
+            onClick={toggleDarkMode}
+            title={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            aria-label="Toggle theme"
+          >
+            {darkMode ? (
+              <>
+                <SunSvg size={15} className="text-amber-300" />
+                <span>LIGHT</span>
+              </>
+            ) : (
+              <>
+                <MoonSvg size={15} className="text-blue-600" />
+                <span>DARK</span>
+              </>
+            )}
+          </button>
+
+          {/* Sound FX Toggle Pill */}
+          <button
+            type="button"
+            className="sound-toggle-btn"
+            onClick={toggleSound}
+            title={soundEnabled ? "Mute Sound FX" : "Unmute Sound FX"}
+          >
+            {soundEnabled ? (
+              <>
+                <Volume2 size={15} className="text-red-600" />
+                <span>FX ON</span>
+              </>
+            ) : (
+              <>
+                <VolumeX size={15} className="text-gray-500" />
+                <span>FX MUTE</span>
+              </>
+            )}
+          </button>
+        </nav>
+      </div>
+
+      {/* Floating Presentation Remote Nav */}
+      <aside className="ppt-remote-nav" aria-label="Slide Deck Remote">
+        <button
+          type="button"
+          className="ppt-remote-btn"
+          onClick={handlePrevSlide}
+          title="Previous Section (▲)"
+          disabled={currentSlideIndex <= 0}
+        >
+          <ChevronUp size={18} />
+        </button>
+
+        <div className="ppt-dots-list">
+          {SLIDES.map((slide) => (
+            <button
+              key={slide.id}
+              type="button"
+              className={`ppt-dot-item ${activeSlide === slide.id ? "active" : ""}`}
+              onClick={() => scrollToSlide(slide.id)}
+              aria-label={`${slide.num} · ${slide.label}`}
+            >
+              <span className="ppt-dot-tooltip">
+                {slide.num} · {slide.label}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          className="ppt-remote-btn"
+          onClick={handleNextSlide}
+          title="Next Section (▼)"
+          disabled={currentSlideIndex >= SLIDES.length - 1}
+        >
+          <ChevronDown size={18} />
+        </button>
+      </aside>
+
+      <div className="container">
+        {/* ================= 1. HERO SECTION (FULL ENGLISH & REVAMPED) ================= */}
+        <section className="ppt-slide-section hero-wide-outer" id="home">
+          {/* Floating animated background particles */}
+          <div className="hero-particles-field" aria-hidden="true">
+            <span className="hero-particle hp-1">✦</span>
+            <span className="hero-particle hp-2">★</span>
+            <span className="hero-particle hp-3">●</span>
+            <span className="hero-particle hp-4">◆</span>
+            <span className="hero-particle hp-5">✨</span>
+            <span className="hero-particle hp-6">▲</span>
+          </div>
+
+          <div className="hero-wide-card">
+            <div className="hero-wide-content">
+              {/* Text Column */}
+              <div>
+                <div className="flex flex-wrap items-center gap-2 mb-3">
+                  <span className="bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-200 border-2 border-black px-3 py-1 rounded-full text-xs font-bold shadow-[2px_2px_0_#000]">
+                    🟢 Open for Opportunities
+                  </span>
+                  <span className="bg-yellow-200 dark:bg-yellow-900 text-yellow-900 dark:text-yellow-100 border-2 border-black px-3 py-1 rounded-full text-xs font-bold shadow-[2px_2px_0_#000]">
+                    📍 Indonesia
+                  </span>
+                </div>
+
+                <h1 className="hero-title text-left mb-2">
+                  Hi!
+                  <br />
+                  I'm Allisa Fadya.
+                </h1>
+
+                {/* Animated Typewriter Subtitle */}
+                <div className="hero-typewriter-container mb-4">
+                  <span className="hero-typewriter-text">{typewriterText}</span>
+                  <span className="hero-typewriter-cursor">|</span>
+                </div>
+
+                <p className="hero-lead-text">
+                  Detail-oriented web developer and data analyst passionate about building
+                  reliable full-stack web applications and translating raw data into clear,
+                  actionable intelligence. Experienced with Laravel, PHP, React, MySQL,
+                  Python, and IT Application Support.
+                </p>
+
+                {/* Social Links Row (Inline SVGs) */}
+                <div className="hero-social-row mb-6">
+                  <a
+                    href="https://www.linkedin.com/in/allisafadya"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hero-social-pill"
+                    onClick={() => playClickSound(!soundEnabled)}
+                    title="Connect on LinkedIn"
+                  >
+                    <LinkedInSvg size={16} />
+                    <span>LinkedIn</span>
+                  </a>
+                  <a
+                    href="https://github.com/AllisaFadya"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hero-social-pill"
+                    onClick={() => playClickSound(!soundEnabled)}
+                    title="Follow on GitHub"
+                  >
+                    <GithubIcon size={16} />
+                    <span>GitHub</span>
+                  </a>
+                  <a
+                    href="https://www.instagram.com/from_allisa/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hero-social-pill"
+                    onClick={() => playClickSound(!soundEnabled)}
+                    title="Follow on Instagram"
+                  >
+                    <InstagramSvg size={16} />
+                    <span>Instagram</span>
+                  </a>
+                  <a
+                    href="mailto:allisafdy16@gmail.com"
+                    className="hero-social-pill"
+                    onClick={() => playClickSound(!soundEnabled)}
+                    title="Send Email"
+                  >
+                    <MailSvg size={16} />
+                    <span>Email</span>
+                  </a>
+                </div>
+
+                {/* CTA Action Buttons */}
+                <div className="flex flex-wrap gap-3">
+                  <a
+                    className="btn btn-chocobi"
+                    href="#projects"
+                    onClick={() => playClickSound(!soundEnabled)}
+                  >
+                    <FolderGit2 size={18} className="mr-2 inline" />
+                    Allisa's Card Projects ⚡
+                  </a>
+                  <a
+                    className="btn btn-shiro"
+                    href="#experience"
+                    onClick={() => playClickSound(!soundEnabled)}
+                  >
+                    <span>Career Journey Road 🚗💨</span>
+                  </a>
+                  <a
+                    className="btn btn-about-jump"
+                    href="#about"
+                    onClick={() => playClickSound(!soundEnabled)}
+                  >
+                    <span>About Me ↓</span>
+                  </a>
+                </div>
+              </div>
+
+              {/* Photo Frame Column: Auto-switching, rotating double border & glow */}
+              <div className="hero-photo-showcase">
+                <div
+                  className={`hero-photo-rotating-stage ${heroPhotoIdx === 0 ? "theme-blue" : "theme-red"
+                    }`}
+                >
+                  {/* Outer Rotating Double-border Ring */}
+                  <div className="hero-rotating-dashed-ring" aria-hidden="true" />
+
+                  {/* Inner Main Photo Frame with Glow Pulsing */}
+                  <div className="hero-photo-inner-frame">
+                    <img
+                      src={HERO_PHOTOS[0]}
+                      alt="Allisa Fadya "
+                      className={`hero-crossfade-img ${heroPhotoIdx === 0 ? "is-visible" : "is-hidden"
+                        }`}
+                    />
+                    <img
+                      src={HERO_PHOTOS[1]}
+                      alt="Allisa Fadya "
+                      className={`hero-crossfade-img ${heroPhotoIdx === 1 ? "is-visible" : "is-hidden"
+                        }`}
+                    />
+
+                    {/* Cute Shinchan badge */}
+                    <div className="hero-photo-badge">
+                      <span>{heroPhotoIdx === 0 ? "Allisa ✿" : "Hello! 💻"}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ================= 2. ABOUT ME SECTION ================= */}
+        <section className="ppt-slide-section" id="about">
+          <div className="ppt-slide-header">
+            <span className="ppt-slide-indicator">ALLISA'S PROFILE & ESSENCE</span>
+          </div>
+
+          <h2 className="section-title">About Me ✿</h2>
+          <p className="section-subtitle text-gray-700 dark:text-gray-300">
+            A closer look into my background, academic honors, technical passion, and what
+            drives me every day.
+          </p>
+
+          <div className="about-me-grid mt-6">
+            {/* Left Column: Bio Card */}
+            <article className="about-bio-card comic-panel scroll-reveal-card">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-12 h-12 rounded-full bg-yellow-300 border-2 border-black flex items-center justify-center text-2xl shadow-[2px_2px_0_#000]">
+                  👩‍💻
+                </div>
+                <div>
+                  <h3 className="font-comic text-2xl font-bold">Allisa Fadya </h3>
+                  <div className="flex flex-wrap items-center gap-2 mt-1">
+                    <span className="text-xs font-bold px-2.5 py-0.5 bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200 border border-black rounded-full">
+                      📍 Indonesia
+                    </span>
+                    <span className="text-xs font-bold px-2.5 py-0.5 bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200 border border-black rounded-full">
+                      🎓 S1 Informatics · GPA 3.88 / 4.00
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <p className="about-bio-text">
+                Detail-oriented and problem-solving Informatics graduate with a solid background
+                as an IT Helpdesk and Web Developer. Demonstrated technical proficiency
+                in database management, QA testing, and web-based application development.
+                Proven track record of troubleshooting technical issues, providing responsive
+                customer support in the medical industry, and processing data to drive strategic
+                decision-making. Highly adaptable and excellent communicator, with a strong commitment
+                to delivering efficient technical solutions to optimize organizational performance.
+              </p>
+
+              {/* Passions & Fun facts */}
+              <div className="about-fun-box mt-5 p-4 rounded-xl border-2 border-black bg-amber-50 dark:bg-slate-800">
+                <h4 className="font-comic text-sm font-bold text-amber-900 dark:text-amber-300 flex items-center gap-1.5 mb-2">
+                  <Heart size={16} className="text-red-500 fill-red-500" />
+                  Passions & Everyday Joys
+                </h4>
+                <p className="text-xs font-medium text-slate-700 dark:text-slate-300 leading-relaxed mb-3">
+                  I love solving intricate technical problems, designing clean and playful UIs,
+                  laughing at Shinchan episodes, sipping fresh coffee ☕, and embarking on Kasukabe
+                  adventures!
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  <span className="about-tag-pill">☕ Coffee & Code</span>
+                  <span className="about-tag-pill">🎨 Clean UI & UX</span>
+                  <span className="about-tag-pill">🧩 Algorithm Logic</span>
+                  <span className="about-tag-pill">🐶 Shiro & Shinchan</span>
+                  <span className="about-tag-pill">✨ Continuous Learner</span>
+                </div>
+              </div>
+            </article>
+
+            {/* Right Column: 3 Stat Boxes + Highlights */}
+            <div className="about-stats-column flex flex-col gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {/* Stat 1 */}
+                <div className="about-stat-box comic-panel text-center scroll-reveal-card">
+                  <div className="stat-emoji">🎓</div>
+                  <div className="stat-number">3.88 GPA</div>
+                  <div className="stat-label">Ahmad Dahlan University - Informatics </div>
+
+                </div>
+
+                {/* Stat 2 */}
+                <div className="about-stat-box comic-panel text-center scroll-reveal-card">
+                  <div className="stat-emoji">⚡</div>
+                  <div className="stat-number">10+ Projects</div>
+                  <div className="stat-label">Web Apps, Analytics & Academic Systems</div>
+                </div>
+
+                {/* Stat 3 */}
+                <div className="about-stat-box comic-panel text-center scroll-reveal-card">
+                  <div className="stat-emoji">💼</div>
+                  <div className="stat-number">5+ Work Exp</div>
+                  <div className="stat-label">Web Dev, Live Chat & Analyst</div>
+                </div>
+              </div>
+
+              {/* Quick Philosophy Banner */}
+              <div className="comic-panel p-5 bg-gradient-to-br from-yellow-100 to-amber-200 dark:from-slate-800 dark:to-slate-900 scroll-reveal-card">
+                <h4 className="font-comic text-lg font-bold mb-1.5 flex items-center gap-2 text-slate-900 dark:text-yellow-300">
+                  <Sparkles size={18} className="text-amber-600" />
+                  Core Engineering Commitment
+                </h4>
+                <p className="text-xs font-medium text-slate-800 dark:text-slate-200 leading-relaxed">
+                  "Writing maintainable code, validating logic with empirical testing, and
+                  building interfaces that delight human beings every single day."
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ================= 3. CAREER JOURNEY ROAD WITH ANIMATED SHINCHAN CAR ================= */}
+        <section className="ppt-slide-section" id="experience">
+          <div className="ppt-slide-header">
+            <span className="ppt-slide-indicator">CRUISING THROUGH PROFESSIONAL MILESTONES</span>
+          </div>
+
+          <h2 className="section-title">Allisa's Career Journey 🚗💨</h2>
+          <p className="section-subtitle text-gray-700 dark:text-gray-300">
+            Follow the Kasukabe Express route! Watch Shinchan's car glide smoothly down
+            the timeline!
+          </p>
+
+          <CareerJourneyRoad
+            experiences={experiences}
+            onOpenPhotos={(exp) => {
+              playClickSound(!soundEnabled);
+              setSelectedExperience(exp);
+            }}
+            soundEnabled={soundEnabled}
+          />
+        </section>
+
+        {/* ================= 4. SKILLS SECTION (MODAL POPUP) ================= */}
+        <section className="ppt-slide-section" id="skills">
+          <div className="ppt-slide-header">
+            <span className="ppt-slide-indicator">KASUKABE DEFENSE FORCE POWER</span>
+          </div>
+
+          <h2 className="section-title">Skills & Core Strengths ✨</h2>
+          <p className="section-subtitle text-gray-700 dark:text-gray-300">
+            Inspired by the Kasukabe Defense Force: system precision, interface creativity,
+            focused data exploration, and patient troubleshooting. Click any card to open
+            its full technical dossier modal!
+          </p>
+
+          <EnhancedSkillCards skillSets={skillSets} soundEnabled={soundEnabled} />
+        </section>
+
+        {/* ================= 5. POKEMON PROJECT TCG CARDS & GITHUB ================= */}
+        <section className="ppt-slide-section" id="projects">
+          <div className="ppt-slide-header">
+            <span className="ppt-slide-indicator">COLLECTOR'S TCG PROJECT DECK</span>
+          </div>
+
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <h2 className="section-title">
+                Project Vault: Pokemon TCG Edition ⚡
+              </h2>
+              <p className="section-subtitle text-gray-700 dark:text-gray-300">
+                Every software build and data research project presented as a collectible
+                holographic card! Click a card to open the complete interactive dossier.
+              </p>
+            </div>
+
+            {/* Direct GitHub Profile Link */}
+            <a
+              href="https://github.com/allisafdy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-chocobi inline-flex items-center gap-2 self-start md:self-auto shrink-0"
+              onClick={() => playClickSound(!soundEnabled)}
+              title="Visit Allisa's GitHub Profile"
+            >
+              <GithubIcon size={18} />
+              <span>Allisa's GitHub Profile ↗</span>
+            </a>
+          </div>
+
+          {/* Filter Pills */}
+          <div className="filter-row">
+            {[
+              { id: "all", label: "🌟 All Projects" },
+              { id: "web", label: "💻 Web Applications" },
+              { id: "data", label: "📊 Data Analytics & Scraping" },
+              { id: "research", label: "🔬 Research & DSS" },
+              { id: "support", label: "🩺 Support & QA" },
+            ].map((f) => (
+              <button
+                key={f.id}
+                className={`filter-btn ${filter === f.id ? "active" : ""}`}
+                onClick={() => {
+                  playClickSound(!soundEnabled);
+                  setFilter(f.id);
+                }}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Pokemon TCG Cards for Projects */}
+          <div className="pokemon-cards-grid">
+            {visibleProjects.map((project, idx) => (
+              <PokemonProjectCard
+                key={project.id}
+                project={project}
+                cardIndex={idx}
+                onSelect={(p) => {
+                  playClickSound(!soundEnabled);
+                  setModalPhotoIdx(0);
+                  setSelectedProject(p);
+                }}
+                soundEnabled={soundEnabled}
+              />
+            ))}
+
+            {/* Uneven row placeholder card: Next Project Coming Soon */}
+            <div className="pokemon-coming-soon-card scroll-reveal-card">
+              <div className="coming-soon-dashed-box">
+                <span className="coming-soon-sparkle-stars">✦ ✦ ✦</span>
+                <div className="coming-soon-icon-wrap">
+                  <span className="coming-soon-emoji">🚀</span>
+                </div>
+                <h3 className="coming-soon-title">✦ Next Project Coming Soon ✦</h3>
+                <p className="coming-soon-desc">
+                  Exciting full-stack web applications and machine learning experiments are
+                  currently in the oven!
+                </p>
+                <div className="coming-soon-animated-dots">
+                  <span className="anim-dot dot-1" />
+                  <span className="anim-dot dot-2" />
+                  <span className="anim-dot dot-3" />
+                </div>
+                <div className="coming-soon-footer-badge">
+                  <span>IN ACTIVE DEVELOPMENT</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ================= 6. CONTACT SECTION ================= */}
+        <section className="ppt-slide-section" id="contact">
+          <div className="ppt-slide-header">
+            <span className="ppt-slide-indicator">INQUIRY & COLLABORATION</span>
+          </div>
+
+          <div
+            className="comic-panel scroll-reveal-card"
+            style={{ borderTop: "10px solid var(--kamen-green)" }}
+          >
+            <h2 className="section-title">Let's Connect & Collaborate! ✉️</h2>
+            <p style={{ fontWeight: 600, marginBottom: 20 }}>
+              Have an open web development role, data analysis project, or collaboration idea?
+              Drop a direct message to <strong>allisafdy16@gmail.com</strong>.
+            </p>
+
+            <form
+              onSubmit={handleContact}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 16,
+              }}
+            >
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <input
+                  type="text"
+                  name="name"
+                  placeholder="Full Name / Company..."
+                  required
+                  className="contact-input-field"
+                />
+                <input
+                  type="email"
+                  name="email"
+                  placeholder="Your Email Address..."
+                  required
+                  className="contact-input-field"
+                />
+              </div>
+              <input
+                type="text"
+                name="subject"
+                placeholder="Subject / Project Scope..."
+                required
+                className="contact-input-field"
+              />
+              <textarea
+                name="message"
+                placeholder="Tell me about your project, collaboration opportunity, or role inquiry..."
+                required
+                rows="4"
+                className="contact-input-field"
+              />
+              <button
+                type="submit"
+                className="btn btn-chocobi"
+                style={{ alignSelf: "flex-start" }}
+              >
+                <Send size={16} className="inline mr-2" />
+                Send Message Now 🐕💨
+              </button>
+            </form>
+          </div>
+        </section>
+      </div>
+
+      {/* ================= MODAL 1: PHOTO DOCUMENTATION (GRAYSCALE -> COLOR HOVER) ================= */}
+      {selectedExperience && typeof document !== "undefined" && createPortal(
+        <div
+          className="modal-backdrop"
+          onClick={() => {
+            playClickSound(!soundEnabled);
+            setSelectedExperience(null);
+          }}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="modal modal-doc-photos" onClick={(e) => e.stopPropagation()}>
+            <button
+              className="close-btn"
+              onClick={() => {
+                playClickSound(!soundEnabled);
+                setSelectedExperience(null);
+              }}
+              title="Close modal"
+              aria-label="Close"
+            >
+              ✕
+            </button>
+            <h2 className="font-comic text-2xl mb-1">📸 Photo Documentation</h2>
+            <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
+              {selectedExperience.role} — {selectedExperience.place}
+            </p>
+
+            <div className="modal-photos-scroll-container">
+              {(selectedExperience.photos || []).map((img, i) => (
+                <div
+                  key={i}
+                  className="modal-photo-item shrink-0"
+                  onClick={() => setLightboxImg(img)}
+                  title="Click to view full image"
+                >
+                  <img
+                    src={img.src}
+                    alt={img.caption || "Documentation Photo"}
+                    className="modal-photo-img"
+                  />
+                  {img.caption && (
+                    <span className="modal-photo-caption">
+                      {img.caption}
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <p className="text-xs text-gray-500 mt-3 text-center">
+              💡 Tip: Hover photos to reveal vibrant colors! Click to enlarge.
+            </p>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* ================= MODAL 2: FULL PROJECT DOSSIER MODAL WITH GALLERY ================= */}
+      {selectedProject && typeof document !== "undefined" && createPortal(
+        <div
+          className="modal-backdrop"
+          onClick={() => {
+            playClickSound(!soundEnabled);
+            setSelectedProject(null);
+          }}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="modal project-detail-modal" onClick={(e) => e.stopPropagation()}>
+            <button
+              className="close-btn"
+              onClick={() => {
+                playClickSound(!soundEnabled);
+                setSelectedProject(null);
+              }}
+              title="Close modal"
+              aria-label="Close"
+            >
+              ✕
+            </button>
+
+            {/* Modal Header */}
+            <div className="flex items-center gap-3 mb-3">
+              <span className="text-3xl p-2 bg-yellow-200 border-2 border-black rounded-xl shadow-[2px_2px_0_#000]">
+                {selectedProject.icon}
+              </span>
+              <div>
+                <span className="text-xs font-bold text-red-600 bg-red-100 dark:bg-red-950 dark:text-red-200 px-2 py-0.5 rounded border border-black">
+                  PROJECT #{selectedProject.no} · {selectedProject.category}
+                </span>
+                <h2 className="font-comic text-2xl mt-1">
+                  {selectedProject.title}
+                </h2>
+              </div>
+            </div>
+
+            {/* Project Image Gallery inside Modal */}
+            {selectedProject.photos && selectedProject.photos.length > 0 && (
+              <div className="modal-gallery-container my-3 rounded-xl overflow-hidden border-2 border-black shadow-[3px_3px_0_#000] relative bg-slate-900">
+                <img
+                  src={selectedProject.photos[modalPhotoIdx].src}
+                  alt={selectedProject.photos[modalPhotoIdx].caption || selectedProject.title}
+                  className="w-full max-h-72 object-contain mx-auto cursor-zoom-in"
+                  onClick={() => setLightboxImg(selectedProject.photos[modalPhotoIdx])}
+                  title="Click to enlarge"
+                />
+
+                {/* Caption Bar */}
+                {selectedProject.photos[modalPhotoIdx].caption && (
+                  <div className="modal-gallery-caption">
+                    <span>{selectedProject.photos[modalPhotoIdx].caption}</span>
+                  </div>
+                )}
+
+                {/* Gallery Nav Buttons */}
+                {selectedProject.photos.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      className="modal-gallery-nav modal-gallery-prev"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        playClickSound(!soundEnabled);
+                        setModalPhotoIdx((prev) =>
+                          prev === 0 ? selectedProject.photos.length - 1 : prev - 1
+                        );
+                      }}
+                      aria-label="Previous image"
+                    >
+                      <ChevronLeft size={20} />
+                    </button>
+                    <button
+                      type="button"
+                      className="modal-gallery-nav modal-gallery-next"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        playClickSound(!soundEnabled);
+                        setModalPhotoIdx((prev) =>
+                          prev === selectedProject.photos.length - 1 ? 0 : prev + 1
+                        );
+                      }}
+                      aria-label="Next image"
+                    >
+                      <ChevronRight size={20} />
+                    </button>
+
+                    {/* Dots */}
+                    <div className="modal-gallery-dots">
+                      {selectedProject.photos.map((_, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          className={`modal-gdot ${i === modalPhotoIdx ? "active" : ""}`}
+                          onClick={() => {
+                            playClickSound(!soundEnabled);
+                            setModalPhotoIdx(i);
+                          }}
+                        />
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* Description & Methodology */}
+            <div className="my-3 p-4 bg-blue-50 dark:bg-slate-800 border-2 border-black rounded-xl">
+              <h4 className="font-bold text-xs uppercase tracking-wide text-blue-900 dark:text-blue-300 mb-1">
+                Overview & Methodology
+              </h4>
+              <p className="text-sm text-gray-800 dark:text-gray-200 leading-relaxed">
+                {selectedProject.details || selectedProject.desc}
+              </p>
+            </div>
+
+            {/* Highlights */}
+            {selectedProject.highlights && selectedProject.highlights.length > 0 && (
+              <div className="mb-4">
+                <h4 className="font-bold text-xs uppercase tracking-wide text-gray-600 dark:text-gray-300 mb-2">
+                  Key Modules & Features
+                </h4>
+                <div className="flex flex-col gap-1.5">
+                  {selectedProject.highlights.map((h, i) => (
+                    <div
+                      key={i}
+                      className="text-xs font-bold bg-white dark:bg-slate-700 border border-black rounded-lg p-2.5 flex items-center gap-2 shadow-[2px_2px_0_#000]"
+                    >
+                      <CheckCircle
+                        size={14}
+                        className="text-emerald-600 dark:text-emerald-400 shrink-0"
+                      />
+                      <span>{h}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Tech Stack Chips */}
+            <div className="mb-5">
+              <h4 className="font-bold text-xs uppercase tracking-wide text-gray-600 dark:text-gray-300 mb-2">
+                Tech Stack
+              </h4>
+              <div className="flex flex-wrap gap-1.5">
+                {selectedProject.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="chip text-xs bg-yellow-200 dark:bg-yellow-900 border-black"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Direct Action Link */}
+            <div className="flex flex-wrap gap-3 pt-3 border-t-2 border-black">
+              <a
+                href={
+                  selectedProject.github && selectedProject.github.trim() !== ""
+                    ? selectedProject.github
+                    : `https://github.com/allisafdy?tab=repositories&q=${encodeURIComponent(
+                      selectedProject.title.toLowerCase().split(" ")[0]
+                    )}`
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-chocobi flex-1 inline-flex items-center justify-center gap-2"
+                onClick={() => playClickSound(!soundEnabled)}
+              >
+                <GithubIcon size={18} />
+                <span>View on GitHub ↗</span>
+              </a>
+
+              <button
+                type="button"
+                className="btn btn-shiro"
+                onClick={() => {
+                  playClickSound(!soundEnabled);
+                  setSelectedProject(null);
+                }}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* ================= LIGHTBOX IMAGE VIEWER ================= */}
+      {lightboxImg && typeof document !== "undefined" && createPortal(
+        <div
+          className="lightbox-overlay"
+          onClick={() => {
+            playClickSound(!soundEnabled);
+            setLightboxImg(null);
+          }}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="lightbox-content" onClick={(e) => e.stopPropagation()}>
+            <button
+              className="lightbox-close-btn"
+              onClick={() => {
+                playClickSound(!soundEnabled);
+                setLightboxImg(null);
+              }}
+              title="Close image"
+              aria-label="Close"
+            >
+              ✕
+            </button>
+            <img
+              src={lightboxImg.src}
+              alt={lightboxImg.caption || "Enlarged preview"}
+              className="lightbox-image"
+            />
+            {lightboxImg.caption && (
+              <div className="lightbox-caption">
+                <span>{lightboxImg.caption}</span>
+              </div>
+            )}
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* Toast Notification */}
+      <div className={`toast ${toast ? "show" : ""}`}>{toast}</div>
+    </>
+  );
+}
