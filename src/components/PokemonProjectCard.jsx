@@ -7,68 +7,162 @@ import {
   ChevronLeft,
   ChevronRight,
   RotateCw,
-  CheckCircle2,
   ExternalLink,
 } from "lucide-react";
 
-const POKEMON_PROJECT_THEMES = {
-  web: {
-    type: "Electric / Web",
-    typeIcon: "⚡",
-    glowColor: "rgba(250, 204, 21, 0.75)",
-    badgeColor: "#ca8a04",
+// 10 Distinct Cute Pastel / Pop Color Schemes for the 10 Project Cards
+export const POKEMON_PROJECT_THEMES = [
+  {
+    // 01: Lensa Kita - Sunny Gold / Yellow
+    id: "yellow",
+    name: "Electric Amber",
+    badge: "⚡ WEB SYSTEM",
+    badgeBg: "#eab308",
+    frameBg: "linear-gradient(135deg, #fef08a 0%, #fde047 50%, #eab308 100%)",
+    accentBorder: "#ca8a04",
+    glowColor: "rgba(250, 204, 21, 0.7)",
+    tagBg: "#fef9c3",
+    tagText: "#854d0e",
+    chipColor: "#ca8a04",
     hp: "140 HP",
-    stage: "STAGE 1 · WEB SYSTEM",
-    abilityName: "Full-Stack Architecture",
-    move1: { name: "MVC & Transaction", energy: ["⚡", "⚡"], dmg: "85+" },
-    move2: { name: "Secure RESTful Engine", energy: ["⚡", "⭐"], dmg: "110" },
-    weakness: "Server Outage ×2",
-    resistance: "Clean Code -30",
-    retreat: "⭐",
+    typeIcon: "⚡",
   },
-  data: {
-    type: "Psychic / Data",
-    typeIcon: "🔮",
-    glowColor: "rgba(168, 85, 247, 0.75)",
-    badgeColor: "#7e22ce",
+  {
+    // 02: BPJS Tolitoli - Energetic Coral Red
+    id: "red",
+    name: "Fire Dynamo",
+    badge: "🔥 LANDING PAGE",
+    badgeBg: "#ef4444",
+    frameBg: "linear-gradient(135deg, #fecaca 0%, #f87171 50%, #ef4444 100%)",
+    accentBorder: "#b91c1c",
+    glowColor: "rgba(239, 68, 68, 0.7)",
+    tagBg: "#fee2e2",
+    tagText: "#991b1b",
+    chipColor: "#dc2626",
     hp: "135 HP",
-    stage: "DATA ALCHEMY SYSTEM",
-    abilityName: "Pattern Mining",
-    move1: { name: "Python Data Crunch", energy: ["🔮", "🔮"], dmg: "95" },
-    move2: { name: "Interactive Visuals", energy: ["🔮", "⭐"], dmg: "120" },
-    weakness: "Missing Values ×2",
-    resistance: "Statistical Accuracy -30",
-    retreat: "⭐⭐",
+    typeIcon: "🔥",
   },
-  research: {
-    type: "Steel / Research",
-    typeIcon: "🔬",
-    glowColor: "rgba(59, 130, 246, 0.75)",
-    badgeColor: "#1d4ed8",
-    hp: "150 HP",
-    stage: "ACADEMIC INNOVATION",
-    abilityName: "AHP & Weighted Product",
-    move1: { name: "Multi-Criteria Matrix", energy: ["🔬", "🔬"], dmg: "100" },
-    move2: { name: "Deep Learning VGG16", energy: ["🔬", "⭐"], dmg: "130" },
-    weakness: "Overfitting ×2",
-    resistance: "Peer Review -30",
-    retreat: "⭐",
-  },
-  support: {
-    type: "Grass / Support",
+  {
+    // 03: Magang - Fresh Mint Green
+    id: "mint",
+    name: "Grass Matrix",
+    badge: "🌿 INFO SYSTEM",
+    badgeBg: "#10b981",
+    frameBg: "linear-gradient(135deg, #a7f3d0 0%, #34d399 50%, #10b981 100%)",
+    accentBorder: "#047857",
+    glowColor: "rgba(16, 185, 129, 0.7)",
+    tagBg: "#d1fae5",
+    tagText: "#065f46",
+    chipColor: "#059669",
+    hp: "130 HP",
     typeIcon: "🌿",
-    glowColor: "rgba(34, 197, 94, 0.75)",
-    badgeColor: "#15803d",
-    hp: "125 HP",
-    stage: "ENTERPRISE SUPPORT",
-    abilityName: "System Diagnostics",
-    move1: { name: "SIMRS Troubleshooting", energy: ["🌿", "🌿"], dmg: "80" },
-    move2: { name: "QA Assurance Shield", energy: ["🌿", "⭐"], dmg: "95" },
-    weakness: "Uncaught Exceptions ×2",
-    resistance: "Documentation -20",
-    retreat: "⭐",
   },
-};
+  {
+    // 04: SPK - Royal Cyan / Sky Blue
+    id: "cyan",
+    name: "Water Logic",
+    badge: "🔬 DSS RESEARCH",
+    badgeBg: "#06b6d4",
+    frameBg: "linear-gradient(135deg, #a5f3fc 0%, #38bdf8 50%, #0284c7 100%)",
+    accentBorder: "#0369a1",
+    glowColor: "rgba(6, 182, 212, 0.7)",
+    tagBg: "#e0f2fe",
+    tagText: "#075985",
+    chipColor: "#0284c7",
+    hp: "150 HP",
+    typeIcon: "💧",
+  },
+  {
+    // 05: Finance - Emerald Clover
+    id: "emerald",
+    name: "Emerald Wallet",
+    badge: "💳 WEB APP",
+    badgeBg: "#22c55e",
+    frameBg: "linear-gradient(135deg, #bbf7d0 0%, #4ade80 50%, #16a34a 100%)",
+    accentBorder: "#15803d",
+    glowColor: "rgba(34, 197, 94, 0.7)",
+    tagBg: "#dcfce7",
+    tagText: "#166534",
+    chipColor: "#15803d",
+    hp: "130 HP",
+    typeIcon: "🍀",
+  },
+  {
+    // 06: Data Analysis - Cosmic Purple / Psychic
+    id: "purple",
+    name: "Psychic Pulse",
+    badge: "🔮 DATA SCIENCE",
+    badgeBg: "#a855f7",
+    frameBg: "linear-gradient(135deg, #e9d5ff 0%, #c084fc 50%, #9333ea 100%)",
+    accentBorder: "#7e22ce",
+    glowColor: "rgba(168, 85, 247, 0.7)",
+    tagBg: "#f3e8ff",
+    tagText: "#6b21a8",
+    chipColor: "#7e22ce",
+    hp: "145 HP",
+    typeIcon: "🔮",
+  },
+  {
+    // 07: Web Scraping - Sweet Peach Orange
+    id: "peach",
+    name: "Solar Flame",
+    badge: "🔎 DATA SCRAPING",
+    badgeBg: "#f97316",
+    frameBg: "linear-gradient(135deg, #fed7aa 0%, #fb923c 50%, #ea580c 100%)",
+    accentBorder: "#c2410c",
+    glowColor: "rgba(249, 115, 22, 0.7)",
+    tagBg: "#ffedd5",
+    tagText: "#9a3412",
+    chipColor: "#ea580c",
+    hp: "135 HP",
+    typeIcon: "☀️",
+  },
+  {
+    // 08: Aksara Bali OCR - Deep Indigo Steel
+    id: "indigo",
+    name: "Steel Neural",
+    badge: "🔠 DEEP LEARNING",
+    badgeBg: "#6366f1",
+    frameBg: "linear-gradient(135deg, #c7d2fe 0%, #818cf8 50%, #4f46e5 100%)",
+    accentBorder: "#3730a3",
+    glowColor: "rgba(99, 102, 241, 0.7)",
+    tagBg: "#e0e7ff",
+    tagText: "#3730a3",
+    chipColor: "#4f46e5",
+    hp: "155 HP",
+    typeIcon: "⚙️",
+  },
+  {
+    // 09: Psych Web - Cotton Candy Pink
+    id: "pink",
+    name: "Fairy Mind",
+    badge: "🧠 PSYCH EXPERIMENT",
+    badgeBg: "#ec4899",
+    frameBg: "linear-gradient(135deg, #fbcfe8 0%, #f472b6 50%, #db2777 100%)",
+    accentBorder: "#be185d",
+    glowColor: "rgba(236, 72, 153, 0.7)",
+    tagBg: "#fce7f3",
+    tagText: "#9d174d",
+    chipColor: "#db2777",
+    hp: "125 HP",
+    typeIcon: "🌸",
+  },
+  {
+    // 10: SIMRS QA - Kasukabe Teal / Aqua
+    id: "teal",
+    name: "Guardian Aqua",
+    badge: "🩺 IT QA & HELPDESK",
+    badgeBg: "#14b8a6",
+    frameBg: "linear-gradient(135deg, #99f6e4 0%, #2dd4bf 50%, #0d9488 100%)",
+    accentBorder: "#0f766e",
+    glowColor: "rgba(20, 184, 166, 0.7)",
+    tagBg: "#ccfbf1",
+    tagText: "#115e59",
+    chipColor: "#0f766e",
+    hp: "140 HP",
+    typeIcon: "🛡️",
+  },
+];
 
 export default function PokemonProjectCard({
   project,
@@ -82,8 +176,8 @@ export default function PokemonProjectCard({
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
   const cardRef = useRef(null);
 
-  const meta =
-    POKEMON_PROJECT_THEMES[project.group] || POKEMON_PROJECT_THEMES.web;
+  // Each card gets its distinct cute color theme based on cardIndex % 10
+  const theme = POKEMON_PROJECT_THEMES[cardIndex % POKEMON_PROJECT_THEMES.length];
 
   const hasPhotos = project.photos && project.photos.length > 0;
   const currentPhoto = hasPhotos ? project.photos[activePhotoIdx] : null;
@@ -134,7 +228,7 @@ export default function PokemonProjectCard({
   return (
     <div
       ref={cardRef}
-      className={`pokemon-card-container scroll-reveal-card ${
+      className={`pokemon-card-container scroll-reveal-card card-revealed ${
         isFlipped ? "is-flipped" : ""
       } ${sparkling ? "has-sparkles" : ""}`}
       onMouseMove={handleMouseMove}
@@ -143,7 +237,7 @@ export default function PokemonProjectCard({
       style={{
         "--holo-x": `${mousePos.x}%`,
         "--holo-y": `${mousePos.y}%`,
-        "--card-glow": meta.glowColor,
+        "--card-glow": theme.glowColor,
         "--card-index": cardIndex,
       }}
       role="button"
@@ -170,28 +264,34 @@ export default function PokemonProjectCard({
 
       <div className="pokemon-card-inner">
         {/* ================= SISI DEPAN (FRONT POKEMON CARD) ================= */}
-        <div className="pokemon-face pokemon-front">
+        <div
+          className="pokemon-face pokemon-front"
+          style={{ background: theme.frameBg }}
+        >
           {/* Holographic Sheen Layer */}
           <div className="holo-sheen" aria-hidden="true" />
 
           <div className="pokemon-frame">
-            {/* Header: Stage, Title, HP, Element Badge */}
+            {/* Header: Stage Badge, Title, HP, Element Icon */}
             <div className="pokemon-header">
               <div className="pokemon-header-left">
-                <span className="pokemon-stage-tag">{meta.stage}</span>
+                <span
+                  className="pokemon-stage-tag"
+                  style={{ color: theme.chipColor }}
+                >
+                  {theme.badge}
+                </span>
                 <h3 className="pokemon-title truncate" title={project.title}>
                   {project.title}
                 </h3>
               </div>
               <div className="pokemon-header-right">
-                <span className="pokemon-hp">{meta.hp}</span>
-                <span className="pokemon-type-badge" title={meta.type}>
-                  {meta.typeIcon}
-                </span>
+                <span className="pokemon-hp">{theme.hp}</span>
+                <span className="pokemon-type-badge">{theme.typeIcon}</span>
               </div>
             </div>
 
-            {/* Browser Screenshot Stage (Ukuran Besar & Jelas!) */}
+            {/* Browser Screenshot Stage (Ukuran Besar, Jelas & Bersih) */}
             <div className="project-screenshot-window">
               <div className="browser-window-bar">
                 <div className="browser-dots">
@@ -200,7 +300,12 @@ export default function PokemonProjectCard({
                   <span className="dot green" />
                 </div>
                 <span className="browser-url">allisa.dev/p/{project.id}</span>
-                <span className="browser-tag">{project.category}</span>
+                <span
+                  className="browser-tag"
+                  style={{ borderColor: theme.accentBorder }}
+                >
+                  #{project.no}
+                </span>
               </div>
 
               {hasPhotos ? (
@@ -219,7 +324,7 @@ export default function PokemonProjectCard({
                     </div>
                   )}
 
-                  {/* In-Card Gallery Navigation Controls */}
+                  {/* Gallery Navigation Controls */}
                   {project.photos.length > 1 && (
                     <>
                       <button
@@ -267,16 +372,18 @@ export default function PokemonProjectCard({
                 </div>
               ) : (
                 <div
-                  className={`screenshot-mockup-stage tone-${
-                    project.tone || "blue"
-                  }`}
+                  className="screenshot-mockup-stage"
+                  style={{
+                    background: theme.tagBg,
+                    borderBottom: `2px solid ${theme.accentBorder}`,
+                  }}
                 >
                   <span className="mockup-big-icon">{project.icon}</span>
                   <div className="mockup-ui-lines">
                     <div className="mockup-line w-3/4" />
                     <div className="mockup-line w-1/2" />
                     <div className="mockup-badges">
-                      {project.tags.slice(0, 3).map((t) => (
+                      {project.tags.slice(0, 2).map((t) => (
                         <span key={t} className="mockup-badge">
                           {t}
                         </span>
@@ -288,73 +395,60 @@ export default function PokemonProjectCard({
               )}
             </div>
 
-            {/* Ability Box (Rapi, Ringkas, Tidak Tumpang Tindih) */}
-            <div className="pokemon-ability-box">
-              <div className="pokemon-ability-title">
-                <span className="ability-badge">ABILITY</span>
-                <strong className="truncate">{meta.abilityName}</strong>
+            {/* Clean, Non-overlapping Front Details */}
+            <div className="pokemon-front-summary">
+              {/* Category Pill + Clean 1-Line Description */}
+              <div className="flex items-center gap-1.5 mb-1">
+                <span
+                  className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full border border-black"
+                  style={{ background: theme.badgeBg, color: "#fff" }}
+                >
+                  {project.category}
+                </span>
+                <span className="text-[11px] font-bold text-gray-500 dark:text-gray-400">
+                  {theme.name}
+                </span>
               </div>
-              <p className="pokemon-ability-desc line-clamp-1">
+              <p className="pokemon-clean-desc">
                 {project.desc}
               </p>
-            </div>
 
-            {/* Moves / Architecture Modules */}
-            <div className="pokemon-moves-box">
-              <div className="pokemon-move-item">
-                <div className="move-energy">
-                  {meta.move1.energy.map((n, i) => (
-                    <span key={i} className="energy-ball">
-                      {n}
-                    </span>
-                  ))}
-                  <span className="move-name truncate">{meta.move1.name}</span>
-                </div>
-                <span className="move-dmg">{meta.move1.dmg}</span>
-              </div>
-
-              <div className="pokemon-move-item">
-                <div className="move-energy">
-                  {meta.move2.energy.map((n, i) => (
-                    <span key={i} className="energy-ball">
-                      {n}
-                    </span>
-                  ))}
-                  <span className="move-name truncate">{meta.move2.name}</span>
-                </div>
-                <span className="move-dmg">{meta.move2.dmg}</span>
+              {/* 2-3 Clean Tech Stack Pills */}
+              <div className="pokemon-clean-tags">
+                {project.tags.slice(0, 3).map((tag) => (
+                  <span
+                    key={tag}
+                    className="pokemon-tag-chip"
+                    style={{
+                      background: theme.tagBg,
+                      color: theme.tagText,
+                      borderColor: theme.accentBorder,
+                    }}
+                  >
+                    {tag}
+                  </span>
+                ))}
               </div>
             </div>
 
-            {/* Footer Stats & Rarity */}
-            <div className="pokemon-footer">
-              <div className="stat-col">
-                <span className="stat-label">Weakness</span>
-                <span className="stat-val">{meta.weakness}</span>
-              </div>
-              <div className="stat-col">
-                <span className="stat-label">Resistance</span>
-                <span className="stat-val">{meta.resistance}</span>
-              </div>
-              <div className="stat-col">
-                <span className="stat-label">Retreat</span>
-                <span className="stat-val">{meta.retreat}</span>
-              </div>
-            </div>
-
-            {/* Collector Bar & Flip Prompt */}
-            <div className="pokemon-collector-bar">
+            {/* Bottom Bar: Rarity + Cute Flip Prompt */}
+            <div className="pokemon-collector-bar mt-auto">
               <span>#{project.no} ★ Ultra Rare Holo</span>
               <span className="flip-prompt">
-                <Sparkles size={11} className="inline mr-1 text-amber-500" />
-                Klik untuk Flip 🔄
+                <Sparkles size={12} className="inline mr-1 text-amber-500" />
+                Klik Flip 🔄
               </span>
             </div>
           </div>
         </div>
 
         {/* ================= SISI BELAKANG (BACK POKEMON CARD) ================= */}
-        <div className="pokemon-face pokemon-back">
+        <div
+          className="pokemon-face pokemon-back"
+          style={{
+            background: `linear-gradient(135deg, ${theme.accentBorder} 0%, #0f172a 100%)`,
+          }}
+        >
           <div className="pokemon-back-frame">
             {/* TCG Back Top Bar */}
             <div className="pokemon-back-top">
@@ -363,21 +457,26 @@ export default function PokemonProjectCard({
               </div>
               <span
                 className="pokemon-type-pill"
-                style={{ background: meta.badgeColor }}
+                style={{ background: theme.badgeBg }}
               >
-                {meta.typeIcon} {project.category}
+                {theme.typeIcon} {project.category}
               </span>
             </div>
 
             {/* Back Hero: Icon + Title */}
             <div className="pokemon-back-hero">
-              <div className="back-emoji-circle">{project.icon}</div>
+              <div
+                className="back-emoji-circle"
+                style={{ background: theme.badgeBg }}
+              >
+                {project.icon}
+              </div>
               <div className="overflow-hidden">
                 <h3 className="pokemon-back-title truncate" title={project.title}>
                   {project.title}
                 </h3>
-                <span className="text-xs text-yellow-300 font-bold">
-                  PROJECT #{project.no} · {project.group.toUpperCase()}
+                <span className="text-[11px] text-yellow-300 font-bold">
+                  PROJECT #{project.no} · {project.category}
                 </span>
               </div>
             </div>
@@ -423,7 +522,7 @@ export default function PokemonProjectCard({
                 <span>GitHub ↗</span>
               </a>
 
-              {/* Detail Button: MEMBUKA MODAL POP UP BESAR DI TENGAH */}
+              {/* Detail Button: Membuka modal popup besar di tengah */}
               <button
                 type="button"
                 className="pokemon-details-btn"

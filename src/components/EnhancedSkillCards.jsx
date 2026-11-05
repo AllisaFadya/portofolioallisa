@@ -27,7 +27,7 @@ export default function EnhancedSkillCards({ skillSets, soundEnabled = true }) {
           return (
             <div
               key={skill.id}
-              className={`enhanced-skill-card scroll-reveal-card tone-${skill.tone} ${
+              className={`enhanced-skill-card scroll-reveal-card card-revealed tone-${skill.tone} ${
                 isSparkling ? "has-sparkles" : ""
               }`}
               style={{ "--card-index": index }}

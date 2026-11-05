@@ -44,7 +44,7 @@ export const experiences = [
       "SIMRS application support",
       "Troubleshooting & triage",
       "Developer coordination",
-      "Documentation & QA testing",
+      "Documentation & testing",
     ],
     photos: [],
   },
@@ -69,8 +69,8 @@ export const experiences = [
   },
   {
     id: "freelance",
-    period: "Dec 2024 — 2025",
-    role: "Freelance Data Analyst",
+    period: "Dec 2024 — Present",
+    role: "Freelance Data Analyst & Web Developer",
     place: "Remote / Project-based",
     emoji: "📊",
     description:
@@ -102,7 +102,7 @@ export const experiences = [
   {
     id: "diskominfo",
     period: "Aug — Dec 2023",
-    role: "IT Intern & Web Developer",
+    role: "IT Intern Web Developer",
     place: "Dinas Komunikasi dan Informatika Kab. Kebumen",
     emoji: "🏢",
     description:
@@ -139,9 +139,9 @@ export const projects = [
     ],
     photos: [
       { src: "/photo/lensakita1.png", caption: "Lensa Kita - Dashboard" },
-      { src: "/photo/lensakita2.png", caption: "Lensa Kita - Rental Form" },
+      { src: "/photo/lensakita21.png", caption: "Lensa Kita - Rental Form" },
     ],
-    github: "https://github.com/allisafdy",
+    github: "https://github.com/AllisaFadya",
   },
   {
     id: "bpjs",
@@ -156,8 +156,11 @@ export const projects = [
     details:
       "A responsive company landing page developed to communicate social security employment programs, public information, and service access for BPJS Ketenagakerjaan Tolitoli branch.",
     highlights: ["Responsive layout", "Public service information", "Interactive inquiry access"],
-    photos: [],
-    github: "https://github.com/allisafdy",
+    photos: [
+      { src: "/photo/srikandi1.png", caption: "BPJS Ketenagakerjaan Tolitoli" },
+      { src: "/photo/srikandi2.png", caption: "BPJS Ketenagakerjaan Tolitoli" },
+    ],
+    github: "https://github.com/AllisaFadya",
   },
   {
     id: "magang",
@@ -177,7 +180,7 @@ export const projects = [
       "Evaluation & reporting module",
     ],
     photos: [],
-    github: "https://github.com/allisafdy",
+    github: "https://github.com/AllisaFadya",
   },
   {
     id: "spk",
@@ -197,7 +200,7 @@ export const projects = [
       "Visual priority comparison reports",
     ],
     photos: [],
-    github: "https://github.com/allisafdy",
+    github: "https://github.com/AllisaFadya",
   },
   {
     id: "finance",
@@ -217,7 +220,7 @@ export const projects = [
       "Monthly financial summary charts",
     ],
     photos: [],
-    github: "https://github.com/allisafdy",
+    github: "https://github.com/AllisaFadya",
   },
   {
     id: "analysis",
@@ -237,7 +240,7 @@ export const projects = [
       "Apriori rule mining & forecasting",
     ],
     photos: [],
-    github: "https://github.com/allisafdy",
+    github: "https://github.com/AllisaFadya",
   },
   {
     id: "scraping",
@@ -257,7 +260,7 @@ export const projects = [
       "Regex & text cleaning pipelines",
     ],
     photos: [],
-    github: "https://github.com/allisafdy",
+    github: "https://github.com/AllisaFadya",
   },
   {
     id: "ocr",
@@ -277,7 +280,7 @@ export const projects = [
       "Image augmentation & preprocessing",
     ],
     photos: [],
-    github: "https://github.com/allisafdy",
+    github: "https://github.com/AllisaFadya",
   },
   {
     id: "psych",
@@ -297,28 +300,9 @@ export const projects = [
       "Automated CSV data export",
     ],
     photos: [],
-    github: "https://github.com/allisafdy",
+    github: "https://github.com/AllisaFadya",
   },
-  {
-    id: "simrs",
-    no: "10",
-    title: "SIMRS Support & QA",
-    category: "IT Application Support",
-    group: "support",
-    icon: "🩺",
-    tone: "green",
-    desc: "SIMRS hospital system operational support, issue triage, and QA verification.",
-    tags: ["Helpdesk", "QA Testing", "SIMRS", "Documentation"],
-    details:
-      "Hands-on experience supporting enterprise Hospital Information Systems (SIMRS), handling daily end-user troubleshooting, testing bug fixes, analyzing SQL databases, and documenting issue resolutions.",
-    highlights: [
-      "SIMRS issue triage & resolution",
-      "Database query verification (SQL)",
-      "QA test cases & user documentation",
-    ],
-    photos: [],
-    github: "https://github.com/allisafdy",
-  },
+
 ];
 
 export const skillSets = [

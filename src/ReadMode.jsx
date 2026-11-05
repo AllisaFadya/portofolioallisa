@@ -332,14 +332,22 @@ export default function ReadMode() {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add("card-revealed");
+            // Unobserve once revealed so it never resets or disappears on re-render / interaction
+            cardObserver.unobserve(entry.target);
           }
         });
       },
-      { threshold: 0.1, rootMargin: "0px 0px -50px 0px" }
+      { threshold: 0.05, rootMargin: "0px 0px -20px 0px" }
     );
 
     const cards = document.querySelectorAll(".scroll-reveal-card");
-    cards.forEach((card) => cardObserver.observe(card));
+    cards.forEach((card) => {
+      // If already revealed previously, keep it permanently revealed
+      if (card.classList.contains("card-revealed")) {
+        return;
+      }
+      cardObserver.observe(card);
+    });
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
@@ -399,7 +407,6 @@ export default function ReadMode() {
 
   return (
     <>
-      <CustomCursor />
       <PajamaBackground />
 
       {/* Slide Deck Scroll Progress Bar */}

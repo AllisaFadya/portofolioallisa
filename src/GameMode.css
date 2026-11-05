@@ -1,487 +1,1047 @@
 /* ============================================================
-   GameMode.css — Shinchan's 3D Interactive Portfolio Quest
-   Arcade Cyber-Anime Theme with Interactive HUD & Controls
+   GameMode.css — Allisa's 3D Career Adventure Game Styles
+   Visual Theme: Japanese Cartoon Aesthetic, Low-Poly Diorama,
+   Thick Black Comic Outlines, Warm Playful Colors
    ============================================================ */
 
-.gm-root {
+/* Main Fullscreen Container */
+.gm-adventure-container {
   position: fixed;
   inset: 0;
   width: 100vw;
   height: 100vh;
+  background: radial-gradient(circle at 50% 30%, #bbf2f6 0%, #7ecdf4 45%, #4ea8de 100%);
   overflow: hidden;
-  font-family: 'Fredoka', 'Quicksand', sans-serif;
-  z-index: 1000;
-  background: #090d16;
-  color: #fff;
+  z-index: 100;
+  user-select: none;
+  font-family: var(--font-body, "Quicksand", sans-serif);
+  color: #111111;
 }
 
-.gm-bg-gradient {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 50% 30%, #1e1b4b 0%, #090d16 80%);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.gm-canvas {
-  position: absolute !important;
-  inset: 0;
-  z-index: 1;
+.gm-canvas-viewport {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
 }
 
 /* ============================================================
-   SPLASH / GAME START SCREEN
+   1. START SCREEN MODAL OVERLAY
    ============================================================ */
-.gm-splash {
+.gm-start-overlay {
   position: absolute;
   inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(8px);
+  z-index: 500;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 100;
-  padding: 24px;
-  background: rgba(9, 13, 22, 0.92);
-  backdrop-filter: blur(8px);
+  padding: 20px;
 }
-.gm-splash-content {
-  background: #1e1b4b;
-  border: 4px solid #ffda58;
+
+.gm-start-card {
+  background: #fffdf6;
+  border: 4px solid #111111;
   border-radius: 28px;
-  box-shadow: 0 0 40px rgba(250, 204, 21, 0.4), 8px 8px 0 #000;
-  padding: 36px 32px;
-  max-width: 620px;
+  box-shadow: 10px 10px 0 #111111;
   width: 100%;
+  max-width: 580px;
+  padding: 32px 28px 24px;
   text-align: center;
+  position: relative;
+  animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.88) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.gm-start-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffe34d;
+  color: #111111;
+  border: 2px solid #111111;
+  border-radius: 20px;
+  padding: 4px 14px;
+  font-family: var(--font-heading, "Fredoka", cursive);
+  font-size: 0.8rem;
+  font-weight: 800;
+  box-shadow: 2px 2px 0 #111111;
+  margin-bottom: 12px;
+}
+
+.gm-start-title {
+  font-family: var(--font-heading, "Fredoka", cursive);
+  font-size: 2rem;
+  font-weight: 900;
+  color: #f21d2f;
+  line-height: 1.15;
+  margin-bottom: 4px;
+  text-shadow: 2px 2px 0 #ffe34d;
+}
+
+.gm-start-subtitle {
+  font-family: var(--font-heading, "Fredoka", cursive);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #2929d9;
+  margin-bottom: 16px;
+}
+
+.gm-start-speech-box {
+  background: #ffffff;
+  border: 3px solid #111111;
+  border-radius: 18px;
+  padding: 14px 18px;
+  box-shadow: 4px 4px 0 #a7d99b;
+  margin-bottom: 20px;
+  position: relative;
+}
+
+.gm-speech-avatar {
+  font-size: 2.2rem;
+  margin-bottom: 6px;
+  display: inline-block;
+  animation: gentleBob 2s infinite ease-in-out;
+}
+
+@keyframes gentleBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.gm-start-speech-text {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #111111;
+  line-height: 1.45;
+}
+
+.gm-controls-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.gm-control-chip {
+  background: #f8fafc;
+  border: 2px solid #111111;
+  border-radius: 12px;
+  padding: 8px 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
-}
-.gm-splash-badge {
-  background: #ed1c24;
-  color: #ffda58;
-  border: 2px solid #000;
-  border-radius: 20px;
-  padding: 4px 14px;
-  font-size: 0.8rem;
-  font-weight: 800;
-  box-shadow: 2px 2px 0 #000;
-}
-.gm-splash-title {
-  font-size: 2.2rem;
-  font-weight: 900;
-  color: #ffda58;
-  text-shadow: 3px 3px 0 #000;
-  line-height: 1.1;
-  margin: 0;
-}
-.gm-splash-sub {
-  font-size: 0.95rem;
-  color: #cbd5e1;
-  line-height: 1.5;
-}
-.gm-splash-instructions {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 12px;
-  width: 100%;
-  margin: 10px 0;
-}
-.inst-col {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1.5px solid rgba(255, 255, 255, 0.15);
-  border-radius: 12px;
-  padding: 10px 8px;
-  display: flex;
-  flex-direction: column;
   gap: 4px;
-  font-size: 0.75rem;
+  box-shadow: 2px 2px 0 #111111;
 }
-.inst-col strong {
-  color: #fde047;
+
+.gm-control-key {
+  background: #ffe34d;
+  color: #111111;
+  border: 1.5px solid #111111;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-family: monospace;
+  font-weight: 800;
+  font-size: 0.8rem;
 }
-.gm-start-game-btn {
+
+.gm-start-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.gm-btn-primary {
+  flex: 2;
+  background: #f21d2f;
+  color: #ffffff;
+  border: 3px solid #111111;
+  border-radius: 16px;
+  padding: 14px 20px;
+  font-family: var(--font-heading, "Fredoka", cursive);
   font-size: 1.15rem;
-  padding: 14px 30px;
-  border-radius: 40px;
-  background: #ed1c24;
-  color: #ffda58;
-  border: 3px solid #000;
-  box-shadow: 4px 4px 0 #000;
+  font-weight: 800;
+  box-shadow: 4px 4px 0 #111111;
   cursor: pointer;
-  transition: transform 0.15s ease;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
-.gm-start-game-btn:hover {
-  transform: scale(1.06);
-  background: #ffda58;
-  color: #ed1c24;
+
+.gm-btn-primary:hover {
+  background: #ff4757;
+  transform: translateY(-2px);
+  box-shadow: 6px 6px 0 #111111;
+}
+
+.gm-btn-secondary {
+  flex: 1;
+  background: #ffffff;
+  color: #111111;
+  border: 3px solid #111111;
+  border-radius: 16px;
+  padding: 14px 16px;
+  font-family: var(--font-heading, "Fredoka", cursive);
+  font-size: 0.95rem;
+  font-weight: 800;
+  box-shadow: 4px 4px 0 #111111;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.gm-btn-secondary:hover {
+  background: #ffe34d;
+  transform: translateY(-2px);
 }
 
 /* ============================================================
-   ARCADE HUD OVERLAY
+   2. IN-GAME HUD OVERLAYS
    ============================================================ */
-.gm-hud-header {
+.gm-hud-top {
   position: absolute;
   top: 18px;
   left: 20px;
   right: 20px;
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  z-index: 50;
+  align-items: center;
+  z-index: 200;
   pointer-events: none;
 }
-.gm-hud-header > * {
-  pointer-events: auto;
-}
 
-.gm-hud-profile {
+.gm-hud-profile-pill {
+  background: #fffdf6;
+  border: 3px solid #111111;
+  border-radius: 20px;
+  padding: 6px 14px;
+  box-shadow: 4px 4px 0 #111111;
   display: flex;
   align-items: center;
   gap: 10px;
-  background: rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(8px);
-  border: 2px solid #000;
-  box-shadow: 3px 3px 0 #000;
-  border-radius: 40px;
-  padding: 6px 14px 6px 8px;
+  pointer-events: auto;
 }
-.gm-hud-avatar {
-  width: 36px;
-  height: 36px;
+
+.gm-hud-chibi-badge {
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  background: #ffda58;
-  border: 2px solid #000;
+  background: #a7d99b;
+  border: 2px solid #111111;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.3rem;
-}
-.gm-hud-name {
-  font-size: 0.72rem;
-  font-weight: 800;
-  color: #ffda58;
-}
-.gm-hud-hp-bar {
-  width: 90px;
-  height: 8px;
-  background: #334155;
-  border-radius: 10px;
-  border: 1px solid #000;
-  overflow: hidden;
-  margin-top: 2px;
-}
-.gm-hud-hp-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #22c55e, #86efac);
-  border-radius: 10px;
+  font-size: 1.4rem;
+  box-shadow: 2px 2px 0 #111111;
 }
 
-.gm-hud-quest-pill,
-.gm-hud-score-pill {
-  background: rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(8px);
-  border: 2px solid #000;
-  box-shadow: 3px 3px 0 #000;
-  border-radius: 30px;
-  padding: 7px 16px;
+.gm-hud-profile-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.gm-hud-name {
+  font-family: var(--font-heading, "Fredoka", cursive);
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #111111;
+  line-height: 1.1;
+}
+
+.gm-hud-quest-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #f21d2f;
+  text-transform: uppercase;
+}
+
+/* Center HUD Tracker (Locations & Stars Progress) */
+.gm-hud-center-tracker {
+  background: #fffdf6;
+  border: 3px solid #111111;
+  border-radius: 20px;
+  padding: 8px 18px;
+  box-shadow: 4px 4px 0 #111111;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  pointer-events: auto;
+}
+
+.gm-hud-stat-item {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.8rem;
+  font-family: var(--font-heading, "Fredoka", cursive);
+  font-size: 0.88rem;
   font-weight: 800;
 }
-.quest-val {
-  color: #ffda58;
-  font-size: 0.95rem;
-}
-.score-val {
-  color: #38bdf8;
-  font-size: 0.95rem;
+
+.gm-hud-stat-icon {
+  font-size: 1.2rem;
 }
 
-.gm-hud-actions {
+.gm-hud-progress-wrap {
+  width: 110px;
+  height: 12px;
+  background: #e2e8f0;
+  border: 2px solid #111111;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+.gm-hud-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #ffe34d 0%, #22c55e 100%);
+  border-radius: 8px;
+  transition: width 0.35s ease;
+}
+
+/* Top Right Action Buttons */
+.gm-hud-actions-group {
   display: flex;
   align-items: center;
   gap: 8px;
+  pointer-events: auto;
 }
-.gm-hud-btn {
-  background: #fff;
-  color: #000;
-  border: 2px solid #000;
-  border-radius: 50%;
-  width: 40px;
-  height: 40px;
+
+.gm-icon-btn {
+  background: #ffffff;
+  border: 2.5px solid #111111;
+  border-radius: 14px;
+  width: 42px;
+  height: 42px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.1rem;
-  box-shadow: 2px 2px 0 #000;
+  box-shadow: 3px 3px 0 #111111;
   cursor: pointer;
-  transition: transform 0.15s;
-}
-.gm-hud-btn:hover {
-  transform: scale(1.1);
-  background: #ffda58;
-}
-.gm-exit-btn {
-  padding: 8px 16px;
-  font-size: 0.85rem;
-  border-radius: 20px;
+  color: #111111;
+  transition: transform 0.15s ease, background-color 0.15s ease;
 }
 
-/* Quest Winner Banner */
-.gm-quest-banner {
-  position: absolute;
-  top: 80px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #eab308;
-  color: #000;
-  border: 3px solid #000;
-  border-radius: 40px;
-  padding: 10px 24px;
-  font-weight: 900;
-  font-size: 0.9rem;
-  box-shadow: 0 0 30px rgba(234, 179, 8, 0.8), 4px 4px 0 #000;
-  z-index: 60;
-  text-align: center;
+.gm-icon-btn:hover {
+  transform: translateY(-2px);
+  background: #ffe34d;
 }
 
-/* ============================================================
-   BOTTOM REALM QUICK TRAVEL BAR
-   ============================================================ */
-.gm-quick-realms-bar {
-  position: absolute;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(0, 0, 0, 0.8);
-  backdrop-filter: blur(10px);
-  border: 2.5px solid #000;
-  border-radius: 40px;
+.gm-exit-pill-btn {
+  background: #ffe34d;
+  color: #111111;
+  border: 2.5px solid #111111;
+  border-radius: 14px;
   padding: 8px 14px;
-  z-index: 40;
-  max-width: 90vw;
-  overflow-x: auto;
-}
-.quick-label {
-  font-size: 0.72rem;
-  font-weight: 900;
-  color: #fde047;
-  white-space: nowrap;
-}
-.gm-quick-pill {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-  border: 1.5px solid rgba(255, 255, 255, 0.3);
-  border-radius: 20px;
-  padding: 4px 10px;
-  font-size: 0.72rem;
+  font-family: var(--font-heading, "Fredoka", cursive);
+  font-size: 0.85rem;
   font-weight: 800;
+  box-shadow: 3px 3px 0 #111111;
+  cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 4px;
-  cursor: pointer;
-  white-space: nowrap;
+  gap: 6px;
   transition: all 0.15s ease;
 }
-.gm-quick-pill:hover {
-  background: #ffda58;
-  color: #000;
-  border-color: #000;
+
+.gm-exit-pill-btn:hover {
+  background: #ffffff;
   transform: translateY(-2px);
 }
 
-/* ============================================================
-   ON-SCREEN CONTROLS (D-PAD & JUMP FOR MOBILE / EASY ACCESS)
-   ============================================================ */
-.gm-onscreen-controls {
+/* Bottom Hint & Controls Overlay */
+.gm-hud-bottom-hint {
   position: absolute;
-  bottom: 85px;
+  bottom: 22px;
+  left: 24px;
+  background: rgba(255, 253, 246, 0.95);
+  border: 2.5px solid #111111;
+  border-radius: 16px;
+  padding: 8px 16px;
+  box-shadow: 3px 3px 0 #111111;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  z-index: 200;
+}
+
+.gm-hint-tag {
+  background: #ffe34d;
+  padding: 1.5px 6px;
+  border-radius: 6px;
+  border: 1px solid #111111;
+  font-family: monospace;
+  font-weight: 800;
+}
+
+/* Proximity Interaction Floating Prompt (When near a building) */
+.gm-proximity-prompt {
+  position: absolute;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #ffe34d;
+  border: 3.5px solid #111111;
+  border-radius: 24px;
+  padding: 12px 28px;
+  box-shadow: 6px 6px 0 #111111;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 250;
+  cursor: pointer;
+  animation: promptBounce 1.2s infinite ease-in-out;
+}
+
+@keyframes promptBounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-6px); }
+}
+
+.gm-proximity-key {
+  background: #f21d2f;
+  color: #ffffff;
+  border: 2px solid #111111;
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-family: var(--font-heading, "Fredoka", cursive);
+  font-size: 1rem;
+  font-weight: 900;
+  box-shadow: 2px 2px 0 #111111;
+}
+
+.gm-proximity-text {
+  font-family: var(--font-heading, "Fredoka", cursive);
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #111111;
+}
+
+/* Mobile Virtual Controls */
+.gm-mobile-controls-wrap {
+  position: absolute;
+  bottom: 24px;
   left: 20px;
   right: 20px;
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
+  z-index: 220;
   pointer-events: none;
-  z-index: 45;
 }
-.gm-onscreen-controls > * {
+
+.gm-dpad-container {
+  display: grid;
+  grid-template-columns: repeat(3, 48px);
+  grid-template-rows: repeat(3, 48px);
+  gap: 6px;
   pointer-events: auto;
 }
 
-.gm-dpad {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(6px);
-  border: 2px solid #000;
-  border-radius: 20px;
-  padding: 8px;
-}
-.dpad-row {
-  display: flex;
-  gap: 4px;
-}
-.dpad-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: #334155;
-  color: #fff;
-  border: 2px solid #000;
-  font-size: 1rem;
-  cursor: pointer;
+.gm-dpad-btn {
+  background: #fffdf6;
+  border: 2.5px solid #111111;
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 #111111;
+  font-size: 1.2rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 2px 2px 0 #000;
+  cursor: pointer;
   user-select: none;
+  touch-action: manipulation;
 }
-.dpad-btn:active {
-  transform: translate(1px, 1px);
-  box-shadow: 0 0 0 #000;
-  background: #ffda58;
-  color: #000;
+
+.gm-dpad-btn:active {
+  background: #ffe34d;
+  transform: scale(0.92);
+}
+
+.gm-dpad-up { grid-column: 2; grid-row: 1; }
+.gm-dpad-left { grid-column: 1; grid-row: 2; }
+.gm-dpad-down { grid-column: 2; grid-row: 3; }
+.gm-dpad-right { grid-column: 3; grid-row: 2; }
+
+.gm-mobile-actions {
+  display: flex;
+  gap: 12px;
+  pointer-events: auto;
+}
+
+.gm-mobile-action-btn {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 3px solid #111111;
+  box-shadow: 4px 4px 0 #111111;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading, "Fredoka", cursive);
+  font-weight: 900;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
 .gm-jump-btn {
-  background: #ed1c24;
-  color: #ffda58;
-  border: 2.5px solid #000;
-  border-radius: 30px;
-  padding: 12px 24px;
-  font-family: inherit;
-  font-size: 0.95rem;
-  font-weight: 800;
-  box-shadow: 3px 3px 0 #000;
-  cursor: pointer;
-  user-select: none;
-  transition: transform 0.1s;
+  background: #ffe34d;
+  color: #111111;
+  font-size: 0.78rem;
 }
+
 .gm-jump-btn:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 #000;
+  transform: scale(0.92);
+  background: #facc15;
+}
+
+.gm-interact-btn {
+  background: #f21d2f;
+  color: #ffffff;
+  font-size: 0.78rem;
+}
+
+.gm-interact-btn:active {
+  transform: scale(0.92);
+  background: #dc2626;
 }
 
 /* ============================================================
-   HOLOGRAM PROJECT DATA TERMINAL MODAL
+   3. CAREER CARD OVERLAY MODAL (HTML Over 3D Scene)
    ============================================================ */
-.gm-terminal-backdrop {
-  position: fixed;
+.gm-career-modal-backdrop {
+  position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.8);
-  backdrop-filter: blur(10px);
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(6px);
+  z-index: 600;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
-  z-index: 10000;
-}
-.gm-terminal-window {
-  background: #0f172a;
-  border: 4px solid #3b82f6;
-  border-radius: 24px;
-  box-shadow: 0 0 40px rgba(59, 130, 246, 0.4), 8px 8px 0 #000;
-  width: 100%;
-  max-width: 650px;
-  max-height: 85vh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  animation: terminalOpen 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-@keyframes terminalOpen {
-  from { opacity: 0; transform: scale(0.92) translateY(20px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
-.gm-terminal-header {
-  padding: 14px 20px;
+.gm-career-card {
+  background: #fffdf6;
+  border: 4px solid #111111;
+  border-radius: 26px;
+  box-shadow: 10px 10px 0 #111111;
+  width: 100%;
+  max-width: 620px;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 28px 24px 20px;
+  position: relative;
+  animation: cardSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes cardSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.gm-card-close-btn {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #f21d2f;
+  color: #ffffff;
+  border: 2px solid #111111;
+  box-shadow: 2.5px 2.5px 0 #111111;
+  font-size: 1.1rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.gm-card-close-btn:hover {
+  transform: scale(1.1);
+}
+
+.gm-card-header-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 14px;
+  border: 1.5px solid #111111;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.gm-card-header-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.gm-card-icon-box {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  background: #ffe34d;
+  border: 2.5px solid #111111;
+  box-shadow: 3px 3px 0 #111111;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2rem;
+  flex-shrink: 0;
+}
+
+.gm-card-title {
+  font-family: var(--font-heading, "Fredoka", cursive);
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: #111111;
+  line-height: 1.2;
+}
+
+.gm-card-org {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #2929d9;
+}
+
+.gm-card-period {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.gm-card-desc-box {
+  background: #ffffff;
+  border: 2px solid #111111;
+  border-radius: 16px;
+  padding: 14px;
+  margin: 12px 0;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.08);
+}
+
+.gm-card-desc-text {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: #1f2937;
+  font-weight: 600;
+}
+
+.gm-card-section-title {
+  font-family: var(--font-heading, "Fredoka", cursive);
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #111111;
+  margin: 12px 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gm-card-highlights-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gm-card-highlight-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f8fafc;
+  border: 1.5px solid #111111;
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.gm-card-skills-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.gm-card-skill-pill {
+  background: #ffe34d;
+  color: #111111;
+  border: 1.5px solid #111111;
+  border-radius: 8px;
+  padding: 3px 9px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  box-shadow: 1.5px 1.5px 0 #111111;
+}
+
+/* Documentation Photo previews */
+.gm-card-photos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.gm-card-photo-img {
+  width: 100%;
+  height: 105px;
+  object-fit: cover;
+  border: 2px solid #111111;
+  border-radius: 12px;
+  box-shadow: 2px 2px 0 #111111;
+}
+
+.gm-card-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 2px dashed #cbd5e1;
+}
+
+/* ============================================================
+   4. TOAST NOTIFICATIONS (Skills Unlocked & Achievements)
+   ============================================================ */
+.gm-toast-container {
+  position: absolute;
+  top: 78px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 700;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+  max-width: 90vw;
+}
+
+.gm-toast-item {
+  background: #fffdf6;
+  border: 3.5px solid #111111;
+  border-radius: 20px;
+  box-shadow: 6px 6px 0 #111111;
+  padding: 10px 22px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: toastSlideDown 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes toastSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.gm-toast-icon {
+  font-size: 1.8rem;
+  flex-shrink: 0;
+}
+
+.gm-toast-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.gm-toast-badge {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #f21d2f;
+}
+
+.gm-toast-title {
+  font-family: var(--font-heading, "Fredoka", cursive);
+  font-size: 1rem;
+  font-weight: 800;
+  color: #111111;
+}
+
+/* ============================================================
+   5. INTERACTIVE MAP DRAWER
+   ============================================================ */
+.gm-map-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(6px);
+  z-index: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.gm-map-card {
+  background: #fffdf6;
+  border: 4px solid #111111;
+  border-radius: 26px;
+  box-shadow: 10px 10px 0 #111111;
+  width: 100%;
+  max-width: 540px;
+  padding: 26px;
+  position: relative;
+  animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gm-map-header {
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.gm-map-title {
+  font-family: var(--font-heading, "Fredoka", cursive);
+  font-size: 1.6rem;
+  font-weight: 900;
+  color: #2929d9;
+}
+
+.gm-map-locations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.gm-map-loc-item {
+  background: #ffffff;
+  border: 2.5px solid #111111;
+  border-radius: 16px;
+  padding: 10px 14px;
+  box-shadow: 3px 3px 0 #111111;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 3px solid #000;
-}
-.gm-terminal-close-btn {
-  background: #000;
-  color: #fff;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
   cursor: pointer;
-  font-weight: bold;
+  transition: all 0.15s ease;
+}
+
+.gm-map-loc-item:hover {
+  background: #fef08a;
+  transform: translateY(-2px);
+}
+
+.gm-map-loc-item.is-locked {
+  opacity: 0.65;
+  background: #f1f5f9;
+}
+
+/* ============================================================
+   6. PAUSE MENU & ACHIEVEMENTS MODAL
+   ============================================================ */
+.gm-pause-card {
+  background: #fffdf6;
+  border: 4px solid #111111;
+  border-radius: 26px;
+  box-shadow: 10px 10px 0 #111111;
+  width: 100%;
+  max-width: 480px;
+  padding: 28px;
+  text-align: center;
+  position: relative;
+  animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gm-pause-title {
+  font-family: var(--font-heading, "Fredoka", cursive);
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: #111111;
+  margin-bottom: 16px;
+}
+
+.gm-pause-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.gm-pause-btn {
+  background: #ffffff;
+  color: #111111;
+  border: 2.5px solid #111111;
+  border-radius: 14px;
+  padding: 12px;
+  font-family: var(--font-heading, "Fredoka", cursive);
+  font-size: 1rem;
+  font-weight: 800;
+  box-shadow: 3px 3px 0 #111111;
+  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-}
-.gm-terminal-close-btn:hover {
-  background: #ed1c24;
+  gap: 8px;
+  transition: all 0.15s ease;
 }
 
-.gm-terminal-body {
-  padding: 20px;
+.gm-pause-btn:hover {
+  background: #ffe34d;
+  transform: translateY(-2px);
+}
+
+.gm-pause-btn.danger {
+  color: #dc2626;
+}
+
+.gm-pause-btn.danger:hover {
+  background: #fee2e2;
+}
+
+/* Achievements List inside Pause or Victory */
+.gm-achievements-drawer {
+  background: #ffffff;
+  border: 2.5px solid #111111;
+  border-radius: 16px;
+  padding: 12px;
+  margin-bottom: 18px;
+  max-height: 220px;
   overflow-y: auto;
-}
-.gm-terminal-desc {
-  font-size: 0.88rem;
-  color: #94a3b8;
-  margin-bottom: 16px;
-  line-height: 1.5;
+  text-align: left;
 }
 
-.gm-terminal-projects-grid {
+.gm-achieve-row {
   display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.gm-terminal-card {
-  background: rgba(255, 255, 255, 0.05);
-  border: 2px solid rgba(255, 255, 255, 0.15);
-  border-radius: 14px;
-  padding: 14px;
-  transition: transform 0.15s, border-color 0.15s;
-}
-.gm-terminal-card:hover {
-  transform: translateY(-2px);
-  border-color: #fde047;
-}
-
-.gm-terminal-github-btn {
-  background: #ed1c24;
-  color: #ffda58;
-  border: 1.5px solid #000;
-  border-radius: 8px;
-  padding: 6px 12px;
-  font-size: 0.75rem;
-  font-weight: 800;
-  display: inline-flex;
   align-items: center;
-  gap: 5px;
-  text-decoration: none;
-  box-shadow: 2px 2px 0 #000;
-  transition: transform 0.15s;
-}
-.gm-terminal-github-btn:hover {
-  transform: translateY(-2px);
-  background: #ffda58;
-  color: #000;
+  gap: 10px;
+  padding: 8px;
+  border-bottom: 1px dashed #e2e8f0;
 }
 
+.gm-achieve-row:last-child {
+  border-bottom: none;
+}
+
+.gm-achieve-icon {
+  font-size: 1.5rem;
+}
+
+.gm-achieve-row.unlocked .gm-achieve-icon {
+  filter: drop-shadow(0 0 6px #ffe34d);
+}
+
+.gm-achieve-row.locked {
+  opacity: 0.5;
+}
+
+/* ============================================================
+   7. 3D HTML BILLBOARDS (Building Labels & Location Markers)
+   ============================================================ */
+.gm-building-marker {
+  background: #ffffff;
+  border: 2.5px solid #111111;
+  border-radius: 14px;
+  padding: 4px 10px;
+  box-shadow: 3px 3px 0 #111111;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  animation: floatMarker 2s infinite ease-in-out;
+}
+
+@keyframes floatMarker {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.gm-marker-badge {
+  background: #f21d2f;
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid #111111;
+}
+
+.gm-marker-title {
+  font-family: var(--font-heading, "Fredoka", cursive);
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #111111;
+}
+
+/* Chibi Player Floating Name Pill */
+.gm-player-name-tag {
+  background: #ffe34d;
+  color: #111111;
+  border: 2px solid #111111;
+  border-radius: 20px;
+  padding: 2px 10px;
+  font-family: var(--font-heading, "Fredoka", cursive);
+  font-size: 0.75rem;
+  font-weight: 900;
+  box-shadow: 2px 2px 0 #111111;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Responsive Rules for Small Devices */
 @media (max-width: 768px) {
-  .gm-hud-header {
-    flex-wrap: wrap;
+  .gm-hud-top {
+    top: 12px;
+    left: 12px;
+    right: 12px;
+  }
+  .gm-hud-profile-pill {
+    padding: 4px 10px;
+  }
+  .gm-hud-quest-label {
+    display: none;
+  }
+  .gm-hud-center-tracker {
+    padding: 4px 10px;
     gap: 8px;
   }
-  .gm-splash-instructions {
+  .gm-hud-progress-wrap {
+    display: none;
+  }
+  .gm-hud-bottom-hint {
+    display: none;
+  }
+  .gm-controls-guide-grid {
     grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .gm-proximity-prompt {
+    bottom: 120px;
+    padding: 10px 18px;
   }
 }

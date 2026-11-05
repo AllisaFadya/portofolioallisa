@@ -391,8 +391,8 @@ html.dark .section-subtitle {
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 99999;
-  pointer-events: none;
+  z-index: 2147483647 !important;
+  pointer-events: none !important;
   will-change: transform;
   transition: transform 0.04s ease-out;
 }
