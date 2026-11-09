@@ -35,16 +35,17 @@ export const experiences = [
   {
     id: "itm",
     period: "2026 — Present",
-    role: "IT Helpdesk",
+    role: "Helpdesk",
     place: "PT Indo Techno Medic",
     emoji: "🩺",
     description:
-      "Resolving technical issues and support requests for SIMRS (Hospital Information System), logging incidents, coordinating with core developers, verifying database integrity, and performing QA validation.",
+      "Providing application support for SIMRS (Hospital Management Information System) by handling user inquiries, receiving and documenting technical issues and feature requests from hospitals, coordinating with development teams for troubleshooting and resolution, and monitoring issue progress to ensure timely follow-up and effective communication.",
     highlights: [
-      "SIMRS application support",
-      "Troubleshooting & triage",
-      "Developer coordination",
-      "Documentation & testing",
+      "SIMRS application support & user assistance",
+      "Issue tracking, classification & prioritization",
+      "Technical coordination & developer follow-up",
+      "Hospital client communication",
+      "Documentation & user guidance",
     ],
     photos: [],
   },
@@ -65,6 +66,7 @@ export const experiences = [
     photos: [
       { src: "/photo/all6.jpeg", caption: "Shopee Indonesia Workspace" },
       { src: "/photo/all7.jpeg", caption: "Team collaboration at Shopee" },
+      { src: "/photo/shopee1.jpeg", caption: "Working at Shopee" },
     ],
   },
   {
@@ -92,12 +94,17 @@ export const experiences = [
     description:
       "Supported undergraduate students and alumni inquiries in-person and digitally, organized university tracer study surveys, and synthesized survey datasets into executive reports.",
     highlights: [
-      "Student & alumni service",
-      "Tracer study data follow-up",
-      "Google Sheets & Excel modeling",
-      "Data recap & reporting",
+      "Student & alumni customer service",
+      "Tracer study survey management & follow-up",
+      "Administrative support & data management",
+      "Google Sheets & Microsoft Excel",
+      "Data processing, recap & reporting",
+      "Communication & service coordination",
     ],
-    photos: [],
+    photos: [
+      { src: "/photo/ts1.jpeg", caption: "BIMAWA Student Services Activities" },
+      { src: "/photo/ts2.jpeg", caption: "Tracer Study & Team Collaboration" },
+    ],
   },
   {
     id: "diskominfo",
@@ -179,7 +186,12 @@ export const projects = [
       "Administrative record tracking",
       "Evaluation & reporting module",
     ],
-    photos: [],
+    photos: [
+      { src: "/photo/magang2.png", caption: "" },
+      { src: "/photo/magang6.png", caption: "" },
+      { src: "/photo/magang4.png", caption: "" },
+      { src: "/photo/magang5.png", caption: "" },
+    ],
     github: "https://github.com/AllisaFadya",
   },
   {
@@ -199,7 +211,9 @@ export const projects = [
       "Weighted Product ranking algorithm",
       "Visual priority comparison reports",
     ],
-    photos: [],
+    photos: [
+      { src: "/photo/spk2.png", caption: "" },
+    ],
     github: "https://github.com/AllisaFadya",
   },
   {

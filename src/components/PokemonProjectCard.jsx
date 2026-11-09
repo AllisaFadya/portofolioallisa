@@ -136,7 +136,7 @@ export const POKEMON_PROJECT_THEMES = [
     // 09: Psych Web - Cotton Candy Pink
     id: "pink",
     name: "Fairy Mind",
-    badge: "🧠 PSYCH EXPERIMENT",
+    badge: "🧠 UI EXPERIMENT",
     badgeBg: "#ec4899",
     frameBg: "linear-gradient(135deg, #fbcfe8 0%, #f472b6 50%, #db2777 100%)",
     accentBorder: "#be185d",
@@ -186,8 +186,8 @@ export default function PokemonProjectCard({
     project.github && project.github.trim() !== ""
       ? project.github
       : `https://github.com/allisafdy?tab=repositories&q=${encodeURIComponent(
-          project.title.toLowerCase().split(" ")[0],
-        )}`;
+        project.title.toLowerCase().split(" ")[0],
+      )}`;
 
   const handleFlip = (e) => {
     e?.stopPropagation();
@@ -228,9 +228,8 @@ export default function PokemonProjectCard({
   return (
     <div
       ref={cardRef}
-      className={`pokemon-card-container scroll-reveal-card card-revealed ${
-        isFlipped ? "is-flipped" : ""
-      } ${sparkling ? "has-sparkles" : ""}`}
+      className={`pokemon-card-container scroll-reveal-card card-revealed ${isFlipped ? "is-flipped" : ""
+        } ${sparkling ? "has-sparkles" : ""}`}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       onClick={handleFlip}
@@ -355,9 +354,8 @@ export default function PokemonProjectCard({
                           <button
                             key={i}
                             type="button"
-                            className={`gallery-dot ${
-                              i === activePhotoIdx ? "active" : ""
-                            }`}
+                            className={`gallery-dot ${i === activePhotoIdx ? "active" : ""
+                              }`}
                             onClick={(e) => {
                               e.stopPropagation();
                               playClickSound(!soundEnabled);

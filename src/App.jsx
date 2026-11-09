@@ -4,7 +4,7 @@ import GameMode from "./GameMode";
 import CustomCursor from "./components/CustomCursor";
 
 export default function App() {
-  const [mode, setMode] = useState("read"); // 'read' atau 'game'
+  const [mode, setMode] = useState("read");
 
   useEffect(() => {
     const handleExitGame = () => {

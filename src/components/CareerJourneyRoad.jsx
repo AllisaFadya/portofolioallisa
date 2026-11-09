@@ -25,8 +25,6 @@ export default function CareerJourneyRoad({
       const rect = section.getBoundingClientRect();
       const windowHeight = window.innerHeight;
 
-      // Start scrolling when top of section enters 60% of viewport
-      // Finish scrolling when bottom of section is at 20% of viewport
       const startOffset = windowHeight * 0.6;
       const endOffset = windowHeight * 0.2;
       const totalScrollableDistance = rect.height + startOffset - endOffset;
@@ -133,9 +131,8 @@ export default function CareerJourneyRoad({
           return (
             <div
               key={exp.id}
-              className={`road-milestone-item scroll-reveal-card ${
-                isEven ? "milestone-left" : "milestone-right"
-              }`}
+              className={`road-milestone-item scroll-reveal-card ${isEven ? "milestone-left" : "milestone-right"
+                }`}
               style={{ "--card-index": index }}
             >
               {/* Bus Stop Sign on the Road Center */}
@@ -197,7 +194,7 @@ export default function CareerJourneyRoad({
                       }}
                     >
                       <Camera size={15} />
-                      <span>Lihat Dokumentasi 📸</span>
+                      <span>View Photo</span>
                     </button>
                   </div>
                 )}

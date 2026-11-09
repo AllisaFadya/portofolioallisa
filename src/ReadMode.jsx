@@ -431,7 +431,7 @@ export default function ReadMode() {
             About Me
           </a>
           <a href="#experience" onClick={() => playClickSound(!soundEnabled)}>
-            Career Road 🚗
+            Career Road
           </a>
           <a href="#skills" onClick={() => playClickSound(!soundEnabled)}>
             Skills
@@ -563,11 +563,16 @@ export default function ReadMode() {
                   <span className="hero-typewriter-cursor">|</span>
                 </div>
 
-                <p className="hero-lead-text">
-                  Detail-oriented web developer and data analyst passionate about building
-                  reliable full-stack web applications and translating raw data into clear,
-                  actionable intelligence. Experienced with Laravel, PHP, React, MySQL,
-                  Python, and IT Application Support.
+                <p className="hero-lead-text text-justify">
+                  An Informatics graduate with a diverse background in web development,
+                  data analysis, UI/UX design, and customer service. Experienced in
+                  developing web-based applications, processing and analyzing data,
+                  designing user-friendly interfaces, and providing technical and
+                  customer support. Skilled in Laravel, CodeIgniter 3, React, PHP,
+                  MySQL and Python. Combining technical knowledge, analytical
+                  thinking, and strong communication skills to create effective
+                  solutions, improve user experiences, and contribute to meaningful
+                  projects.
                 </p>
 
                 {/* Social Links Row (Inline SVGs) */}
@@ -710,14 +715,16 @@ export default function ReadMode() {
                 </div>
               </div>
 
-              <p className="about-bio-text">
-                Detail-oriented and problem-solving Informatics graduate with a solid background
-                as an IT Helpdesk and Web Developer. Demonstrated technical proficiency
-                in database management, QA testing, and web-based application development.
-                Proven track record of troubleshooting technical issues, providing responsive
-                customer support in the medical industry, and processing data to drive strategic
-                decision-making. Highly adaptable and excellent communicator, with a strong commitment
-                to delivering efficient technical solutions to optimize organizational performance.
+              <p className="about-bio-text text-justify">
+                A Informatics graduate with a strong interest and experience in web development,
+                data analysis, and technology-driven problem-solving. Experienced in developing
+                web-based applications, designing user interfaces, managing databases, and transforming
+                raw data into meaningful insights. Proficient in PHP, Laravel, CodeIgniter 3, React,
+                MySQL, Python, and R, with additional experience in technical troubleshooting,
+                application support, and customer service. Combines analytical thinking, technical
+                skills, and effective communication to develop practical solutions, improve digital
+                experiences, and support informed decision-making. Adaptable, detail-oriented, and
+                passionate about continuous learning and exploring new technologies.
               </p>
 
               {/* Passions & Fun facts */}
@@ -727,16 +734,17 @@ export default function ReadMode() {
                   Passions & Everyday Joys
                 </h4>
                 <p className="text-xs font-medium text-slate-700 dark:text-slate-300 leading-relaxed mb-3">
-                  I love solving intricate technical problems, designing clean and playful UIs,
-                  laughing at Shinchan episodes, sipping fresh coffee ☕, and embarking on Kasukabe
-                  adventures!
+                  I love solving intricate technical problems, designing clean and playful UI,
+                  laughing at Shinchan episodes!
                 </p>
                 <div className="flex flex-wrap gap-1.5">
-                  <span className="about-tag-pill">☕ Coffee & Code</span>
-                  <span className="about-tag-pill">🎨 Clean UI & UX</span>
-                  <span className="about-tag-pill">🧩 Algorithm Logic</span>
-                  <span className="about-tag-pill">🐶 Shiro & Shinchan</span>
-                  <span className="about-tag-pill">✨ Continuous Learner</span>
+                  <span className="about-tag-pill">💻 Web Development</span>
+                  <span className="about-tag-pill">📊 Data Analysis</span>
+                  <span className="about-tag-pill">🗄️ Database Management</span>
+                  <span className="about-tag-pill">🎨 UI/UX Design</span>
+                  <span className="about-tag-pill">💬 Customer Support</span>
+                  <span className="about-tag-pill">🧩 Problem Solving</span>
+                  <span className="about-tag-pill">📚 Continuous Learning</span>
                 </div>
               </div>
             </article>
@@ -756,7 +764,7 @@ export default function ReadMode() {
                 <div className="about-stat-box comic-panel text-center scroll-reveal-card">
                   <div className="stat-emoji">⚡</div>
                   <div className="stat-number">10+ Projects</div>
-                  <div className="stat-label">Web Apps, Analytics & Academic Systems</div>
+                  <div className="stat-label">Web Apps, Analytics, UI/UX & Academic Systems</div>
                 </div>
 
                 {/* Stat 3 */}
@@ -771,11 +779,10 @@ export default function ReadMode() {
               <div className="comic-panel p-5 bg-gradient-to-br from-yellow-100 to-amber-200 dark:from-slate-800 dark:to-slate-900 scroll-reveal-card">
                 <h4 className="font-comic text-lg font-bold mb-1.5 flex items-center gap-2 text-slate-900 dark:text-yellow-300">
                   <Sparkles size={18} className="text-amber-600" />
-                  Core Engineering Commitment
+                  Core Professional Philosophy
                 </h4>
                 <p className="text-xs font-medium text-slate-800 dark:text-slate-200 leading-relaxed">
-                  "Writing maintainable code, validating logic with empirical testing, and
-                  building interfaces that delight human beings every single day."
+                  "Combining technical expertise, analytical thinking, and a user-centered approach to create practical solutions, solve real-world problems, and deliver meaningful results."
                 </p>
               </div>
             </div>
@@ -790,7 +797,7 @@ export default function ReadMode() {
 
           <h2 className="section-title">Allisa's Career Journey 🚗💨</h2>
           <p className="section-subtitle text-gray-700 dark:text-gray-300">
-            Follow the Kasukabe Express route! Watch Shinchan's car glide smoothly down
+            Follow the Kasukabe Express route! Watch Allisa's car glide smoothly down
             the timeline!
           </p>
 
@@ -812,8 +819,7 @@ export default function ReadMode() {
 
           <h2 className="section-title">Skills & Core Strengths ✨</h2>
           <p className="section-subtitle text-gray-700 dark:text-gray-300">
-            Inspired by the Kasukabe Defense Force: system precision, interface creativity,
-            focused data exploration, and patient troubleshooting. Click any card to open
+            Click any card to open
             its full technical dossier modal!
           </p>
 
@@ -829,7 +835,7 @@ export default function ReadMode() {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <h2 className="section-title">
-                Project Vault: Pokemon TCG Edition ⚡
+                Project Vault: Allisa's TCG Edition ⚡
               </h2>
               <p className="section-subtitle text-gray-700 dark:text-gray-300">
                 Every software build and data research project presented as a collectible
@@ -974,7 +980,7 @@ export default function ReadMode() {
                 style={{ alignSelf: "flex-start" }}
               >
                 <Send size={16} className="inline mr-2" />
-                Send Message Now 🐕💨
+                Send Message Now 🐕
               </button>
             </form>
           </div>
@@ -1004,7 +1010,7 @@ export default function ReadMode() {
             >
               ✕
             </button>
-            <h2 className="font-comic text-2xl mb-1">📸 Photo Documentation</h2>
+            <h2 className="font-comic text-2xl mb-1">Documentation</h2>
             <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
               {selectedExperience.role} — {selectedExperience.place}
             </p>
