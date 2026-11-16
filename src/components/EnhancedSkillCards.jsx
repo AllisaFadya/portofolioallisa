@@ -173,11 +173,11 @@ export default function EnhancedSkillCards({ skillSets, soundEnabled = true }) {
             </div>
 
             {/* Overview & Philosophy */}
-            <div className="my-3 p-4 bg-white dark:bg-slate-800 border-2 border-black rounded-xl shadow-[2px_2px_0_#000]">
+            <div className="my-3 p-4 bg-amber-50 dark:bg-slate-800 border-2 border-black rounded-xl shadow-[2px_2px_0_#000]">
               <h4 className="font-bold text-xs uppercase tracking-wide text-blue-900 dark:text-yellow-300 mb-1.5">
                 Core Philosophy & Approach
               </h4>
-              <p className="text-sm text-gray-800 dark:text-gray-200 leading-relaxed font-medium">
+              <p className="text-sm text-slate-950 dark:text-slate-100 leading-relaxed font-bold">
                 {selectedSkill.desc}
               </p>
             </div>

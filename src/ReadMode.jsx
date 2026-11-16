@@ -3,15 +3,15 @@ import { createPortal } from "react-dom";
 import {
   experiences,
   projects,
-  skillSets,
   PAJAMA_SHAPES,
 } from "./data/portfolio";
 import PokemonProjectCard from "./components/PokemonProjectCard";
 import CareerJourneyRoad from "./components/CareerJourneyRoad";
-import EnhancedSkillCards from "./components/EnhancedSkillCards";
-import CustomCursor from "./components/CustomCursor";
 import GithubIcon from "./components/GithubIcon";
 import { playClickSound } from "./utils/audio";
+import OrgQuestLog from "./components/OrgQuestLog";
+import CertificateBadgeBoard from "./components/CertificateBadgeBoard";
+import SkillTreePanel from "./components/SkillTreePanel";
 import "./ReadMode.css";
 import {
   Volume2,
@@ -191,14 +191,16 @@ const SLIDES = [
   { id: "home", num: "01", label: "Intro" },
   { id: "about", num: "02", label: "About Me" },
   { id: "experience", num: "03", label: "Career Road" },
-  { id: "skills", num: "04", label: "Skills" },
-  { id: "projects", num: "05", label: "Projects" },
-  { id: "contact", num: "06", label: "Contact" },
+  { id: "projects", num: "04", label: "Projects" },
+  { id: "organizations", num: "05", label: "Organizations" },
+  { id: "certificates", num: "06", label: "Certificates" },
+  { id: "skillstree", num: "07", label: "Skills & Lang" },
+  { id: "contact", num: "08", label: "Contact" },
 ];
 
 const TYPEWRITER_PHRASES = [
   "Web Developer & Data Analyst",
-  "Laravel & PHP Specialist",
+  "Laravel & PHP",
   "React & Modern UI Builder",
   "Python & R Data Modeler",
 ];
@@ -284,6 +286,23 @@ export default function ReadMode() {
 
     return () => clearTimeout(timer);
   }, [typewriterText, isDeleting, phraseIdx]);
+
+  // Keyboard shortcut: Escape to close lightbox or modals
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        if (lightboxImg) {
+          setLightboxImg(null);
+        } else if (selectedProject) {
+          setSelectedProject(null);
+        } else if (selectedExperience) {
+          setSelectedExperience(null);
+        }
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [lightboxImg, selectedProject, selectedExperience]);
 
   // Project Filter list
   const visibleProjects = useMemo(
@@ -433,11 +452,17 @@ export default function ReadMode() {
           <a href="#experience" onClick={() => playClickSound(!soundEnabled)}>
             Career Road
           </a>
-          <a href="#skills" onClick={() => playClickSound(!soundEnabled)}>
-            Skills
-          </a>
           <a href="#projects" onClick={() => playClickSound(!soundEnabled)}>
             Projects ⚡
+          </a>
+          <a href="#organizations" onClick={() => playClickSound(!soundEnabled)}>
+            Organizations
+          </a>
+          <a href="#certificates" onClick={() => playClickSound(!soundEnabled)}>
+            Certificates
+          </a>
+          <a href="#skillstree" onClick={() => playClickSound(!soundEnabled)}>
+            Skills & Lang
           </a>
           <a href="#contact" onClick={() => playClickSound(!soundEnabled)}>
             Contact
@@ -482,6 +507,20 @@ export default function ReadMode() {
                 <span>FX MUTE</span>
               </>
             )}
+          </button>
+
+          {/* Secret Easter Egg Game Mode */}
+          <button
+            type="button"
+            className="game-mode-secret-btn"
+            onClick={() => {
+              playClickSound(!soundEnabled);
+              window.dispatchEvent(new CustomEvent("enterGameMode"));
+            }}
+            title="???"
+            aria-label="Secret Mode"
+          >
+            🕹️
           </button>
         </nav>
       </div>
@@ -685,10 +724,6 @@ export default function ReadMode() {
 
         {/* ================= 2. ABOUT ME SECTION ================= */}
         <section className="ppt-slide-section" id="about">
-          <div className="ppt-slide-header">
-            <span className="ppt-slide-indicator">ALLISA'S PROFILE & ESSENCE</span>
-          </div>
-
           <h2 className="section-title">About Me ✿</h2>
           <p className="section-subtitle text-gray-700 dark:text-gray-300">
             A closer look into my background, academic honors, technical passion, and what
@@ -776,12 +811,12 @@ export default function ReadMode() {
               </div>
 
               {/* Quick Philosophy Banner */}
-              <div className="comic-panel p-5 bg-gradient-to-br from-yellow-100 to-amber-200 dark:from-slate-800 dark:to-slate-900 scroll-reveal-card">
-                <h4 className="font-comic text-lg font-bold mb-1.5 flex items-center gap-2 text-slate-900 dark:text-yellow-300">
-                  <Sparkles size={18} className="text-amber-600" />
+              <div className="about-philosophy-card scroll-reveal-card card-revealed">
+                <h4 className="about-philosophy-title">
+                  <Sparkles size={18} className="text-amber-500" />
                   Core Professional Philosophy
                 </h4>
-                <p className="text-xs font-medium text-slate-800 dark:text-slate-200 leading-relaxed">
+                <p className="about-philosophy-text">
                   "Combining technical expertise, analytical thinking, and a user-centered approach to create practical solutions, solve real-world problems, and deliver meaningful results."
                 </p>
               </div>
@@ -811,22 +846,7 @@ export default function ReadMode() {
           />
         </section>
 
-        {/* ================= 4. SKILLS SECTION (MODAL POPUP) ================= */}
-        <section className="ppt-slide-section" id="skills">
-          <div className="ppt-slide-header">
-            <span className="ppt-slide-indicator">KASUKABE DEFENSE FORCE POWER</span>
-          </div>
-
-          <h2 className="section-title">Skills & Core Strengths ✨</h2>
-          <p className="section-subtitle text-gray-700 dark:text-gray-300">
-            Click any card to open
-            its full technical dossier modal!
-          </p>
-
-          <EnhancedSkillCards skillSets={skillSets} soundEnabled={soundEnabled} />
-        </section>
-
-        {/* ================= 5. POKEMON PROJECT TCG CARDS & GITHUB ================= */}
+        {/* ================= 4. POKEMON PROJECT TCG CARDS & GITHUB ================= */}
         <section className="ppt-slide-section" id="projects">
           <div className="ppt-slide-header">
             <span className="ppt-slide-indicator">COLLECTOR'S TCG PROJECT DECK</span>
@@ -918,6 +938,42 @@ export default function ReadMode() {
               </div>
             </div>
           </div>
+        </section>
+
+        {/* ================= 5. ORGANIZATIONS & COMMITTEES ================= */}
+        <section className="ppt-slide-section" id="organizations">
+          <div className="ppt-slide-header">
+            <span className="ppt-slide-indicator">LEADERSHIP & CAMPUS ACTIVITIES</span>
+          </div>
+          <h2 className="section-title">Organizations & Committees 🗺️</h2>
+          <p className="section-subtitle text-gray-700 dark:text-gray-300">
+            Key leadership roles, event committees, and organizational contributions throughout my journey.
+          </p>
+          <OrgQuestLog />
+        </section>
+
+        {/* ================= 6. CERTIFICATES & ACHIEVEMENTS ================= */}
+        <section className="ppt-slide-section" id="certificates">
+          <div className="ppt-slide-header">
+            <span className="ppt-slide-indicator">ACHIEVEMENT BOARD · CERTIFIED SKILLS</span>
+          </div>
+          <h2 className="section-title">Certificates & Achievements 🏅</h2>
+          <p className="section-subtitle text-gray-700 dark:text-gray-300">
+            A collection of earned badges and certifications pinned to the achievement board.
+          </p>
+          <CertificateBadgeBoard />
+        </section>
+
+        {/* ================= 7. SKILLS & LANGUAGES ================= */}
+        <section className="ppt-slide-section" id="skillstree">
+          <div className="ppt-slide-header">
+            <span className="ppt-slide-indicator">SKILL PANEL · ABILITIES & LANGUAGES</span>
+          </div>
+          <h2 className="section-title">Skills & Languages 🌐</h2>
+          <p className="section-subtitle text-gray-700 dark:text-gray-300">
+            Browse through soft skills, technical hard skills, and language proficiencies.
+          </p>
+          <SkillTreePanel />
         </section>
 
         {/* ================= 6. CONTACT SECTION ================= */}
@@ -1020,8 +1076,6 @@ export default function ReadMode() {
                 <div
                   key={i}
                   className="modal-photo-item shrink-0"
-                  onClick={() => setLightboxImg(img)}
-                  title="Click to view full image"
                 >
                   <img
                     src={img.src}
@@ -1038,7 +1092,7 @@ export default function ReadMode() {
             </div>
 
             <p className="text-xs text-gray-500 mt-3 text-center">
-              💡 Tip: Hover photos to reveal vibrant colors! Click to enlarge.
+              💡 Tip: Arahkan kursor ke foto untuk melihat warna aslinya! (Hover to reveal colors)
             </p>
           </div>
         </div>,

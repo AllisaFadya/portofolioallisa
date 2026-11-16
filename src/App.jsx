@@ -7,25 +7,22 @@ export default function App() {
   const [mode, setMode] = useState("read");
 
   useEffect(() => {
-    const handleExitGame = () => {
-      setMode("read");
-    };
+    const handleExitGame = () => setMode("read");
+    const handleEnterGame = () => setMode("game");
+
     window.addEventListener("exitGameMode", handleExitGame);
-    return () => window.removeEventListener("exitGameMode", handleExitGame);
+    window.addEventListener("enterGameMode", handleEnterGame);
+
+    return () => {
+      window.removeEventListener("exitGameMode", handleExitGame);
+      window.removeEventListener("enterGameMode", handleEnterGame);
+    };
   }, []);
 
   return (
     <>
       <CustomCursor />
       {mode === "read" ? <ReadMode /> : <GameMode />}
-
-      <button
-        className="toggle-mode-btn"
-        onClick={() => setMode(mode === "read" ? "game" : "read")}
-        aria-label="Toggle antara Mode Baca dan Mode Game 3D"
-      >
-        {mode === "read" ? "🎮 Masuk 3D Career Adventure" : "📖 Kembali ke Mode Baca"}
-      </button>
     </>
   );
 }

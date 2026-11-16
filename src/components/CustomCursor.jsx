@@ -5,13 +5,10 @@ export default function CustomCursor() {
   const [clicked, setClicked] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [visible, setVisible] = useState(false);
-  const [hasCustomImg, setHasCustomImg] = useState(false);
+  const [hasCustomImg, setHasCustomImg] = useState(true);
 
   useEffect(() => {
-    // Only enable on desktop pointer
-    if (window.matchMedia("(pointer: coarse)").matches) return;
-
-    // Test if custom cursor image exists
+    // Check if custom cursor image loads properly
     const testImg = new Image();
     testImg.src = "/cursor-normal.png";
     testImg.onload = () => setHasCustomImg(true);
@@ -19,7 +16,8 @@ export default function CustomCursor() {
 
     const handleMouseMove = (e) => {
       setPos({ x: e.clientX, y: e.clientY });
-      if (!visible) setVisible(true);
+      setVisible(true);
+      document.body.classList.add("has-custom-cursor");
 
       const target = e.target;
       if (
@@ -31,7 +29,10 @@ export default function CustomCursor() {
           target.closest("[role='button']") ||
           target.closest(".ppt-dot-item") ||
           target.closest(".filter-btn") ||
-          target.closest(".pokemon-card-container"))
+          target.closest(".pokemon-card-container") ||
+          target.closest(".enhanced-skill-card") ||
+          target.closest(".road-station-card") ||
+          target.closest(".modal-photo-item"))
       ) {
         setHovered(true);
       } else {
@@ -39,36 +40,46 @@ export default function CustomCursor() {
       }
     };
 
-    let timer = null;
     const handleMouseDown = () => {
       setClicked(true);
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        setClicked(false);
-      }, 300);
+    };
+
+    const handleMouseUp = () => {
+      setClicked(false);
     };
 
     const handleMouseLeave = () => {
       setVisible(false);
+      document.body.classList.remove("has-custom-cursor");
     };
 
     const handleMouseEnter = () => {
       setVisible(true);
+      document.body.classList.add("has-custom-cursor");
+    };
+
+    const handleTouchStart = () => {
+      setVisible(false);
+      document.body.classList.remove("has-custom-cursor");
     };
 
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
     window.addEventListener("mousedown", handleMouseDown, { passive: true });
+    window.addEventListener("mouseup", handleMouseUp, { passive: true });
     document.addEventListener("mouseleave", handleMouseLeave);
     document.addEventListener("mouseenter", handleMouseEnter);
+    window.addEventListener("touchstart", handleTouchStart, { passive: true });
 
     return () => {
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("mousedown", handleMouseDown);
+      window.removeEventListener("mouseup", handleMouseUp);
       document.removeEventListener("mouseleave", handleMouseLeave);
       document.removeEventListener("mouseenter", handleMouseEnter);
-      clearTimeout(timer);
+      window.removeEventListener("touchstart", handleTouchStart);
+      document.body.classList.remove("has-custom-cursor");
     };
-  }, [visible]);
+  }, []);
 
   if (!visible) return null;
 
@@ -78,7 +89,7 @@ export default function CustomCursor() {
         hovered ? "is-hovered" : ""
       }`}
       style={{
-        transform: `translate3d(${pos.x}px, ${pos.y}px, 0) translate(-50%, -50%)`,
+        transform: `translate3d(${pos.x}px, ${pos.y}px, 0)`,
       }}
       aria-hidden="true"
     >
@@ -87,6 +98,8 @@ export default function CustomCursor() {
           src={clicked ? "/cursor-click.png" : "/cursor-normal.png"}
           alt="cursor"
           className="custom-cursor-img"
+          draggable="false"
+          onError={() => setHasCustomImg(false)}
         />
       ) : (
         <div className="custom-cursor-emoji-bubble">

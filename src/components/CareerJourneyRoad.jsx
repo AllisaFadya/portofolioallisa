@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { playClickSound, playCarHornSound } from "../utils/audio";
-import { Camera, Calendar, Building2, CheckCircle2, MapPin } from "lucide-react";
+import { Calendar, Building2, CheckCircle2, MapPin } from "lucide-react";
 
 export default function CareerJourneyRoad({
   experiences,
@@ -193,7 +193,6 @@ export default function CareerJourneyRoad({
                         onOpenPhotos(exp);
                       }}
                     >
-                      <Camera size={15} />
                       <span>View Photo</span>
                     </button>
                   </div>
