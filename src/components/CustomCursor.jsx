@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 
 export default function CustomCursor() {
-  const [pos, setPos] = useState({ x: -100, y: -100 });
+  const cursorRef = useRef(null);
   const [clicked, setClicked] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -14,10 +14,21 @@ export default function CustomCursor() {
     testImg.onload = () => setHasCustomImg(true);
     testImg.onerror = () => setHasCustomImg(false);
 
-    const handleMouseMove = (e) => {
-      setPos({ x: e.clientX, y: e.clientY });
-      setVisible(true);
-      document.body.classList.add("has-custom-cursor");
+    // Initial position off-screen
+    if (cursorRef.current) {
+      cursorRef.current.style.transform = "translate3d(-100px, -100px, 0) translate(-50%, -50%)";
+    }
+
+    const handlePointerMove = (e) => {
+      // Direct DOM update for zero-latency 60-144fps tracking
+      if (cursorRef.current) {
+        cursorRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%)`;
+      }
+
+      if (!visible) {
+        setVisible(true);
+        document.body.classList.add("has-custom-cursor");
+      }
 
       const target = e.target;
       if (
@@ -32,7 +43,17 @@ export default function CustomCursor() {
           target.closest(".pokemon-card-container") ||
           target.closest(".enhanced-skill-card") ||
           target.closest(".road-station-card") ||
-          target.closest(".modal-photo-item"))
+          target.closest(".modal-photo-item") ||
+          target.closest(".gm-dpad-btn") ||
+          target.closest(".gm-mobile-action-btn") ||
+          target.closest(".gm-icon-btn") ||
+          target.closest(".gm-btn-primary") ||
+          target.closest(".gm-btn-secondary") ||
+          target.closest(".gm-map-loc-item") ||
+          target.closest(".gm-pause-btn") ||
+          target.closest(".cert-badge-card") ||
+          target.closest(".skill-tab-pill") ||
+          target.closest(".hard-skill-pill"))
       ) {
         setHovered(true);
       } else {
@@ -58,12 +79,13 @@ export default function CustomCursor() {
       document.body.classList.add("has-custom-cursor");
     };
 
+    // On pure touch devices, hide custom cursor and restore native pointer
     const handleTouchStart = () => {
       setVisible(false);
       document.body.classList.remove("has-custom-cursor");
     };
 
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
     window.addEventListener("mousedown", handleMouseDown, { passive: true });
     window.addEventListener("mouseup", handleMouseUp, { passive: true });
     document.addEventListener("mouseleave", handleMouseLeave);
@@ -71,7 +93,7 @@ export default function CustomCursor() {
     window.addEventListener("touchstart", handleTouchStart, { passive: true });
 
     return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("mousedown", handleMouseDown);
       window.removeEventListener("mouseup", handleMouseUp);
       document.removeEventListener("mouseleave", handleMouseLeave);
@@ -79,17 +101,17 @@ export default function CustomCursor() {
       window.removeEventListener("touchstart", handleTouchStart);
       document.body.classList.remove("has-custom-cursor");
     };
-  }, []);
-
-  if (!visible) return null;
+  }, [visible]);
 
   return (
     <div
+      ref={cursorRef}
       className={`custom-cursor-container ${clicked ? "is-clicked" : ""} ${
         hovered ? "is-hovered" : ""
       }`}
       style={{
-        transform: `translate3d(${pos.x}px, ${pos.y}px, 0)`,
+        opacity: visible ? 1 : 0,
+        pointerEvents: "none",
       }}
       aria-hidden="true"
     >

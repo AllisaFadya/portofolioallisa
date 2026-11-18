@@ -1743,21 +1743,54 @@
 }
 
 /* ============================================================
-   RESPONSIVE OVERRIDES
+   RESPONSIVE DESIGN SYSTEM (TABLETS, PHONES & ALL VIEWPORTS)
    ============================================================ */
+
+/* --- 1. Tablets / iPad Landscape & Portrait (<= 1024px) --- */
+@media (max-width: 1024px) {
+  .ppt-remote-nav {
+    display: none !important;
+  }
+  .org-cards-container {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+  }
+  .pokemon-cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+  .cert-badges-grid {
+    gap: 18px;
+  }
+}
+
+/* --- 2. Medium Tablets & Small Laptops (<= 900px) --- */
 @media (max-width: 900px) {
+  .hero-wide-card {
+    padding: 30px 22px;
+    border-radius: 22px;
+  }
   .hero-wide-content {
     grid-template-columns: 1fr;
     text-align: center;
+    gap: 26px;
   }
   .hero-photo-showcase {
     order: -1;
+    margin-bottom: 6px;
+  }
+  .hero-typewriter-container {
+    justify-content: center;
+  }
+  .hero-lead-text {
+    text-align: left;
+  }
+  .hero-social-row {
+    justify-content: center;
   }
   .about-me-grid {
     grid-template-columns: 1fr;
-  }
-  .ppt-remote-nav {
-    display: none;
+    gap: 20px;
   }
   .road-timeline-line::before,
   .road-timeline-line::after {
@@ -1765,13 +1798,17 @@
     transform: none;
   }
   .traveling-shinchan-car {
-    left: 28px;
-    transform: translateX(-50%) scale(0.85);
+    left: 28px !important;
+  }
+  .shinchan-car-vehicle {
+    transform: scale(0.78);
+    transform-origin: center center;
   }
   .road-milestone-item {
     display: flex;
     flex-direction: column;
     padding-left: 65px;
+    grid-template-columns: none;
   }
   .road-milestone-item .road-station-pin {
     position: absolute;
@@ -1780,6 +1817,485 @@
   }
   .road-milestone-item .road-station-card {
     width: 100%;
+  }
+}
+
+/* --- 3. Small Tablets & Large Phones (<= 768px) --- */
+@media (max-width: 768px) {
+  .hero-title {
+    font-size: 2.5rem;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .hero-typewriter-text {
+    font-size: 1.15rem;
+  }
+  .hero-lead-text {
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+  .pokemon-cards-grid {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 18px;
+  }
+  .cert-badges-grid {
+    gap: 16px;
+  }
+  .cert-badge-card {
+    width: 160px;
+  }
+  .org-cards-container {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+
+/* --- 4. Mobile Phones (<= 640px) --- */
+@media (max-width: 640px) {
+  .hero-wide-outer {
+    margin-bottom: 24px;
+  }
+  .hero-wide-card {
+    padding: 20px 14px;
+    border-radius: 18px;
+    border-width: 3px;
+    box-shadow: 5px 5px 0 #000;
+    border-top-width: 9px;
+  }
+  .hero-title {
+    font-size: 2.1rem;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .hero-typewriter-text {
+    font-size: 1rem;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .hero-lead-text {
+    font-size: 0.86rem;
+    line-height: 1.55;
+    text-align: left;
+  }
+  .hero-social-row {
+    gap: 6px;
+    margin-bottom: 18px;
+    justify-content: center;
+  }
+  .hero-social-pill {
+    padding: 5px 10px;
+    font-size: 0.78rem;
+    border-radius: 16px;
+    gap: 5px;
+  }
+  .hero-wide-content .flex.flex-wrap.gap-3 {
+    flex-direction: column;
+    width: 100%;
+    gap: 10px;
+  }
+  .hero-wide-content .btn {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    padding: 11px 16px;
+    font-size: 0.9rem;
+  }
+  .hero-photo-showcase {
+    padding: 8px;
+  }
+  .hero-photo-rotating-stage {
+    width: 220px;
+    height: 220px;
+  }
+  .hero-photo-inner-frame {
+    width: 210px;
+    height: 210px;
+    border-radius: 24px;
+    border-width: 4px;
+  }
+  .hero-rotating-dashed-ring {
+    inset: -6px;
+    border-radius: 30px;
+    border-width: 2.5px;
+  }
+
+  /* About Me Mobile */
+  .about-bio-card {
+    padding: 18px 14px;
+    border-radius: 16px;
+  }
+  .about-bio-text {
+    font-size: 0.86rem;
+    line-height: 1.6;
+    text-align: left;
+  }
+  .about-fun-box {
+    padding: 14px 12px;
+  }
+  .about-tag-pill {
+    font-size: 0.72rem;
+    padding: 3px 8px;
+  }
+  .about-stats-column .grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .about-stat-box {
+    padding: 14px 12px;
+    border-radius: 14px;
+  }
+  .stat-emoji {
+    font-size: 1.6rem;
+  }
+  .stat-number {
+    font-size: 1.4rem;
+  }
+  .stat-label {
+    font-size: 0.75rem;
+  }
+  .about-philosophy-card {
+    padding: 16px 14px;
+    border-radius: 14px;
+  }
+
+  /* Career Road Mobile */
+  .road-sign-banner {
+    margin-bottom: 20px;
+  }
+  .road-sign-post {
+    padding: 8px 12px;
+    font-size: 0.78rem;
+    border-radius: 10px;
+  }
+  .road-timeline-line {
+    gap: 24px;
+  }
+  .road-timeline-line::before,
+  .road-timeline-line::after {
+    left: 20px !important;
+  }
+  .road-timeline-line::before {
+    width: 20px;
+    border-left-width: 2px;
+    border-right-width: 2px;
+  }
+  .traveling-shinchan-car {
+    left: 20px !important;
+  }
+  .shinchan-car-vehicle {
+    transform: scale(0.62);
+    transform-origin: center center;
+  }
+  .shinchan-speech-bubble {
+    font-size: 0.65rem;
+    padding: 2px 6px;
+    top: -20px;
+    right: -12px;
+  }
+  .road-milestone-item {
+    padding-left: 48px !important;
+  }
+  .road-milestone-item .road-station-pin {
+    left: 1px !important;
+    top: 14px !important;
+  }
+  .station-circle {
+    width: 36px !important;
+    height: 36px !important;
+    font-size: 1.15rem !important;
+    border-width: 2px !important;
+  }
+  .station-num {
+    font-size: 0.52rem !important;
+    padding: 1px 4px !important;
+  }
+  .station-pole {
+    height: 28px !important;
+  }
+  .road-station-card {
+    padding: 14px 12px !important;
+    border-radius: 14px !important;
+    border-width: 3px !important;
+    box-shadow: 4px 4px 0 #000 !important;
+  }
+  .station-badge,
+  .station-period-pill {
+    font-size: 0.65rem !important;
+    padding: 2px 7px !important;
+  }
+  .station-role-title {
+    font-size: 1.1rem !important;
+    margin-top: 4px !important;
+  }
+  .station-company-name {
+    font-size: 0.82rem !important;
+  }
+  .station-comic-bubble {
+    padding: 10px 10px !important;
+    font-size: 0.8rem !important;
+  }
+  .station-highlights-grid {
+    grid-template-columns: 1fr !important;
+    gap: 6px !important;
+  }
+  .station-highlight-pill {
+    font-size: 0.74rem !important;
+    padding: 4px 8px !important;
+  }
+  .station-doc-btn {
+    width: 100% !important;
+    padding: 8px 14px !important;
+    font-size: 0.82rem !important;
+  }
+
+  /* Projects Vault Mobile */
+  .pokemon-cards-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .pokemon-card-container {
+    height: 410px;
+    max-width: 340px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .pokemon-coming-soon-card {
+    max-width: 340px;
+    margin: 0 auto;
+    width: 100%;
+    height: 380px;
+  }
+  .filter-row {
+    gap: 8px;
+    margin: 18px 0;
+  }
+  .filter-btn {
+    padding: 6px 12px;
+    font-size: 0.76rem;
+    border-radius: 16px;
+  }
+
+  /* Organizations Mobile */
+  .org-feature-card {
+    border-radius: 16px;
+    border-width: 3px;
+    box-shadow: 4px 4px 0 #111;
+  }
+  .org-card-header {
+    padding: 14px 14px 6px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .org-name-heading {
+    padding: 0 14px;
+    font-size: 0.98rem;
+  }
+  .org-card-divider {
+    margin: 10px 14px;
+  }
+  .org-responsibilities-box {
+    padding: 0 14px;
+  }
+  .org-task-point {
+    font-size: 0.78rem;
+    line-height: 1.4;
+  }
+  .org-tags-row {
+    padding: 10px 14px 0;
+    gap: 4px;
+  }
+  .org-card-footer {
+    padding: 10px 14px 12px;
+  }
+  .org-cleared-stamp {
+    font-size: 0.62rem;
+  }
+
+  /* Certificates Mobile - 2 per row grid */
+  .cert-corkboard {
+    padding: 18px 10px;
+    border-radius: 14px;
+    border-width: 3.5px;
+  }
+  .cert-board-heading {
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .cert-board-heading h3 {
+    font-size: 1.25rem;
+  }
+  .cert-badges-grid {
+    gap: 10px;
+    justify-content: center;
+  }
+  .cert-badge-card {
+    width: calc(50% - 6px);
+    min-width: 135px;
+    max-width: 170px;
+  }
+  .cert-badge-inner {
+    padding: 10px 6px 8px;
+    border-radius: 12px;
+    border-width: 2.5px;
+  }
+  .cert-type-tag {
+    font-size: 0.52rem;
+    padding: 1px 6px;
+    margin-bottom: 5px;
+  }
+  .cert-icon-wrap {
+    width: 38px;
+    height: 38px;
+    margin-bottom: 4px;
+  }
+  .cert-big-icon {
+    font-size: 1.15rem;
+  }
+  .cert-title {
+    font-size: 0.72rem;
+    line-height: 1.25;
+  }
+  .cert-issuer {
+    font-size: 0.62rem;
+  }
+  .cert-skill-tag {
+    font-size: 0.5rem;
+    padding: 1px 4px;
+  }
+  .cert-verified-stamp {
+    font-size: 0.55rem;
+    padding: 1px 5px;
+    margin-top: 6px;
+  }
+
+  /* Skills & Languages Mobile */
+  .skill-tree-panel {
+    border-width: 3px;
+    border-radius: 14px;
+  }
+  .skill-tree-tab {
+    font-size: 0.72rem;
+    padding: 9px 4px;
+    gap: 4px;
+  }
+  .skill-tab-icon {
+    font-size: 0.95rem;
+  }
+  .skill-tree-body {
+    padding: 16px 12px;
+    min-height: 220px;
+  }
+  .soft-skills-grid {
+    gap: 7px;
+  }
+  .soft-skill-bubble {
+    font-size: 0.74rem;
+    padding: 5px 9px;
+    gap: 5px;
+  }
+  .soft-skill-emoji {
+    font-size: 0.95rem;
+  }
+  .hard-skill-row {
+    padding: 10px 8px;
+    gap: 8px;
+  }
+  .hard-skill-emoji {
+    font-size: 1.25rem;
+  }
+  .hard-skill-name {
+    font-size: 0.82rem;
+  }
+  .hard-skill-tools {
+    font-size: 0.7rem;
+  }
+  .lang-skills-list {
+    gap: 14px;
+  }
+  .lang-flag-emoji {
+    font-size: 1.25rem;
+  }
+  .lang-name {
+    font-size: 0.85rem;
+  }
+  .lang-level-badge {
+    font-size: 0.6rem;
+    padding: 1px 7px;
+  }
+  .lang-bar-track {
+    height: 11px;
+  }
+
+  /* Contact Form Mobile */
+  .contact-input-field {
+    font-size: 0.85rem;
+    padding: 10px 12px;
+  }
+  #contact form button[type="submit"] {
+    width: 100% !important;
+    justify-content: center;
+  }
+
+  /* Modals Mobile */
+  .modal-doc-photos .modal-photo-item {
+    width: 82vw;
+    max-width: 270px;
+  }
+  .project-detail-modal h2 {
+    font-size: 1.3rem !important;
+  }
+  .project-detail-modal .flex.flex-wrap.gap-3.pt-3 {
+    flex-direction: column;
+  }
+  .project-detail-modal .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .modal-gallery-container img {
+    max-height: 180px !important;
+  }
+
+  /* Lightbox Mobile */
+  .lightbox-content {
+    max-width: 94vw !important;
+    padding: 8px !important;
+    border-radius: 12px !important;
+    border-width: 3px !important;
+  }
+  .lightbox-image {
+    max-height: 65vh !important;
+  }
+  .lightbox-close-btn {
+    top: -12px !important;
+    right: -12px !important;
+    width: 34px !important;
+    height: 34px !important;
+    font-size: 1rem !important;
+  }
+}
+
+/* --- 5. Extra Narrow Phones (<= 380px) --- */
+@media (max-width: 380px) {
+  .hero-photo-rotating-stage {
+    width: 180px;
+    height: 180px;
+  }
+  .hero-photo-inner-frame {
+    width: 170px;
+    height: 170px;
+    border-radius: 20px;
+  }
+  .hero-title {
+    font-size: 1.85rem;
+  }
+  .road-milestone-item {
+    padding-left: 42px !important;
+  }
+  .cert-badge-card {
+    width: 100%;
+    max-width: 220px;
   }
 }
 

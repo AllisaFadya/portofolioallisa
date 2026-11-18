@@ -67,7 +67,7 @@ const CAREER_LOCATIONS = [
       "Synthesized survey datasets into structured executive recap reports",
     ],
     skills: ["Communication", "Excel", "Google Sheets", "Data Management", "Administration"],
-    photos: ["/photo/all3.jpeg", "/photo/all4.jpeg"],
+    
     relatedProjectId: null,
   },
   {
@@ -88,7 +88,7 @@ const CAREER_LOCATIONS = [
       "Engineered relational MySQL databases for official administrative records",
     ],
     skills: ["HTML", "CSS", "JavaScript", "PHP", "CodeIgniter", "UI Design"],
-    photos: ["/photo/all5.jpeg"],
+    
     relatedProjectId: "magang",
   },
   {
@@ -109,7 +109,7 @@ const CAREER_LOCATIONS = [
       "Architected modern full-stack web applications with Laravel, Tailwind, and React",
     ],
     skills: ["Python", "R", "Excel", "Laravel", "Data Analysis", "Web Development"],
-    photos: ["/photo/lensakita1.png", "/photo/lensakita2.png"],
+   
     relatedProjectId: "lensa",
   },
   {
@@ -117,7 +117,7 @@ const CAREER_LOCATIONS = [
     num: "04",
     name: "TECHNO MEDIC",
     org: "PT Indo Techno Medic",
-    role: "IT Application Support / SIMRS Helpdesk",
+    role: "Helpdesk",
     period: "2026 – Present",
     icon: "🏥",
     badgeColor: "#a7d99b",
@@ -127,7 +127,7 @@ const CAREER_LOCATIONS = [
     highlights: [
       "Daily SIMRS enterprise operational issue triage & user troubleshooting",
       "Direct developer escalation, issue documentation, and QA testing validation",
-      "Database query verification (SQL) and incident follow-up resolution",
+      "Incident follow-up resolution",
     ],
     skills: ["IT Application Support", "Troubleshooting", "Communication", "Documentation", "SIMRS"],
     photos: [],
@@ -151,7 +151,7 @@ const CAREER_LOCATIONS = [
       "10+ Web & Data Science Projects completed across academic and industry domains",
     ],
     skills: ["Software Engineering", "Decision Support Systems", "Data Science", "Research"],
-    photos: ["/photo/all1.jpeg", "/photo/all2.jpeg"],
+   
     relatedProjectId: "spk",
   },
 ];
@@ -442,7 +442,6 @@ function DiskominfoBuilding({ position, isDiscovered }) {
   );
 }
 
-// Location 3: FREELANCE DATA & WEB STUDIO (Cottage Studio & Floating Chart)
 function FreelanceStudioBuilding({ position, isDiscovered }) {
   return (
     <group position={position}>
@@ -523,15 +522,14 @@ function TechnoMedicBuilding({ position, isDiscovered }) {
       {/* Building Marker Banner */}
       <Html position={[0, 3.7, 0]} center distanceFactor={20} pointerEvents="none">
         <div className="gm-building-marker">
-          <span className="gm-marker-badge">SIMRS QA</span>
-          <span className="gm-marker-title">TECHNO MEDIC</span>
+          <span className="gm-marker-badge">SIMRS HELPDESK</span>
+          <span className="gm-marker-title">PT. INDO TECHNO MEDIC</span>
         </div>
       </Html>
     </group>
   );
 }
 
-// Location 5: ACHIEVEMENT ISLAND & TREASURE CHEST
 function AchievementIslandBuilding({ position }) {
   return (
     <group position={position}>
@@ -940,6 +938,12 @@ export default function GameMode() {
         return;
       }
 
+      // Prevent arrow keys and space from scrolling the page or being consumed by OrbitControls
+      const movementKeys = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " ", "w", "a", "s", "d", "W", "A", "S", "D"];
+      if (movementKeys.includes(e.key)) {
+        e.preventDefault();
+      }
+
       keysDown.current[e.key.toLowerCase()] = true;
 
       // Interaction Key: 'E'
@@ -979,7 +983,7 @@ export default function GameMode() {
     if (!hasStarted || isPaused || activeCareerLocation || showMapModal) return;
 
     let animId;
-    const speed = 0.22;
+    const speed = 0.32;
 
     const gameLoop = () => {
       let dx = 0;
@@ -1115,6 +1119,7 @@ export default function GameMode() {
         <OrbitControls
           target={[playerPos.x, 1.2, playerPos.z]}
           enablePan={false}
+          enableKeys={false}
           maxPolarAngle={Math.PI / 2.15}
           minDistance={8}
           maxDistance={32}
@@ -1232,32 +1237,45 @@ export default function GameMode() {
             <button
               type="button"
               className="gm-dpad-btn gm-dpad-up"
-              onTouchStart={() => (keysDown.current["w"] = true)}
-              onTouchEnd={() => (keysDown.current["w"] = false)}
+              onTouchStart={(e) => { e.preventDefault(); keysDown.current["w"] = true; }}
+              onTouchEnd={(e) => { e.preventDefault(); keysDown.current["w"] = false; }}
+              onMouseDown={() => (keysDown.current["w"] = true)}
+              onMouseUp={() => (keysDown.current["w"] = false)}
+              onMouseLeave={() => (keysDown.current["w"] = false)}
             >
               ▲
             </button>
             <button
               type="button"
               className="gm-dpad-btn gm-dpad-left"
-              onTouchStart={() => (keysDown.current["a"] = true)}
-              onTouchEnd={() => (keysDown.current["a"] = false)}
+              onTouchStart={(e) => { e.preventDefault(); keysDown.current["a"] = true; }}
+              onTouchEnd={(e) => { e.preventDefault(); keysDown.current["a"] = false; }}
+              onMouseDown={() => (keysDown.current["a"] = true)}
+              onMouseUp={() => (keysDown.current["a"] = false)}
+              onMouseLeave={() => (keysDown.current["a"] = false)}
             >
               ◀
             </button>
+            <div className="gm-dpad-center">🕹️</div>
             <button
               type="button"
               className="gm-dpad-btn gm-dpad-down"
-              onTouchStart={() => (keysDown.current["s"] = true)}
-              onTouchEnd={() => (keysDown.current["s"] = false)}
+              onTouchStart={(e) => { e.preventDefault(); keysDown.current["s"] = true; }}
+              onTouchEnd={(e) => { e.preventDefault(); keysDown.current["s"] = false; }}
+              onMouseDown={() => (keysDown.current["s"] = true)}
+              onMouseUp={() => (keysDown.current["s"] = false)}
+              onMouseLeave={() => (keysDown.current["s"] = false)}
             >
               ▼
             </button>
             <button
               type="button"
               className="gm-dpad-btn gm-dpad-right"
-              onTouchStart={() => (keysDown.current["d"] = true)}
-              onTouchEnd={() => (keysDown.current["d"] = false)}
+              onTouchStart={(e) => { e.preventDefault(); keysDown.current["d"] = true; }}
+              onTouchEnd={(e) => { e.preventDefault(); keysDown.current["d"] = false; }}
+              onMouseDown={() => (keysDown.current["d"] = true)}
+              onMouseUp={() => (keysDown.current["d"] = false)}
+              onMouseLeave={() => (keysDown.current["d"] = false)}
             >
               ▶
             </button>

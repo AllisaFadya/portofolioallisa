@@ -34,15 +34,18 @@ body.dark {
   --comic-shadow: 6px 6px 0px #020617;
 }
 
-body.has-custom-cursor,
-body.has-custom-cursor a,
-body.has-custom-cursor button,
-body.has-custom-cursor input,
-body.has-custom-cursor textarea,
-body.has-custom-cursor label,
-body.has-custom-cursor canvas,
-body.has-custom-cursor [role="button"] {
-  cursor: none !important;
+@media (pointer: fine) {
+  body.has-custom-cursor,
+  body.has-custom-cursor a,
+  body.has-custom-cursor button,
+  body.has-custom-cursor input,
+  body.has-custom-cursor textarea,
+  body.has-custom-cursor label,
+  body.has-custom-cursor canvas,
+  body.has-custom-cursor select,
+  body.has-custom-cursor [role="button"] {
+    cursor: none !important;
+  }
 }
 
 * {
@@ -387,7 +390,7 @@ html.dark .section-subtitle {
 }
 
 /* ============================================================
-   CUSTOM CURSOR (SHINCHAN EMOJI & INTERACTIVE HOVER/CLICK)
+   CUSTOM CURSOR (SHINCHAN cursor-normal.png & cursor-click.png)
    ============================================================ */
 .custom-cursor-container {
   position: fixed;
@@ -396,7 +399,28 @@ html.dark .section-subtitle {
   z-index: 2147483647 !important;
   pointer-events: none !important;
   will-change: transform;
+  transition: opacity 0.15s ease;
 }
+
+.custom-cursor-img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, 0.7));
+  pointer-events: none;
+  user-select: none;
+  display: block;
+  transition: transform 0.12s ease;
+}
+
+.custom-cursor-container.is-hovered .custom-cursor-img {
+  transform: scale(1.22);
+}
+
+.custom-cursor-container.is-clicked .custom-cursor-img {
+  transform: scale(0.92);
+}
+
 .custom-cursor-emoji-bubble {
   width: 40px;
   height: 40px;
@@ -412,14 +436,17 @@ html.dark .section-subtitle {
   transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1),
               background-color 0.15s ease;
 }
+
 .custom-cursor-container.is-hovered .custom-cursor-emoji-bubble {
   transform: scale(1.25) rotate(12deg);
   background: #76e05b;
 }
+
 .custom-cursor-container.is-clicked .custom-cursor-emoji-bubble {
   transform: scale(1.4) rotate(-18deg);
   background: #ed1c24;
 }
+
 .cursor-sparkle-dot {
   position: absolute;
   width: 6px;
@@ -429,21 +456,6 @@ html.dark .section-subtitle {
   top: 4px;
   right: 5px;
   border: 1px solid rgba(0, 0, 0, 0.3);
-}
-.custom-cursor-img {
-  width: 44px;
-  height: 44px;
-  object-fit: contain;
-  filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, 0.7));
-  pointer-events: none;
-  user-select: none;
-  transition: transform 0.12s ease;
-}
-.custom-cursor-container.is-hovered .custom-cursor-img {
-  transform: scale(1.18);
-}
-.custom-cursor-container.is-clicked .custom-cursor-img {
-  transform: scale(0.92);
 }
 
 /* Core Professional Philosophy & Approach (Guaranteed High Contrast in Light & Dark Mode) */
@@ -481,15 +493,128 @@ html.dark .section-subtitle {
   color: #f1f5f9 !important;
 }
 
-@media (max-width: 768px) {
+/* ============================================================
+   RESPONSIVE CORE RULES (TABLETS & MOBILE)
+   ============================================================ */
+@media (max-width: 1024px) {
+  .nav-wrap {
+    top: 10px;
+    padding: 0 12px;
+  }
   .nav {
-    font-size: 0.82rem;
-    padding: 8px 14px;
-    gap: 10px;
-    flex-wrap: wrap;
-    justify-content: center;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 8px 18px;
+    border-radius: 40px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .nav::-webkit-scrollbar {
+    display: none;
+  }
+  .nav a,
+  .nav button {
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 768px) {
+  html,
+  body {
+    overflow-x: hidden;
+    width: 100%;
+    max-width: 100vw;
+  }
+  .container {
+    padding: 80px 14px 40px;
+  }
+  .nav-wrap {
+    top: 8px;
+    padding: 0 8px;
+  }
+  .nav {
+    font-size: 0.78rem;
+    padding: 7px 12px;
+    gap: 9px;
+  }
+  .nav a,
+  .nav button {
+    font-size: 0.78rem;
   }
   .section-title {
-    font-size: 2rem;
+    font-size: 1.85rem !important;
+    line-height: 1.25 !important;
+    margin-bottom: 8px;
+    word-break: break-word;
+  }
+  .section-subtitle {
+    font-size: 0.88rem;
+    margin-bottom: 18px;
+  }
+  .comic-panel {
+    padding: 20px 14px;
+    margin-bottom: 24px;
+    border-radius: 18px;
+    box-shadow: 5px 5px 0 #000;
+  }
+  .modal-backdrop {
+    padding: 10px;
+  }
+  .modal {
+    padding: 20px 14px;
+    border-radius: 16px;
+    box-shadow: 6px 6px 0 #000;
+    max-height: 92vh;
+  }
+  .close-btn {
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 72px 10px 30px;
+  }
+  .section-title {
+    font-size: 1.65rem !important;
+  }
+  .comic-panel {
+    padding: 16px 12px;
+  }
+}
+
+/* Touch & Coarse Pointer Optimizations */
+@media (hover: none) and (pointer: coarse) {
+  body.has-custom-cursor,
+  body.has-custom-cursor a,
+  body.has-custom-cursor button,
+  body.has-custom-cursor input,
+  body.has-custom-cursor textarea,
+  body.has-custom-cursor label,
+  body.has-custom-cursor canvas,
+  body.has-custom-cursor select,
+  body.has-custom-cursor [role="button"] {
+    cursor: auto !important;
+  }
+  .custom-cursor-container {
+    display: none !important;
+  }
+  a,
+  button,
+  input,
+  textarea,
+  [role="button"] {
+    cursor: pointer !important;
   }
 }

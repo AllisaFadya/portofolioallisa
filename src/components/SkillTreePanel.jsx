@@ -74,8 +74,8 @@ const SKILL_CATEGORIES = [
     borderColor: "#15803d",
     items: [
       { name: "Bahasa Indonesia", level: "Native", bar: 100, emoji: "🇮🇩" },
-      { name: "English", level: "Professional", bar: 85, emoji: "🇬🇧" },
-      { name: "Korean", level: "Elementary", bar: 50, emoji: "🇬🇧" },
+      { name: "English", level: "Professional", bar: 85, emoji: "EN" },
+      { name: "Korean", level: "Elementary", bar: 50, emoji: "KR" },
     ],
   },
 ];
