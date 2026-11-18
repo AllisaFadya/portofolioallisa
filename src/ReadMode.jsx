@@ -25,6 +25,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Heart,
+  Menu,
+  X,
 } from "lucide-react";
 
 /* --- Social Icons as pure inline SVGs (v1.65 safe) --- */
@@ -216,6 +218,9 @@ export default function ReadMode() {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [activeSlide, setActiveSlide] = useState("home");
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [navVisible, setNavVisible] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const scrollTimeoutRef = useRef(null);
 
   // Dark Mode State
   const [darkMode, setDarkMode] = useState(() => {
@@ -316,14 +321,32 @@ export default function ReadMode() {
     toastTimer.current = window.setTimeout(() => setToast(""), 2800);
   };
 
-  // Scroll Progress and Section Observer
+  // Scroll Progress, Auto-Hide Header on Scroll / Show on Idle, and Section Observer
   useEffect(() => {
     const handleScroll = () => {
+      const scrollY = window.scrollY;
       const totalScroll =
         document.documentElement.scrollHeight - window.innerHeight;
       if (totalScroll > 0) {
-        setScrollProgress((window.scrollY / totalScroll) * 100);
+        setScrollProgress((scrollY / totalScroll) * 100);
       }
+
+      // Hide header while actively scrolling (if scrolled past top threshold and mobile menu is closed)
+      if (scrollY > 60 && !mobileMenuOpen) {
+        setNavVisible(false);
+      } else {
+        setNavVisible(true);
+      }
+
+      // Clear previous idle timer
+      if (scrollTimeoutRef.current) {
+        clearTimeout(scrollTimeoutRef.current);
+      }
+
+      // When user stops scrolling (idle for 200ms), show header again!
+      scrollTimeoutRef.current = setTimeout(() => {
+        setNavVisible(true);
+      }, 200);
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -370,10 +393,24 @@ export default function ReadMode() {
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
+      if (scrollTimeoutRef.current) {
+        clearTimeout(scrollTimeoutRef.current);
+      }
       sectionObserver.disconnect();
       cardObserver.disconnect();
     };
-  }, [filter]);
+  }, [filter, mobileMenuOpen]);
+
+  // Close mobile drawer on Escape key
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape" && mobileMenuOpen) {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [mobileMenuOpen]);
 
   const currentSlideIndex = SLIDES.findIndex((s) => s.id === activeSlide);
 
@@ -436,94 +473,235 @@ export default function ReadMode() {
         />
       </div>
 
-      {/* Main Top Navigation */}
-      <div className="nav-wrap">
+      {/* Main Top Navigation with Auto-Hide on Scroll, Show on Idle, and Mobile Hamburger */}
+      <div
+        className={`nav-wrap ${navVisible ? "is-visible" : "is-hidden"} ${
+          mobileMenuOpen ? "mobile-open" : ""
+        }`}
+      >
         <nav className="nav">
           <a
             href="#home"
-            onClick={() => playClickSound(!soundEnabled)}
+            onClick={() => {
+              playClickSound(!soundEnabled);
+              setMobileMenuOpen(false);
+            }}
             className="brand-logo-link"
           >
             <span>⭐ Allisa's</span>
           </a>
-          <a href="#about" onClick={() => playClickSound(!soundEnabled)}>
-            About Me
-          </a>
-          <a href="#experience" onClick={() => playClickSound(!soundEnabled)}>
-            Career Road
-          </a>
-          <a href="#projects" onClick={() => playClickSound(!soundEnabled)}>
-            Projects ⚡
-          </a>
-          <a href="#organizations" onClick={() => playClickSound(!soundEnabled)}>
-            Organizations
-          </a>
-          <a href="#certificates" onClick={() => playClickSound(!soundEnabled)}>
-            Certificates
-          </a>
-          <a href="#skillstree" onClick={() => playClickSound(!soundEnabled)}>
-            Skills & Lang
-          </a>
-          <a href="#contact" onClick={() => playClickSound(!soundEnabled)}>
-            Contact
-          </a>
 
-          {/* Dark Mode Toggle */}
-          <button
-            type="button"
-            className="theme-toggle-btn"
-            onClick={toggleDarkMode}
-            title={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
-            aria-label="Toggle theme"
-          >
-            {darkMode ? (
-              <>
-                <SunSvg size={15} className="text-amber-300" />
-                <span>LIGHT</span>
-              </>
-            ) : (
-              <>
-                <MoonSvg size={15} className="text-blue-600" />
-                <span>DARK</span>
-              </>
-            )}
-          </button>
+          {/* Desktop Navigation Links */}
+          <div className="nav-desktop-links">
+            <a href="#about" onClick={() => playClickSound(!soundEnabled)}>
+              About Me
+            </a>
+            <a href="#experience" onClick={() => playClickSound(!soundEnabled)}>
+              Career Road
+            </a>
+            <a href="#projects" onClick={() => playClickSound(!soundEnabled)}>
+              Projects ⚡
+            </a>
+            <a href="#organizations" onClick={() => playClickSound(!soundEnabled)}>
+              Organizations
+            </a>
+            <a href="#certificates" onClick={() => playClickSound(!soundEnabled)}>
+              Certificates
+            </a>
+            <a href="#skillstree" onClick={() => playClickSound(!soundEnabled)}>
+              Skills &amp; Lang
+            </a>
+            <a href="#contact" onClick={() => playClickSound(!soundEnabled)}>
+              Contact
+            </a>
+          </div>
 
-          {/* Sound FX Toggle Pill */}
-          <button
-            type="button"
-            className="sound-toggle-btn"
-            onClick={toggleSound}
-            title={soundEnabled ? "Mute Sound FX" : "Unmute Sound FX"}
-          >
-            {soundEnabled ? (
-              <>
-                <Volume2 size={15} className="text-red-600" />
-                <span>FX ON</span>
-              </>
-            ) : (
-              <>
-                <VolumeX size={15} className="text-gray-500" />
-                <span>FX MUTE</span>
-              </>
-            )}
-          </button>
+          {/* Nav Controls Group */}
+          <div className="nav-controls-group">
+            {/* Dark Mode Toggle */}
+            <button
+              type="button"
+              className="theme-toggle-btn"
+              onClick={toggleDarkMode}
+              title={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+              aria-label="Toggle theme"
+            >
+              {darkMode ? (
+                <>
+                  <SunSvg size={15} className="text-amber-300" />
+                  <span>LIGHT</span>
+                </>
+              ) : (
+                <>
+                  <MoonSvg size={15} className="text-blue-600" />
+                  <span>DARK</span>
+                </>
+              )}
+            </button>
 
-          {/* Secret Easter Egg Game Mode */}
-          <button
-            type="button"
-            className="game-mode-secret-btn"
-            onClick={() => {
-              playClickSound(!soundEnabled);
-              window.dispatchEvent(new CustomEvent("enterGameMode"));
-            }}
-            title="???"
-            aria-label="Secret Mode"
-          >
-            🕹️
-          </button>
+            {/* Sound FX Toggle Pill */}
+            <button
+              type="button"
+              className="sound-toggle-btn"
+              onClick={toggleSound}
+              title={soundEnabled ? "Mute Sound FX" : "Unmute Sound FX"}
+            >
+              {soundEnabled ? (
+                <>
+                  <Volume2 size={15} className="text-red-600" />
+                  <span>FX ON</span>
+                </>
+              ) : (
+                <>
+                  <VolumeX size={15} className="text-gray-500" />
+                  <span>FX MUTE</span>
+                </>
+              )}
+            </button>
+
+            {/* Secret Easter Egg Game Mode (Desktop) */}
+            <button
+              type="button"
+              className="game-mode-secret-btn"
+              onClick={() => {
+                playClickSound(!soundEnabled);
+                window.dispatchEvent(new CustomEvent("enterGameMode"));
+              }}
+              title="Secret Game Mode"
+              aria-label="Secret Mode"
+            >
+              🕹️
+            </button>
+
+            {/* Mobile Hamburger Menu Button */}
+            <button
+              type="button"
+              className={`nav-burger-btn ${mobileMenuOpen ? "active" : ""}`}
+              onClick={() => {
+                playClickSound(!soundEnabled);
+                setMobileMenuOpen((prev) => !prev);
+              }}
+              title={mobileMenuOpen ? "Close Navigation Menu" : "Open Navigation Menu"}
+              aria-label={mobileMenuOpen ? "Close Navigation Menu" : "Open Navigation Menu"}
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
         </nav>
+
+        {/* Mobile Dropdown Menu Drawer */}
+        {mobileMenuOpen && (
+          <div className="nav-mobile-drawer" onClick={(e) => e.stopPropagation()}>
+            <div className="nav-mobile-links">
+              <a
+                href="#home"
+                onClick={() => {
+                  playClickSound(!soundEnabled);
+                  setMobileMenuOpen(false);
+                }}
+              >
+                <span>🏠</span>
+                <span>Home</span>
+              </a>
+              <a
+                href="#about"
+                onClick={() => {
+                  playClickSound(!soundEnabled);
+                  setMobileMenuOpen(false);
+                }}
+              >
+                <span>👩‍💻</span>
+                <span>About Me</span>
+              </a>
+              <a
+                href="#experience"
+                onClick={() => {
+                  playClickSound(!soundEnabled);
+                  setMobileMenuOpen(false);
+                }}
+              >
+                <span>🚗</span>
+                <span>Career Road</span>
+              </a>
+              <a
+                href="#projects"
+                onClick={() => {
+                  playClickSound(!soundEnabled);
+                  setMobileMenuOpen(false);
+                }}
+              >
+                <span>⚡</span>
+                <span>Projects</span>
+              </a>
+              <a
+                href="#organizations"
+                onClick={() => {
+                  playClickSound(!soundEnabled);
+                  setMobileMenuOpen(false);
+                }}
+              >
+                <span>🏛️</span>
+                <span>Organizations</span>
+              </a>
+              <a
+                href="#certificates"
+                onClick={() => {
+                  playClickSound(!soundEnabled);
+                  setMobileMenuOpen(false);
+                }}
+              >
+                <span>📜</span>
+                <span>Certificates</span>
+              </a>
+              <a
+                href="#skillstree"
+                onClick={() => {
+                  playClickSound(!soundEnabled);
+                  setMobileMenuOpen(false);
+                }}
+              >
+                <span>💡</span>
+                <span>Skills &amp; Languages</span>
+              </a>
+              <a
+                href="#contact"
+                onClick={() => {
+                  playClickSound(!soundEnabled);
+                  setMobileMenuOpen(false);
+                }}
+              >
+                <span>📬</span>
+                <span>Contact</span>
+              </a>
+            </div>
+
+            <div className="nav-mobile-bottom-row">
+              <button
+                type="button"
+                className="nav-mobile-game-btn"
+                onClick={() => {
+                  playClickSound(!soundEnabled);
+                  setMobileMenuOpen(false);
+                  window.dispatchEvent(new CustomEvent("enterGameMode"));
+                }}
+              >
+                <span>🕹️</span>
+                <span>Mode Petualangan 3D</span>
+              </button>
+            </div>
+          </div>
+        )}
       </div>
+
+      {/* Backdrop for closing mobile menu on outside click */}
+      {mobileMenuOpen && (
+        <div
+          className="nav-mobile-backdrop"
+          onClick={() => setMobileMenuOpen(false)}
+          aria-hidden="true"
+        />
+      )}
 
       {/* Floating Presentation Remote Nav */}
       <aside className="ppt-remote-nav" aria-label="Slide Deck Remote">

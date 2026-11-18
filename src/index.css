@@ -103,30 +103,60 @@ h4,
 
 .nav-wrap {
   position: fixed;
-  top: 20px;
+  top: 18px;
   left: 0;
   width: 100%;
-  z-index: 100;
+  z-index: 1000;
   display: flex;
-  justify-content: center;
-  padding: 0 20px;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 16px;
+  pointer-events: none;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.25s ease;
 }
+
+.nav-wrap.is-visible {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.nav-wrap.is-hidden {
+  transform: translateY(-140%);
+  opacity: 0;
+}
+
+/* While mobile drawer is open, keep header visible */
+.nav-wrap.mobile-open {
+  transform: translateY(0) !important;
+  opacity: 1 !important;
+}
+
 .nav {
+  pointer-events: auto;
   background: var(--card-bg);
   border: var(--comic-border);
   border-radius: 50px;
-  padding: 10px 24px;
+  padding: 8px 20px;
   display: flex;
-  gap: 18px;
+  gap: 16px;
   align-items: center;
   box-shadow: 4px 4px 0 #000;
-  transition: background-color 0.3s ease;
+  transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  max-width: 100%;
 }
+
+.nav-desktop-links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
 .nav a {
   text-decoration: none;
   color: var(--text-main);
   font-weight: 700;
-  transition: color 0.2s;
+  transition: color 0.2s, transform 0.15s ease;
   font-size: 0.95rem;
 }
 .nav a:hover {
@@ -134,6 +164,174 @@ h4,
 }
 .dark .nav a:hover {
   color: var(--kamen-yellow);
+}
+
+.brand-logo-link {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--kamen-red) !important;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.nav-controls-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-burger-btn {
+  display: none;
+  background: #ffe34d;
+  color: #111;
+  border: 2px solid #000;
+  border-radius: 12px;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 2px 2px 0 #000;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.nav-burger-btn:hover {
+  background: #ffda58;
+  transform: translateY(-2px);
+}
+
+.nav-burger-btn:active {
+  transform: scale(0.92);
+  box-shadow: 1px 1px 0 #000;
+}
+
+.nav-burger-btn.active {
+  background: #f21d2f;
+  color: #fff;
+}
+
+/* Mobile Dropdown Backdrop */
+.nav-mobile-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(4px);
+  z-index: 990;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Mobile Dropdown Drawer */
+.nav-mobile-drawer {
+  pointer-events: auto;
+  margin-top: 10px;
+  width: min(92vw, 360px);
+  background: #fffdf6;
+  border: 3.5px solid #000;
+  border-radius: 24px;
+  box-shadow: 8px 8px 0 #000;
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 1001;
+  animation: menuDrop 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark .nav-mobile-drawer {
+  background: #1e293b;
+  border-color: #000;
+  box-shadow: 8px 8px 0 #000;
+}
+
+@keyframes menuDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.nav-mobile-links {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.nav-mobile-links a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border-radius: 14px;
+  border: 2px solid transparent;
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #111;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.dark .nav-mobile-links a {
+  color: #f1f5f9;
+}
+
+.nav-mobile-links a:hover,
+.nav-mobile-links a:active {
+  background: #ffe34d;
+  color: #111;
+  border-color: #000;
+  box-shadow: 2px 2px 0 #000;
+  transform: translateX(4px);
+}
+
+.dark .nav-mobile-links a:hover,
+.dark .nav-mobile-links a:active {
+  background: #facc15;
+  color: #000;
+}
+
+.nav-mobile-bottom-row {
+  border-top: 2px dashed #cbd5e1;
+  padding-top: 10px;
+}
+
+.dark .nav-mobile-bottom-row {
+  border-top-color: #334155;
+}
+
+.nav-mobile-game-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #f21d2f 0%, #e11d48 100%);
+  color: #fff;
+  border: 2.5px solid #000;
+  border-radius: 14px;
+  padding: 10px;
+  font-family: var(--font-heading);
+  font-size: 0.88rem;
+  font-weight: 800;
+  box-shadow: 3px 3px 0 #000;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.nav-mobile-game-btn:active {
+  transform: scale(0.96);
+  box-shadow: 1px 1px 0 #000;
 }
 
 .container {
@@ -496,32 +694,22 @@ html.dark .section-subtitle {
 /* ============================================================
    RESPONSIVE CORE RULES (TABLETS & MOBILE)
    ============================================================ */
-@media (max-width: 1024px) {
-  .nav-wrap {
-    top: 10px;
-    padding: 0 12px;
+@media (max-width: 960px) {
+  .nav-desktop-links {
+    display: none !important;
+  }
+  .nav-burger-btn {
+    display: flex !important;
   }
   .nav {
-    max-width: 100%;
-    overflow-x: auto;
-    overflow-y: hidden;
-    white-space: nowrap;
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    gap: 12px;
-    padding: 8px 18px;
-    border-radius: 40px;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
+    width: min(94vw, 560px);
+    justify-content: space-between;
+    padding: 6px 14px;
+    border-radius: 35px;
+    box-shadow: 3px 3px 0 #000;
   }
-  .nav::-webkit-scrollbar {
-    display: none;
-  }
-  .nav a,
-  .nav button {
-    flex-shrink: 0;
-    white-space: nowrap;
-    font-size: 0.85rem;
+  .game-mode-secret-btn {
+    display: none !important;
   }
 }
 
@@ -536,17 +724,16 @@ html.dark .section-subtitle {
     padding: 80px 14px 40px;
   }
   .nav-wrap {
-    top: 8px;
+    top: 10px;
     padding: 0 8px;
   }
   .nav {
-    font-size: 0.78rem;
-    padding: 7px 12px;
-    gap: 9px;
+    padding: 6px 12px;
   }
-  .nav a,
-  .nav button {
-    font-size: 0.78rem;
+  .theme-toggle-btn,
+  .sound-toggle-btn {
+    padding: 5px 10px !important;
+    font-size: 0.76rem !important;
   }
   .section-title {
     font-size: 1.85rem !important;
