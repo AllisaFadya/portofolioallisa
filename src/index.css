@@ -112,23 +112,25 @@ h4,
   align-items: center;
   padding: 0 16px;
   pointer-events: none;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-              opacity 0.25s ease;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.24s ease-out;
 }
 
 .nav-wrap.is-visible {
-  transform: translateY(0);
+  transform: translate3d(0, 0, 0);
   opacity: 1;
 }
 
 .nav-wrap.is-hidden {
-  transform: translateY(-140%);
+  transform: translate3d(0, -140%, 0);
   opacity: 0;
 }
 
 /* While mobile drawer is open, keep header visible */
 .nav-wrap.mobile-open {
-  transform: translateY(0) !important;
+  transform: translate3d(0, 0, 0) !important;
   opacity: 1 !important;
 }
 

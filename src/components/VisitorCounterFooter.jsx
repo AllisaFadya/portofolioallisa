@@ -1,0 +1,121 @@
+import React, { useEffect, useState } from "react";
+
+const STORAGE_KEY = "allisa_portfolio_visits_v1";
+const COUNTER_HIT_URL = "https://abacus.jasoncameron.dev/hit/allisafdy-portfolio/visits";
+const CURRENT_YEAR = new Date().getFullYear();
+
+// Module-level promise ensures StrictMode double-mounts or mode switches count once per page load
+let pageVisitPromise = null;
+
+function fetchOrIncrementVisits() {
+  if (pageVisitPromise) return pageVisitPromise;
+
+  pageVisitPromise = (async () => {
+    const savedLocal = parseInt(localStorage.getItem(STORAGE_KEY) || "0", 10) || 0;
+
+    try {
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 4000);
+      const res = await fetch(COUNTER_HIT_URL, { signal: controller.signal });
+      window.clearTimeout(timeoutId);
+
+      if (res.ok) {
+        const data = await res.json();
+        if (typeof data?.value === "number" && data.value > 0) {
+          localStorage.setItem(STORAGE_KEY, String(data.value));
+          return data.value;
+        }
+      }
+    } catch {
+      // Offline or blocked: fall back to persistent local count
+    }
+
+    const nextLocal = savedLocal + 1;
+    localStorage.setItem(STORAGE_KEY, String(nextLocal));
+    return nextLocal;
+  })();
+
+  return pageVisitPromise;
+}
+
+export default function VisitorCounterFooter() {
+  const [visitCount, setVisitCount] = useState(() => {
+    if (typeof window !== "undefined") {
+      const cached = parseInt(localStorage.getItem(STORAGE_KEY) || "0", 10);
+      return cached > 0 ? cached : null;
+    }
+    return null;
+  });
+
+  useEffect(() => {
+    let mounted = true;
+    fetchOrIncrementVisits().then((count) => {
+      if (mounted && typeof count === "number") {
+        setVisitCount(count);
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const formattedDigits =
+    visitCount !== null
+      ? String(visitCount).padStart(4, "0").split("")
+      : ["•", "•", "•", "•"];
+
+  return (
+    <footer className="kasukabe-visitor-footer" aria-label="Portfolio Footer & Visitor Counter">
+      <div className="visitor-comic-card scroll-reveal-card card-revealed">
+        {/* Cute Corner Tape / Star Accent */}
+        <span className="visitor-chocobi-tag" aria-hidden="true">
+          ⭐ CHOCOBI GUESTBOOK
+        </span>
+
+        <div className="visitor-card-inner">
+          {/* Left: Shiro Mascot & Fun Greeting */}
+          <div className="visitor-greeting-side">
+            <div className="visitor-mascot-badge" aria-hidden="true">
+              <span className="visitor-mascot-emoji">🐕</span>
+              <span className="visitor-mascot-heart">💛</span>
+            </div>
+            <div className="visitor-copy">
+              <h3 className="visitor-title">
+                Kasukabe Visitor Counter!
+              </h3>
+              <p className="visitor-subtitle">
+                Thanks for stopping by Allisa&apos;s world! Don&apos;t forget to grab a Chocobi before you leave 🖍️✨
+              </p>
+            </div>
+          </div>
+
+          {/* Right: Retro Comic Digital Counter Tiles */}
+          <div className="visitor-counter-side">
+            <div className="visitor-digits-frame" role="status" aria-live="polite">
+              <span className="visitor-digits-label">👣 VISITORS</span>
+              <div className="visitor-digits-row">
+                {formattedDigits.map((digit, idx) => (
+                  <span key={idx} className="visitor-digit-tile">
+                    {digit}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {visitCount !== null && (
+              <div className="visitor-you-pill">
+                <span>🎉 You&apos;re visitor</span>
+                <strong>#{visitCount.toLocaleString()}</strong>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Credits Line */}
+      <div className="visitor-bottom-credits">
+        <span>© {CURRENT_YEAR} Allisa Fadya</span>
+      </div>
+    </footer>
+  );
+}

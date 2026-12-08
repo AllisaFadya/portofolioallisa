@@ -12,6 +12,7 @@ import { playClickSound } from "./utils/audio";
 import OrgQuestLog from "./components/OrgQuestLog";
 import CertificateBadgeBoard from "./components/CertificateBadgeBoard";
 import SkillTreePanel from "./components/SkillTreePanel";
+import VisitorCounterFooter from "./components/VisitorCounterFooter";
 import "./ReadMode.css";
 import {
   Volume2,
@@ -217,10 +218,14 @@ export default function ReadMode() {
   const [toast, setToast] = useState("");
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [activeSlide, setActiveSlide] = useState("home");
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [navVisible, setNavVisible] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const progressBarRef = useRef(null);
   const scrollTimeoutRef = useRef(null);
+  const navVisibleRef = useRef(true);
+  const mobileMenuOpenRef = useRef(false);
+  const lastScrollYRef = useRef(0);
+  const accumDeltaRef = useRef(0);
 
   // Dark Mode State
   const [darkMode, setDarkMode] = useState(() => {
@@ -321,32 +326,70 @@ export default function ReadMode() {
     toastTimer.current = window.setTimeout(() => setToast(""), 2800);
   };
 
-  // Scroll Progress, Auto-Hide Header on Scroll / Show on Idle, and Section Observer
+  // Keep refs synced without tearing down scroll/observer effects
   useEffect(() => {
+    mobileMenuOpenRef.current = mobileMenuOpen;
+    if (mobileMenuOpen && !navVisibleRef.current) {
+      navVisibleRef.current = true;
+      setNavVisible(true);
+    }
+  }, [mobileMenuOpen]);
+
+  // Scroll Progress, Smooth Anti-Jitter Auto-Hide Header on Scroll / Show on Idle, and Section Observer
+  useEffect(() => {
+    lastScrollYRef.current = window.scrollY;
+
+    const showNav = () => {
+      accumDeltaRef.current = 0;
+      if (!navVisibleRef.current) {
+        navVisibleRef.current = true;
+        setNavVisible(true);
+      }
+    };
+
+    const hideNav = () => {
+      if (navVisibleRef.current) {
+        navVisibleRef.current = false;
+        setNavVisible(false);
+      }
+    };
+
     const handleScroll = () => {
       const scrollY = window.scrollY;
       const totalScroll =
         document.documentElement.scrollHeight - window.innerHeight;
-      if (totalScroll > 0) {
-        setScrollProgress((scrollY / totalScroll) * 100);
+      if (totalScroll > 0 && progressBarRef.current) {
+        progressBarRef.current.style.width = `${Math.min(100, Math.max(0, (scrollY / totalScroll) * 100))}%`;
       }
 
-      // Hide header while actively scrolling (if scrolled past top threshold and mobile menu is closed)
-      if (scrollY > 60 && !mobileMenuOpen) {
-        setNavVisible(false);
-      } else {
-        setNavVisible(true);
+      const delta = Math.abs(scrollY - lastScrollYRef.current);
+      lastScrollYRef.current = scrollY;
+
+      if (scrollY <= 80 || mobileMenuOpenRef.current) {
+        if (scrollTimeoutRef.current) {
+          clearTimeout(scrollTimeoutRef.current);
+          scrollTimeoutRef.current = null;
+        }
+        showNav();
+        return;
       }
 
-      // Clear previous idle timer
+      // Accumulate real scroll distance so tiny 1-3px inertia tail frames at stop don't re-hide header
+      accumDeltaRef.current += delta;
+
+      if (navVisibleRef.current) {
+        if (accumDeltaRef.current >= 18) {
+          hideNav();
+        }
+      }
+
+      // Reset idle timer while scrolling; only show once scrolling truly stops (420ms)
       if (scrollTimeoutRef.current) {
         clearTimeout(scrollTimeoutRef.current);
       }
-
-      // When user stops scrolling (idle for 200ms), show header again!
       scrollTimeoutRef.current = setTimeout(() => {
-        setNavVisible(true);
-      }, 200);
+        showNav();
+      }, 420);
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -399,7 +442,7 @@ export default function ReadMode() {
       sectionObserver.disconnect();
       cardObserver.disconnect();
     };
-  }, [filter, mobileMenuOpen]);
+  }, [filter]);
 
   // Close mobile drawer on Escape key
   useEffect(() => {
@@ -468,8 +511,9 @@ export default function ReadMode() {
       {/* Slide Deck Scroll Progress Bar */}
       <div className="ppt-progress-track" aria-hidden="true">
         <div
+          ref={progressBarRef}
           className="ppt-progress-bar"
-          style={{ width: `${scrollProgress}%` }}
+          style={{ width: "0%" }}
         />
       </div>
 
@@ -1219,6 +1263,9 @@ export default function ReadMode() {
             </form>
           </div>
         </section>
+
+        {/* ================= KASUKABE VISITOR COUNTER & FOOTER ================= */}
+        <VisitorCounterFooter />
       </div>
 
       {/* ================= MODAL 1: PHOTO DOCUMENTATION (GRAYSCALE -> COLOR HOVER) ================= */}
