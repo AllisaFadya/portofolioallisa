@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { playClickSound, playCarHornSound } from "../utils/audio";
-import { Calendar, Building2, CheckCircle2, MapPin } from "lucide-react";
+import { Calendar, Building2, CheckCircle2, MapPin, Megaphone } from "lucide-react";
 
 export default function CareerJourneyRoad({
   experiences,
@@ -67,7 +67,13 @@ export default function CareerJourneyRoad({
           <div
             className={`shinchan-car-vehicle ${honking ? "is-honking" : ""}`}
             onClick={handleHonk}
-            title="Click to honk Shinchan's car! 🎺"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                handleHonk();
+              }
+            }}
+            title="Click to sound the horn! 📣"
             role="button"
             tabIndex={0}
           >
@@ -117,9 +123,10 @@ export default function CareerJourneyRoad({
               <div className="exhaust-cloud" aria-hidden="true">
                 <span>💨</span>
               </div>
-              {/* Speech bubble */}
+              {/* Speech bubble / Horn Button */}
               <div className="shinchan-speech-bubble">
-                <span>{honking ? "Beep beep! 🚗💨" : "Let's roll! 🐕"}</span>
+                <Megaphone size={13} className="shinchan-horn-icon" aria-hidden="true" />
+                <span>{honking ? "Beep beep! 🚗💨" : "Horn"}</span>
               </div>
             </div>
           </div>

@@ -124,6 +124,22 @@ export const experiences = [
       { src: "/photo/all5.jpeg", caption: "Internship at Diskominfo Kebumen" },
     ],
   },
+  {
+    id: "jayadigital",
+    period: "Mar — Aug 2023",
+    role: "UI Designer",
+    place: "Jaya Digital, Central Kalimantan",
+    emoji: "🎨",
+    description:
+      "Created brand identities and user interface designs tailored to client goals by analyzing visual references, drafting wireframes, and building layouts aligned with business processes.",
+    highlights: [
+      "Designed team logos and client brand logos",
+      "Analyzed UI design references aligned with client preferences",
+      "Created structured wireframes for key user flows",
+      "Built UI layouts based on established business processes",
+    ],
+    photos: [],
+  },
 ];
 
 export const projects = [
@@ -320,6 +336,29 @@ export const projects = [
       "Automated CSV data export",
     ],
     photos: [],
+    github: "https://github.com/AllisaFadya",
+  },
+  {
+    id: "katalog-lensakita",
+    no: "10",
+    title: "Lensa Kita Public Catalog Bridge",
+    category: "Web Application",
+    group: "web",
+    icon: "📸",
+    tone: "teal",
+    desc: "Real-time public rental catalog bridged directly with the Lensa Kita admin database.",
+    tags: ["HTML5", "Tailwind CSS", "JavaScript", "Native PHP", "MySQL"],
+    details:
+      "A responsive public-facing camera & lens rental catalog built with HTML5, Tailwind CSS, and Vanilla JavaScript, connected via a Native PHP API bridge (`bridge/api/katalog.php`) to the Laravel admin MySQL database for live unit stock, schedule availability checks, and multi-unit booking carts.",
+    highlights: [
+      "Real-time PHP API bridge syncing stock with Admin database",
+      "Interactive rental schedule & duration checker",
+      "Multi-unit booking cart & live availability badges",
+    ],
+    photos: [
+      { src: "/photo/katalog1.png", caption: "Lensa Kita Catalog — Real-Time Unit Showcase" },
+      { src: "/photo/katalog2.png", caption: "Lensa Kita Catalog — Schedule & Booking Flow" },
+    ],
     github: "https://github.com/AllisaFadya",
   },
 
