@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Star, PawPrint, Heart, Footprints, BadgeCheck } from "lucide-react";
 
 const STORAGE_KEY = "allisa_portfolio_visits_v1";
 const COUNTER_HIT_URL = "https://abacus.jasoncameron.dev/hit/allisafdy-portfolio/visits";
@@ -67,24 +68,27 @@ export default function VisitorCounterFooter() {
   return (
     <footer className="kasukabe-visitor-footer" aria-label="Portfolio Footer & Visitor Counter">
       <div className="visitor-comic-card scroll-reveal-card card-revealed">
-        {/* Cute Corner Tape / Star Accent */}
-        <span className="visitor-chocobi-tag" aria-hidden="true">
-          ⭐ CHOCOBI GUESTBOOK
+        {/* Corner Tag */}
+        <span className="visitor-chocobi-tag inline-flex items-center gap-1.5" aria-hidden="true">
+          <Star size={12} className="fill-yellow-300 text-yellow-300" />
+          <span>CHOCOBI GUESTBOOK</span>
         </span>
 
         <div className="visitor-card-inner">
-          {/* Left: Shiro Mascot & Fun Greeting */}
+          {/* Left: Mascot Badge & Greeting */}
           <div className="visitor-greeting-side">
             <div className="visitor-mascot-badge" aria-hidden="true">
-              <span className="visitor-mascot-emoji">🐕</span>
-              <span className="visitor-mascot-heart">💛</span>
+              <PawPrint size={26} className="text-slate-900" strokeWidth={2.3} />
+              <span className="visitor-mascot-heart">
+                <Heart size={14} className="fill-red-500 text-black" />
+              </span>
             </div>
             <div className="visitor-copy">
               <h3 className="visitor-title">
-                Kasukabe Visitor Counter!
+                Kasukabe Visitor Counter
               </h3>
               <p className="visitor-subtitle">
-                Thanks for stopping by Allisa&apos;s world! Don&apos;t forget to grab a Chocobi before you leave 🖍️✨
+                Thanks for stopping by Allisa&apos;s portfolio! Don&apos;t forget to grab a Chocobi before you leave.
               </p>
             </div>
           </div>
@@ -92,7 +96,10 @@ export default function VisitorCounterFooter() {
           {/* Right: Retro Comic Digital Counter Tiles */}
           <div className="visitor-counter-side">
             <div className="visitor-digits-frame" role="status" aria-live="polite">
-              <span className="visitor-digits-label">👣 VISITORS</span>
+              <span className="visitor-digits-label inline-flex items-center gap-1">
+                <Footprints size={13} />
+                <span>VISITORS</span>
+              </span>
               <div className="visitor-digits-row">
                 {formattedDigits.map((digit, idx) => (
                   <span key={idx} className="visitor-digit-tile">
@@ -104,7 +111,8 @@ export default function VisitorCounterFooter() {
 
             {visitCount !== null && (
               <div className="visitor-you-pill">
-                <span>🎉 You&apos;re visitor</span>
+                <BadgeCheck size={14} />
+                <span>You&apos;re visitor</span>
                 <strong>#{visitCount.toLocaleString()}</strong>
               </div>
             )}

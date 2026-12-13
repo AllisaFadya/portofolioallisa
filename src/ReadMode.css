@@ -1778,10 +1778,6 @@
   .ppt-remote-nav {
     display: none !important;
   }
-  .org-cards-container {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 18px;
-  }
   .pokemon-cards-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 20px;
@@ -1870,10 +1866,6 @@
   }
   .cert-badge-card {
     width: 160px;
-  }
-  .org-cards-container {
-    grid-template-columns: 1fr;
-    gap: 18px;
   }
 }
 
@@ -2102,43 +2094,6 @@
     border-radius: 16px;
   }
 
-  /* Organizations Mobile */
-  .org-feature-card {
-    border-radius: 16px;
-    border-width: 3px;
-    box-shadow: 4px 4px 0 #111;
-  }
-  .org-card-header {
-    padding: 14px 14px 6px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-  }
-  .org-name-heading {
-    padding: 0 14px;
-    font-size: 0.98rem;
-  }
-  .org-card-divider {
-    margin: 10px 14px;
-  }
-  .org-responsibilities-box {
-    padding: 0 14px;
-  }
-  .org-task-point {
-    font-size: 0.78rem;
-    line-height: 1.4;
-  }
-  .org-tags-row {
-    padding: 10px 14px 0;
-    gap: 4px;
-  }
-  .org-card-footer {
-    padding: 10px 14px 12px;
-  }
-  .org-cleared-stamp {
-    font-size: 0.62rem;
-  }
-
   /* Certificates Mobile - 2 per row grid */
   .cert-corkboard {
     padding: 18px 10px;
@@ -2331,18 +2286,27 @@
    ========================================================= */
 .org-modern-showcase {
   width: 100%;
-  margin-top: 10px;
+  margin-top: 12px;
 }
 
 .org-cards-container {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 22px;
+  align-items: stretch;
 }
-@media (max-width: 980px) {
+
+@media (max-width: 1080px) {
   .org-cards-container {
-    grid-template-columns: 1fr;
-    gap: 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+
+@media (max-width: 720px) {
+  .org-cards-container {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
   }
 }
 
@@ -2355,6 +2319,8 @@
   box-shadow: 6px 6px 0 #111111;
   display: flex;
   flex-direction: column;
+  height: 100%;
+  min-width: 0;
   transition: transform 0.22s ease, box-shadow 0.22s ease;
   cursor: default;
 }
@@ -2378,20 +2344,29 @@
   height: 8px;
   width: 100%;
   border-bottom: 2.5px solid #111111;
+  flex-shrink: 0;
+}
+
+.org-card-meta-bar {
+  padding: 14px 18px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .org-card-header {
-  padding: 16px 18px 10px;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.org-header-left {
+  padding: 12px 18px 0;
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
+}
+
+.org-header-titles {
+  flex: 1;
+  min-width: 0;
 }
 
 .org-emoji-box {
@@ -2403,7 +2378,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.5rem;
   box-shadow: 2px 2px 0 #111111;
   flex-shrink: 0;
 }
@@ -2416,22 +2390,23 @@
 
 .org-badge-pill {
   display: inline-block;
-  font-size: 0.65rem;
+  font-size: 0.64rem;
   font-weight: 800;
-  padding: 2px 8px;
+  padding: 3px 9px;
   border-radius: 12px;
   border: 1.5px solid #111111;
-  letter-spacing: 0.8px;
+  letter-spacing: 0.6px;
   text-transform: uppercase;
-  margin-bottom: 3px;
+  white-space: nowrap;
 }
 
 .org-role-title {
-  font-family: 'Bangers', 'Comic Sans MS', cursive, sans-serif;
-  font-size: 1.05rem;
-  letter-spacing: 0.5px;
+  font-family: var(--font-heading, "Fredoka", cursive);
+  font-size: 1.08rem;
+  font-weight: 800;
   color: #111111;
-  line-height: 1.2;
+  line-height: 1.22;
+  margin-bottom: 2px;
 }
 
 .dark .org-role-title {
@@ -2439,7 +2414,10 @@
 }
 
 .org-date-pill {
-  font-size: 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.68rem;
   font-weight: 700;
   color: #111111;
   background: #f1f5f9;
@@ -2447,7 +2425,6 @@
   border-radius: 12px;
   padding: 3px 8px;
   white-space: nowrap;
-  flex-shrink: 0;
 }
 
 .dark .org-date-pill {
@@ -2457,12 +2434,11 @@
 }
 
 .org-name-heading {
-  padding: 0 18px;
-  font-size: 1.05rem;
-  font-weight: 800;
-  color: #1e293b;
-  margin-top: 4px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #334155;
   line-height: 1.35;
+  margin: 0;
 }
 
 .dark .org-name-heading {
@@ -2470,7 +2446,7 @@
 }
 
 .org-card-divider {
-  margin: 12px 18px;
+  margin: 14px 18px;
   border-bottom: 2px dashed #cbd5e1;
 }
 
@@ -2484,10 +2460,13 @@
 }
 
 .org-section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 0.68rem;
   font-weight: 800;
   color: #64748b;
-  letter-spacing: 1px;
+  letter-spacing: 0.8px;
   margin-bottom: 10px;
 }
 
@@ -2509,7 +2488,7 @@
   align-items: flex-start;
   gap: 9px;
   font-size: 0.82rem;
-  line-height: 1.45;
+  line-height: 1.48;
   color: #334155;
 }
 
@@ -2522,7 +2501,7 @@
   height: 8px;
   border-radius: 50%;
   border: 1.5px solid #111111;
-  margin-top: 5px;
+  margin-top: 6px;
   flex-shrink: 0;
 }
 
@@ -2530,8 +2509,13 @@
   border-color: #000000;
 }
 
+.org-card-bottom-wrap {
+  margin-top: auto;
+  padding-top: 14px;
+}
+
 .org-tags-row {
-  padding: 14px 18px 0;
+  padding: 0 18px;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -2544,7 +2528,7 @@
   background: var(--card-bg-light, #f8fafc);
   border: 1.5px solid;
   border-radius: 8px;
-  padding: 2px 7px;
+  padding: 2px 8px;
 }
 
 .dark .org-skill-tag {
@@ -2554,11 +2538,13 @@
 
 .org-card-footer {
   margin-top: 14px;
-  padding: 10px 18px 14px;
+  padding: 12px 18px 14px;
   border-top: 2px solid #f1f5f9;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .dark .org-card-footer {
@@ -2566,6 +2552,9 @@
 }
 
 .org-category-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 0.72rem;
   font-weight: 700;
   color: #64748b;
@@ -2576,18 +2565,49 @@
 }
 
 .org-cleared-stamp {
-  font-size: 0.68rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.66rem;
   font-weight: 800;
   border: 2px solid;
-  border-radius: 6px;
-  padding: 2px 8px;
-  transform: rotate(-3deg);
-  letter-spacing: 0.8px;
+  border-radius: 8px;
+  padding: 2px 9px;
+  letter-spacing: 0.6px;
   background: #ffffff;
+  white-space: nowrap;
 }
 
 .dark .org-cleared-stamp {
   background: #182030;
+}
+
+@media (max-width: 640px) {
+  .org-feature-card {
+    border-radius: 16px;
+    border-width: 3px;
+    box-shadow: 4px 4px 0 #111;
+  }
+  .org-card-meta-bar {
+    padding: 12px 14px 0;
+  }
+  .org-card-header {
+    padding: 10px 14px 0;
+  }
+  .org-card-divider {
+    margin: 12px 14px;
+  }
+  .org-responsibilities-box,
+  .org-tags-row {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .org-task-point {
+    font-size: 0.79rem;
+  }
+  .org-card-footer {
+    padding: 10px 14px 12px;
+  }
 }
 
 /* Secret easter egg game mode button in top nav */

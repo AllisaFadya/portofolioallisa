@@ -17,7 +17,6 @@ import "./ReadMode.css";
 import {
   Volume2,
   VolumeX,
-  Sparkles,
   ChevronDown,
   ChevronUp,
   FolderGit2,
@@ -28,7 +27,53 @@ import {
   Heart,
   Menu,
   X,
+  Home,
+  User,
+  Compass,
+  FolderKanban,
+  Users,
+  Award,
+  Code2,
+  Mail,
+  MapPin,
+  GraduationCap,
+  Briefcase,
+  Quote,
+  BarChart3,
+  Database,
+  Palette,
+  MessageSquare,
+  SlidersHorizontal,
+  BookOpen,
+  Layers,
+  Laptop,
+  FileText,
+  Stethoscope,
+  FolderOpen,
+  Star,
+  ArrowDown,
+  Eye,
+  Camera,
+  Globe,
+  Building2,
+  Wallet,
+  Search,
+  Activity,
+  Monitor,
 } from "lucide-react";
+
+const PROJECT_MODAL_ICONS = {
+  lensa: Camera,
+  bpjs: Globe,
+  magang: FolderKanban,
+  spk: Building2,
+  finance: Wallet,
+  analysis: BarChart3,
+  scraping: Search,
+  ocr: FileText,
+  psych: Activity,
+  "katalog-lensakita": Monitor,
+};
 
 /* --- Social Icons as pure inline SVGs (v1.65 safe) --- */
 function LinkedInSvg({ size = 18, className = "" }) {
@@ -519,9 +564,8 @@ export default function ReadMode() {
 
       {/* Main Top Navigation with Auto-Hide on Scroll, Show on Idle, and Mobile Hamburger */}
       <div
-        className={`nav-wrap ${navVisible ? "is-visible" : "is-hidden"} ${
-          mobileMenuOpen ? "mobile-open" : ""
-        }`}
+        className={`nav-wrap ${navVisible ? "is-visible" : "is-hidden"} ${mobileMenuOpen ? "mobile-open" : ""
+          }`}
       >
         <nav className="nav">
           <a
@@ -530,9 +574,10 @@ export default function ReadMode() {
               playClickSound(!soundEnabled);
               setMobileMenuOpen(false);
             }}
-            className="brand-logo-link"
+            className="brand-logo-link inline-flex items-center gap-1.5"
           >
-            <span>⭐ Allisa's</span>
+            <Star size={16} className="fill-yellow-400 text-black shrink-0" />
+            <span>Allisa&apos;s</span>
           </a>
 
           {/* Desktop Navigation Links */}
@@ -544,7 +589,7 @@ export default function ReadMode() {
               Career Road
             </a>
             <a href="#projects" onClick={() => playClickSound(!soundEnabled)}>
-              Projects ⚡
+              Projects
             </a>
             <a href="#organizations" onClick={() => playClickSound(!soundEnabled)}>
               Organizations
@@ -645,7 +690,7 @@ export default function ReadMode() {
                   setMobileMenuOpen(false);
                 }}
               >
-                <span>🏠</span>
+                <Home size={16} />
                 <span>Home</span>
               </a>
               <a
@@ -655,7 +700,7 @@ export default function ReadMode() {
                   setMobileMenuOpen(false);
                 }}
               >
-                <span>👩‍💻</span>
+                <User size={16} />
                 <span>About Me</span>
               </a>
               <a
@@ -665,7 +710,7 @@ export default function ReadMode() {
                   setMobileMenuOpen(false);
                 }}
               >
-                <span>🚗</span>
+                <Compass size={16} />
                 <span>Career Road</span>
               </a>
               <a
@@ -675,7 +720,7 @@ export default function ReadMode() {
                   setMobileMenuOpen(false);
                 }}
               >
-                <span>⚡</span>
+                <FolderKanban size={16} />
                 <span>Projects</span>
               </a>
               <a
@@ -685,7 +730,7 @@ export default function ReadMode() {
                   setMobileMenuOpen(false);
                 }}
               >
-                <span>🏛️</span>
+                <Users size={16} />
                 <span>Organizations</span>
               </a>
               <a
@@ -695,7 +740,7 @@ export default function ReadMode() {
                   setMobileMenuOpen(false);
                 }}
               >
-                <span>📜</span>
+                <Award size={16} />
                 <span>Certificates</span>
               </a>
               <a
@@ -705,7 +750,7 @@ export default function ReadMode() {
                   setMobileMenuOpen(false);
                 }}
               >
-                <span>💡</span>
+                <Code2 size={16} />
                 <span>Skills &amp; Languages</span>
               </a>
               <a
@@ -715,7 +760,7 @@ export default function ReadMode() {
                   setMobileMenuOpen(false);
                 }}
               >
-                <span>📬</span>
+                <Mail size={16} />
                 <span>Contact</span>
               </a>
             </div>
@@ -731,7 +776,7 @@ export default function ReadMode() {
                 }}
               >
                 <span>🕹️</span>
-                <span>Mode Petualangan 3D</span>
+                <span>Adventure Mode</span>
               </button>
             </div>
           </div>
@@ -795,7 +840,7 @@ export default function ReadMode() {
             <span className="hero-particle hp-2">★</span>
             <span className="hero-particle hp-3">●</span>
             <span className="hero-particle hp-4">◆</span>
-            <span className="hero-particle hp-5">✨</span>
+            <span className="hero-particle hp-5">✧</span>
             <span className="hero-particle hp-6">▲</span>
           </div>
 
@@ -804,11 +849,13 @@ export default function ReadMode() {
               {/* Text Column */}
               <div>
                 <div className="flex flex-wrap items-center gap-2 mb-3">
-                  <span className="bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-200 border-2 border-black px-3 py-1 rounded-full text-xs font-bold shadow-[2px_2px_0_#000]">
-                    🟢 Open for Opportunities
+                  <span className="inline-flex items-center gap-1.5 bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-200 border-2 border-black px-3 py-1 rounded-full text-xs font-bold shadow-[2px_2px_0_#000]">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />
+                    <span>Open for Opportunities</span>
                   </span>
-                  <span className="bg-yellow-200 dark:bg-yellow-900 text-yellow-900 dark:text-yellow-100 border-2 border-black px-3 py-1 rounded-full text-xs font-bold shadow-[2px_2px_0_#000]">
-                    📍 Indonesia
+                  <span className="inline-flex items-center gap-1 bg-yellow-200 dark:bg-yellow-900 text-yellow-900 dark:text-yellow-100 border-2 border-black px-3 py-1 rounded-full text-xs font-bold shadow-[2px_2px_0_#000]">
+                    <MapPin size={12} />
+                    <span>Indonesia</span>
                   </span>
                 </div>
 
@@ -885,26 +932,28 @@ export default function ReadMode() {
                 {/* CTA Action Buttons */}
                 <div className="flex flex-wrap gap-3">
                   <a
-                    className="btn btn-chocobi"
+                    className="btn btn-chocobi inline-flex items-center gap-2"
                     href="#projects"
                     onClick={() => playClickSound(!soundEnabled)}
                   >
-                    <FolderGit2 size={18} className="mr-2 inline" />
-                    Allisa's Card Projects ⚡
+                    <FolderGit2 size={18} />
+                    <span>Allisa&apos;s Card Projects</span>
                   </a>
                   <a
-                    className="btn btn-shiro"
+                    className="btn btn-shiro inline-flex items-center gap-2"
                     href="#experience"
                     onClick={() => playClickSound(!soundEnabled)}
                   >
-                    <span>Career Journey Road 🚗💨</span>
+                    <Compass size={18} />
+                    <span>Career Journey Road</span>
                   </a>
                   <a
-                    className="btn btn-about-jump"
+                    className="btn btn-about-jump inline-flex items-center gap-1.5"
                     href="#about"
                     onClick={() => playClickSound(!soundEnabled)}
                   >
-                    <span>About Me ↓</span>
+                    <span>About Me</span>
+                    <ArrowDown size={16} />
                   </a>
                 </div>
               </div>
@@ -933,9 +982,21 @@ export default function ReadMode() {
                         }`}
                     />
 
-                    {/* Cute Shinchan badge */}
+                    {/* Profile Badge */}
                     <div className="hero-photo-badge">
-                      <span>{heroPhotoIdx === 0 ? "Allisa ✿" : "Hello! 💻"}</span>
+                      <span className="inline-flex items-center gap-1.5">
+                        {heroPhotoIdx === 0 ? (
+                          <>
+                            <Star size={12} className="fill-yellow-400 text-black" />
+                            <span>Allisa</span>
+                          </>
+                        ) : (
+                          <>
+                            <Code2 size={13} />
+                            <span>Fadya</span>
+                          </>
+                        )}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -946,7 +1007,7 @@ export default function ReadMode() {
 
         {/* ================= 2. ABOUT ME SECTION ================= */}
         <section className="ppt-slide-section" id="about">
-          <h2 className="section-title">About Me ✿</h2>
+          <h2 className="section-title">About Me</h2>
           <p className="section-subtitle text-gray-700 dark:text-gray-300">
             A closer look into my background, academic honors, technical passion, and what
             drives me every day.
@@ -956,17 +1017,19 @@ export default function ReadMode() {
             {/* Left Column: Bio Card */}
             <article className="about-bio-card comic-panel scroll-reveal-card">
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 rounded-full bg-yellow-300 border-2 border-black flex items-center justify-center text-2xl shadow-[2px_2px_0_#000]">
-                  👩‍💻
+                <div className="w-12 h-12 rounded-full bg-yellow-300 border-2 border-black flex items-center justify-center text-slate-900 shadow-[2px_2px_0_#000]">
+                  <User size={22} strokeWidth={2.4} />
                 </div>
                 <div>
-                  <h3 className="font-comic text-2xl font-bold">Allisa Fadya </h3>
+                  <h3 className="font-comic text-2xl font-bold">Allisa Fadya Chairani</h3>
                   <div className="flex flex-wrap items-center gap-2 mt-1">
-                    <span className="text-xs font-bold px-2.5 py-0.5 bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200 border border-black rounded-full">
-                      📍 Indonesia
+                    <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200 border border-black rounded-full">
+                      <MapPin size={11} />
+                      <span>Indonesia</span>
                     </span>
-                    <span className="text-xs font-bold px-2.5 py-0.5 bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200 border border-black rounded-full">
-                      🎓 S1 Informatics · GPA 3.88 / 4.00
+                    <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200 border border-black rounded-full">
+                      <GraduationCap size={12} />
+                      <span>S1 Informatics · GPA 3.88 / 4.00</span>
                     </span>
                   </div>
                 </div>
@@ -976,7 +1039,7 @@ export default function ReadMode() {
                 A Informatics graduate with a strong interest and experience in web development,
                 data analysis, and technology-driven problem-solving. Experienced in developing
                 web-based applications, designing user interfaces, managing databases, and transforming
-                raw data into meaningful insights. Proficient in PHP, Laravel, CodeIgniter 3, React,
+                raw data into meaningful insights. Proficient in PHP, Laravel, CodeIgniter 3/4, React,
                 MySQL, Python, and R, with additional experience in technical troubleshooting,
                 application support, and customer service. Combines analytical thinking, technical
                 skills, and effective communication to develop practical solutions, improve digital
@@ -995,13 +1058,13 @@ export default function ReadMode() {
                   laughing at Shinchan episodes!
                 </p>
                 <div className="flex flex-wrap gap-1.5">
-                  <span className="about-tag-pill">💻 Web Development</span>
-                  <span className="about-tag-pill">📊 Data Analysis</span>
-                  <span className="about-tag-pill">🗄️ Database Management</span>
-                  <span className="about-tag-pill">🎨 UI/UX Design</span>
-                  <span className="about-tag-pill">💬 Customer Support</span>
-                  <span className="about-tag-pill">🧩 Problem Solving</span>
-                  <span className="about-tag-pill">📚 Continuous Learning</span>
+                  <span className="about-tag-pill inline-flex items-center gap-1.5"><Code2 size={12} /> Web Development</span>
+                  <span className="about-tag-pill inline-flex items-center gap-1.5"><BarChart3 size={12} /> Data Analysis</span>
+                  <span className="about-tag-pill inline-flex items-center gap-1.5"><Database size={12} /> Database Management</span>
+                  <span className="about-tag-pill inline-flex items-center gap-1.5"><Palette size={12} /> UI/UX Design</span>
+                  <span className="about-tag-pill inline-flex items-center gap-1.5"><MessageSquare size={12} /> Customer Support</span>
+                  <span className="about-tag-pill inline-flex items-center gap-1.5"><SlidersHorizontal size={12} /> Problem Solving</span>
+                  <span className="about-tag-pill inline-flex items-center gap-1.5"><BookOpen size={12} /> Continuous Learning</span>
                 </div>
               </div>
             </article>
@@ -1011,31 +1074,36 @@ export default function ReadMode() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {/* Stat 1 */}
                 <div className="about-stat-box comic-panel text-center scroll-reveal-card">
-                  <div className="stat-emoji">🎓</div>
+                  <div className="stat-emoji flex justify-center text-blue-600 dark:text-blue-400">
+                    <GraduationCap size={28} strokeWidth={2.2} />
+                  </div>
                   <div className="stat-number">3.88 GPA</div>
                   <div className="stat-label">Ahmad Dahlan University - Informatics </div>
-
                 </div>
 
                 {/* Stat 2 */}
                 <div className="about-stat-box comic-panel text-center scroll-reveal-card">
-                  <div className="stat-emoji">⚡</div>
+                  <div className="stat-emoji flex justify-center text-red-600 dark:text-red-400">
+                    <FolderKanban size={28} strokeWidth={2.2} />
+                  </div>
                   <div className="stat-number">10+ Projects</div>
-                  <div className="stat-label">Web Apps, Analytics, UI/UX & Academic Systems</div>
+                  <div className="stat-label">Web Apps, Analytics, UI/UX &amp; Academic Systems</div>
                 </div>
 
                 {/* Stat 3 */}
                 <div className="about-stat-box comic-panel text-center scroll-reveal-card">
-                  <div className="stat-emoji">💼</div>
+                  <div className="stat-emoji flex justify-center text-emerald-600 dark:text-emerald-400">
+                    <Briefcase size={28} strokeWidth={2.2} />
+                  </div>
                   <div className="stat-number">5+ Work Exp</div>
-                  <div className="stat-label">Web Dev, Live Chat & Analyst</div>
+                  <div className="stat-label">Web Dev, Cust Exp &amp; Analyst</div>
                 </div>
               </div>
 
               {/* Quick Philosophy Banner */}
               <div className="about-philosophy-card scroll-reveal-card card-revealed">
                 <h4 className="about-philosophy-title">
-                  <Sparkles size={18} className="text-amber-500" />
+                  <Quote size={18} className="text-amber-600" />
                   Core Professional Philosophy
                 </h4>
                 <p className="about-philosophy-text">
@@ -1052,7 +1120,7 @@ export default function ReadMode() {
             <span className="ppt-slide-indicator">CRUISING THROUGH PROFESSIONAL MILESTONES</span>
           </div>
 
-          <h2 className="section-title">Allisa's Career Journey 🚗💨</h2>
+          <h2 className="section-title">Allisa&apos;s Career Journey</h2>
           <p className="section-subtitle text-gray-700 dark:text-gray-300">
             Follow the Kasukabe Express route! Watch Allisa's car glide smoothly down
             the timeline!
@@ -1077,7 +1145,7 @@ export default function ReadMode() {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <h2 className="section-title">
-                Project Vault: Allisa's TCG Edition ⚡
+                Project Vault: Allisa&apos;s TCG Edition
               </h2>
               <p className="section-subtitle text-gray-700 dark:text-gray-300">
                 Every software build and data research project presented as a collectible
@@ -1102,23 +1170,27 @@ export default function ReadMode() {
           {/* Filter Pills */}
           <div className="filter-row">
             {[
-              { id: "all", label: "🌟 All Projects" },
-              { id: "web", label: "💻 Web Applications" },
-              { id: "data", label: "📊 Data Analytics & Scraping" },
-              { id: "research", label: "🔬 Research & DSS" },
-              { id: "support", label: "🩺 Support & QA" },
-            ].map((f) => (
-              <button
-                key={f.id}
-                className={`filter-btn ${filter === f.id ? "active" : ""}`}
-                onClick={() => {
-                  playClickSound(!soundEnabled);
-                  setFilter(f.id);
-                }}
-              >
-                {f.label}
-              </button>
-            ))}
+              { id: "all", label: "All Projects", Icon: Layers },
+              { id: "web", label: "Web Applications", Icon: Laptop },
+              { id: "data", label: "Data Analytics & Scraping", Icon: BarChart3 },
+              { id: "research", label: "Research & DSS", Icon: FileText },
+              { id: "support", label: "Support & QA", Icon: Stethoscope },
+            ].map((f) => {
+              const FilterIcon = f.Icon;
+              return (
+                <button
+                  key={f.id}
+                  className={`filter-btn inline-flex items-center gap-1.5 ${filter === f.id ? "active" : ""}`}
+                  onClick={() => {
+                    playClickSound(!soundEnabled);
+                    setFilter(f.id);
+                  }}
+                >
+                  <FilterIcon size={14} />
+                  <span>{f.label}</span>
+                </button>
+              );
+            })}
           </div>
 
           {/* Pokemon TCG Cards for Projects */}
@@ -1140,14 +1212,13 @@ export default function ReadMode() {
             {/* Uneven row placeholder card: Next Project Coming Soon */}
             <div className="pokemon-coming-soon-card scroll-reveal-card">
               <div className="coming-soon-dashed-box">
-                <span className="coming-soon-sparkle-stars">✦ ✦ ✦</span>
-                <div className="coming-soon-icon-wrap">
-                  <span className="coming-soon-emoji">🚀</span>
+                <div className="coming-soon-icon-wrap text-slate-900">
+                  <FolderOpen size={30} strokeWidth={2.2} />
                 </div>
-                <h3 className="coming-soon-title">✦ Next Project Coming Soon ✦</h3>
+                <h3 className="coming-soon-title">Next Project Coming Soon</h3>
                 <p className="coming-soon-desc">
                   Exciting full-stack web applications and machine learning experiments are
-                  currently in the oven!
+                  currently in active development.
                 </p>
                 <div className="coming-soon-animated-dots">
                   <span className="anim-dot dot-1" />
@@ -1167,7 +1238,7 @@ export default function ReadMode() {
           <div className="ppt-slide-header">
             <span className="ppt-slide-indicator">LEADERSHIP & CAMPUS ACTIVITIES</span>
           </div>
-          <h2 className="section-title">Organizations & Committees 🗺️</h2>
+          <h2 className="section-title">Organizations &amp; Committees</h2>
           <p className="section-subtitle text-gray-700 dark:text-gray-300">
             Key leadership roles, event committees, and organizational contributions throughout my journey.
           </p>
@@ -1179,7 +1250,7 @@ export default function ReadMode() {
           <div className="ppt-slide-header">
             <span className="ppt-slide-indicator">ACHIEVEMENT BOARD · CERTIFIED SKILLS</span>
           </div>
-          <h2 className="section-title">Certificates & Achievements 🏅</h2>
+          <h2 className="section-title">Certificates &amp; Achievements</h2>
           <p className="section-subtitle text-gray-700 dark:text-gray-300">
             A collection of earned badges and certifications pinned to the achievement board.
           </p>
@@ -1191,7 +1262,7 @@ export default function ReadMode() {
           <div className="ppt-slide-header">
             <span className="ppt-slide-indicator">SKILL PANEL · ABILITIES & LANGUAGES</span>
           </div>
-          <h2 className="section-title">Skills & Languages 🌐</h2>
+          <h2 className="section-title">Skills &amp; Languages</h2>
           <p className="section-subtitle text-gray-700 dark:text-gray-300">
             Browse through soft skills, technical hard skills, and language proficiencies.
           </p>
@@ -1208,7 +1279,7 @@ export default function ReadMode() {
             className="comic-panel scroll-reveal-card"
             style={{ borderTop: "10px solid var(--kamen-green)" }}
           >
-            <h2 className="section-title">Let's Connect & Collaborate! ✉️</h2>
+            <h2 className="section-title">Let&apos;s Connect &amp; Collaborate</h2>
             <p style={{ fontWeight: 600, marginBottom: 20 }}>
               Have an open web development role, data analysis project, or collaboration idea?
               Drop a direct message to <strong>allisafdy16@gmail.com</strong>.
@@ -1254,11 +1325,11 @@ export default function ReadMode() {
               />
               <button
                 type="submit"
-                className="btn btn-chocobi"
+                className="btn btn-chocobi inline-flex items-center gap-2"
                 style={{ alignSelf: "flex-start" }}
               >
-                <Send size={16} className="inline mr-2" />
-                Send Message Now 🐕
+                <Send size={16} />
+                <span>Send Message Now</span>
               </button>
             </form>
           </div>
@@ -1316,8 +1387,9 @@ export default function ReadMode() {
               ))}
             </div>
 
-            <p className="text-xs text-gray-500 mt-3 text-center">
-              💡 Tip: Arahkan kursor ke foto untuk melihat warna aslinya! (Hover to reveal colors)
+            <p className="text-xs text-gray-500 mt-3 text-center inline-flex items-center justify-center gap-1.5 w-full">
+              <Eye size={14} />
+              <span>Tip: Hover over a photo to reveal its original colors.</span>
             </p>
           </div>
         </div>,
@@ -1350,8 +1422,11 @@ export default function ReadMode() {
 
             {/* Modal Header */}
             <div className="flex items-center gap-3 mb-3">
-              <span className="text-3xl p-2 bg-yellow-200 border-2 border-black rounded-xl shadow-[2px_2px_0_#000]">
-                {selectedProject.icon}
+              <span className="p-2.5 bg-yellow-200 text-slate-900 border-2 border-black rounded-xl shadow-[2px_2px_0_#000] inline-flex items-center justify-center">
+                {(() => {
+                  const ModalProjIcon = PROJECT_MODAL_ICONS[selectedProject.id] || Layers;
+                  return <ModalProjIcon size={24} strokeWidth={2.2} />;
+                })()}
               </span>
               <div>
                 <span className="text-xs font-bold text-red-600 bg-red-100 dark:bg-red-950 dark:text-red-200 px-2 py-0.5 rounded border border-black">

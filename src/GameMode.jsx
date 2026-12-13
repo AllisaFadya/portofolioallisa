@@ -1,14 +1,17 @@
 // ============================================================
-//  GameMode.jsx — "Mount Allisa Obby — Roblox Summit Career Expedition"
-//  3D Roblox-Style Mountain Climb & Obby Course
-//  Pass Obstacles, Reach Career Checkpoints (CP 1 - CP 6),
-//  Reach the Summit Peak, Hoist Bendera Merah Putih,
-//  and Replay or Return to Read Mode!
+//  GameMode.jsx — "Mount Allisa Summit — Scenic Mountain Climb"
+//  - Cute Anime Girl Hiker Character (Allisa) with Expressive Eyes & Bow
+//  - Scenic Mountain Vistas: Turquoise River Crossing, Molten Lava Crater,
+//    Flower Meadows, Waterfall, Pine Forest, Snow Peak
+//  - Camera Toggle: 3rd Person <-> 1st Person ("Lihat dari Mata") [V]
+//  - Emote / Dance Selector ("Joget-Joget"): 4 Fun Animations [1-4]
+//  - Career Checkpoints (Pos 1 - Pos 6) Dismissible via Keyboard
+//  - Summit Merah Putih Flagpole Ceremony + Replay / Exit
 // ============================================================
 
 import React, { useRef, useState, useEffect, useCallback, useMemo, Suspense } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Html, Float } from "@react-three/drei";
+import { Html, Sky, Sparkles, Float } from "@react-three/drei";
 import * as THREE from "three";
 import { experiences } from "./data/portfolio";
 import GithubIcon from "./components/GithubIcon";
@@ -19,14 +22,12 @@ import {
   playMarioFlagSound,
   playDiscoverySound,
   playAchievementSound,
-  playHopSound,
   playClickSound,
 } from "./utils/audio";
 import {
   Volume2,
   VolumeX,
   RotateCcw,
-  Sparkles,
   Trophy,
   Pause,
   Play,
@@ -36,21 +37,20 @@ import {
   BookOpen,
   Flag,
   Mountain,
+  Eye,
 } from "lucide-react";
 import "./GameMode.css";
 
 // ============================================================
-// 1. ROBLOX MOUNT OBBY DATA & CHECKPOINTS
+// 1. MOUNTAIN TRAIL CONFIGURATION & CHECKPOINTS
 // ============================================================
 const GRAVITY = -26;
-const JUMP_VY = 12.4;
-const JUMPPAD_VY = 18.2;
+const JUMP_VY = 12.6;
 const RUN_SPEED = 9.0;
-const SUMMIT_Z = -151.0;
+const SUMMIT_Z = -135.5;
 const SUMMIT_Y = 22.8;
-const FLAGPOLE_POS = [0, SUMMIT_Y, -154.0];
+const FLAGPOLE_POS = [0, SUMMIT_Y, -138.8];
 
-// Chronological journey ascending Mount Allisa (2023 -> 2026)
 const STATION_ORDER_IDS = [
   "jayadigital",
   "diskominfo",
@@ -69,349 +69,571 @@ const CP_STYLES = {
   itm: { cpNum: 6, shortName: "TECHNO MEDIC", color: "#34d399" },
 };
 
-// All mountain platforms from Base Camp (y=0) to Summit (y=22.8)
-// Platform 'y' is the TOP surface elevation where the player stands.
-const PLATFORMS = [
-  // Base Camp
-  { id: "base", x: 0, y: 0, z: 22, w: 9.5, d: 9.5, h: 1.8, color: "#4ade80", kind: "base" },
-
-  // Stage 1 -> CP 1
-  { id: "s1_1", x: 0, y: 0.8, z: 14.5, w: 4.6, d: 3.6, h: 1.0, color: "#fbbf24", kind: "obby" },
-  { id: "s1_2", x: 2.2, y: 1.6, z: 9.5, w: 4.4, d: 3.6, h: 1.0, color: "#f97316", kind: "obby" },
-  { id: "s1_3", x: 0, y: 2.4, z: 4.0, w: 4.6, d: 5.2, h: 0.8, color: "#a16207", kind: "bridge" },
-  { id: "cp_0", x: 0, y: 3.2, z: -3.5, w: 7.8, d: 7.0, h: 1.6, color: "#cbd5e1", kind: "cp", cpIndex: 0 },
-
-  // Stage 2 -> CP 2 (Moving Roblox Platforms)
-  { id: "s2_m1", x: 0, y: 4.0, z: -10.5, w: 4.4, d: 3.8, h: 0.9, color: "#38bdf8", kind: "moving", moveAxis: "x", moveAmp: 2.3, moveSpeed: 1.25 },
-  { id: "s2_2", x: -2.8, y: 5.0, z: -16.5, w: 4.6, d: 3.8, h: 1.0, color: "#818cf8", kind: "obby" },
-  { id: "s2_m2", x: 0.5, y: 5.8, z: -22.5, w: 4.4, d: 3.8, h: 0.9, color: "#38bdf8", kind: "moving", moveAxis: "x", moveAmp: 2.1, moveSpeed: 1.45 },
-  { id: "cp_1", x: 3.0, y: 6.6, z: -29.5, w: 7.8, d: 7.0, h: 1.6, color: "#cbd5e1", kind: "cp", cpIndex: 1 },
-
-  // Stage 3 -> CP 3 (Neon Laser Bridge & Jump Pad)
-  { id: "s3_1", x: 3.0, y: 7.2, z: -39.0, w: 4.8, d: 10.0, h: 1.0, color: "#e2e8f0", kind: "obby" },
-  { id: "s3_2", x: 0.0, y: 8.2, z: -46.5, w: 4.5, d: 3.6, h: 1.0, color: "#34d399", kind: "obby" },
-  { id: "s3_pad", x: -3.0, y: 8.6, z: -52.5, w: 4.6, d: 4.2, h: 1.0, color: "#22d3ee", kind: "jumppad" },
-  { id: "cp_2", x: -3.0, y: 10.2, z: -60.5, w: 7.8, d: 7.0, h: 1.6, color: "#cbd5e1", kind: "cp", cpIndex: 2 },
-
-  // Stage 4 -> CP 4 (Spinning Sweeper Arena & Floating Rocks)
-  { id: "s4_sw", x: 0.0, y: 11.0, z: -70.0, w: 7.6, d: 9.0, h: 1.2, color: "#f8fafc", kind: "obby" },
-  { id: "s4_2", x: 3.0, y: 12.2, z: -77.5, w: 4.4, d: 3.6, h: 1.0, color: "#a78bfa", kind: "obby" },
-  { id: "s4_3", x: 0.5, y: 13.4, z: -83.5, w: 4.4, d: 3.6, h: 1.0, color: "#c084fc", kind: "obby" },
-  { id: "cp_3", x: -2.0, y: 14.2, z: -90.5, w: 7.8, d: 7.0, h: 1.6, color: "#cbd5e1", kind: "cp", cpIndex: 3 },
-
-  // Stage 5 -> CP 5 (Rainbow Cloud Pads)
-  { id: "s5_1", x: -4.8, y: 15.0, z: -97.0, w: 4.4, d: 3.6, h: 0.9, color: "#f472b6", kind: "obby" },
-  { id: "s5_2", x: -1.4, y: 16.0, z: -102.5, w: 4.4, d: 3.6, h: 0.9, color: "#fb7185", kind: "moving", moveAxis: "y", moveAmp: 0.55, moveSpeed: 1.6 },
-  { id: "s5_3", x: 2.5, y: 17.0, z: -108.0, w: 4.4, d: 3.6, h: 0.9, color: "#facc15", kind: "obby" },
-  { id: "cp_4", x: 2.5, y: 17.8, z: -115.0, w: 7.8, d: 7.0, h: 1.6, color: "#cbd5e1", kind: "cp", cpIndex: 4 },
-
-  // Stage 6 -> CP 6 -> SUMMIT PEAK
-  { id: "s6_1", x: 0.0, y: 18.8, z: -121.5, w: 4.8, d: 3.8, h: 1.1, color: "#94a3b8", kind: "rock" },
-  { id: "s6_2", x: 0.0, y: 19.8, z: -128.0, w: 5.0, d: 6.2, h: 1.1, color: "#64748b", kind: "rock" },
-  { id: "cp_5", x: 0.0, y: 20.8, z: -136.0, w: 8.0, d: 7.0, h: 1.6, color: "#cbd5e1", kind: "cp", cpIndex: 5 },
-  { id: "s6_3", x: 0.0, y: 21.8, z: -142.5, w: 5.8, d: 3.8, h: 1.2, color: "#e2e8f0", kind: "rock" },
-  { id: "summit", x: 0.0, y: SUMMIT_Y, z: SUMMIT_Z, w: 13.0, d: 12.0, h: 2.4, color: "#f8fafc", kind: "summit" },
+const DANCE_EMOTES = [
+  { id: "pargoy", label: "Joget Asik", icon: "💃", keyHint: "1" },
+  { id: "wave", label: "Happy Wave", icon: "🙌", keyHint: "2" },
+  { id: "spin", label: "Idol Spin", icon: "🌀", keyHint: "3" },
+  { id: "salute", label: "Hormat", icon: "🫡", keyHint: "4" },
 ];
 
-// Neon Laser Hazards (touching respawns safely at last CP!)
-const LASERS = [
-  { id: "l1", x: 3.0, y: 7.62, z: -36.8, w: 4.6, r: 0.16 },
-  { id: "l2", x: 3.0, y: 7.62, z: -41.2, w: 4.6, r: 0.16 },
-  { id: "l3", x: 0.0, y: 20.22, z: -128.0, w: 4.8, r: 0.16 },
+// Trail Platforms including River Crossing & Lava Crater Crossing
+const TRAIL_NODES = [
+  // Base Camp Flower Meadow
+  { id: "base", x: 0, y: 0, z: 22, w: 11.0, d: 10.0, h: 6.0, kind: "base" },
+
+  // River Crossing (Turquoise Mountain River at z = 11.5, y = -0.35)
+  { id: "s1_1", x: -1.2, y: 0.45, z: 14.2, w: 4.4, d: 3.8, h: 4.0, kind: "riverstone" },
+  { id: "s1_2", x: 1.5, y: 0.9, z: 9.8, w: 4.4, d: 3.8, h: 4.5, kind: "riverstone" },
+  { id: "s1_3", x: 0.2, y: 1.8, z: 4.5, w: 5.2, d: 4.4, h: 6.5, kind: "dirt" },
+  { id: "cp_0", x: 0, y: 2.8, z: -3.2, w: 8.4, d: 7.4, h: 8.0, kind: "cp", cpIndex: 0 },
+
+  // Pos 1 -> Pos 2 (Lush Pine Forest Boulders)
+  { id: "s2_1", x: -2.0, y: 3.7, z: -9.8, w: 4.6, d: 4.2, h: 8.5, kind: "boulder" },
+  { id: "s2_2", x: 1.8, y: 4.6, z: -15.0, w: 4.6, d: 4.2, h: 9.0, kind: "boulder" },
+  { id: "s2_3", x: -0.6, y: 5.5, z: -20.4, w: 4.6, d: 4.2, h: 9.5, kind: "boulder" },
+  { id: "cp_1", x: 1.5, y: 6.4, z: -27.2, w: 8.4, d: 7.4, h: 10.0, kind: "cp", cpIndex: 1 },
+
+  // Pos 2 -> Pos 3 (Timber Mountain Stairs & Waterfall View)
+  { id: "s3_1", x: 1.5, y: 7.3, z: -33.6, w: 5.2, d: 4.0, h: 10.5, kind: "timber" },
+  { id: "s3_2", x: 0.0, y: 8.2, z: -38.8, w: 5.2, d: 4.0, h: 11.0, kind: "timber" },
+  { id: "s3_3", x: -2.0, y: 9.1, z: -44.0, w: 5.2, d: 4.0, h: 11.5, kind: "timber" },
+  { id: "cp_2", x: -2.2, y: 10.0, z: -51.0, w: 8.4, d: 7.4, h: 12.0, kind: "cp", cpIndex: 2 },
+
+  // Pos 3 -> Pos 4 (Volcanic Lava River Crossing at z = -63.5, y = 10.1)
+  { id: "s4_1", x: -0.5, y: 11.1, z: -57.6, w: 4.8, d: 4.0, h: 6.0, kind: "obsidian" },
+  { id: "s4_2", x: 2.2, y: 11.9, z: -63.2, w: 4.6, d: 4.0, h: 6.5, kind: "obsidian" },
+  { id: "s4_3", x: -0.6, y: 12.8, z: -68.8, w: 4.8, d: 4.0, h: 7.0, kind: "obsidian" },
+  { id: "cp_3", x: -1.5, y: 13.8, z: -75.6, w: 8.4, d: 7.4, h: 14.0, kind: "cp", cpIndex: 3 },
+
+  // Pos 4 -> Pos 5 (Cloudy Flower Ridge & Fallen Log)
+  { id: "s5_1", x: -3.2, y: 14.7, z: -82.2, w: 4.8, d: 4.2, h: 14.5, kind: "boulder" },
+  { id: "s5_2", x: 0.0, y: 15.6, z: -87.6, w: 4.8, d: 4.2, h: 15.0, kind: "log" },
+  { id: "s5_3", x: 2.4, y: 16.5, z: -93.0, w: 4.8, d: 4.2, h: 15.5, kind: "boulder" },
+  { id: "cp_4", x: 2.0, y: 17.5, z: -100.0, w: 8.4, d: 7.4, h: 16.0, kind: "cp", cpIndex: 4 },
+
+  // Pos 5 -> Pos 6 -> FINAL SUMMIT PEAK
+  { id: "s6_1", x: 0.0, y: 18.5, z: -106.8, w: 5.0, d: 4.2, h: 16.5, kind: "volcanic" },
+  { id: "s6_2", x: 0.0, y: 19.5, z: -112.2, w: 5.0, d: 4.2, h: 17.0, kind: "volcanic" },
+  { id: "cp_5", x: 0.0, y: 20.5, z: -119.4, w: 8.6, d: 7.4, h: 17.5, kind: "cp", cpIndex: 5 },
+  { id: "s6_3", x: 0.0, y: 21.6, z: -126.2, w: 6.0, d: 4.2, h: 18.0, kind: "volcanic" },
+  { id: "summit", x: 0.0, y: SUMMIT_Y, z: SUMMIT_Z, w: 14.5, d: 13.5, h: 20.0, kind: "summit" },
 ];
 
-// Rotating Sweeper Bar on Stage 4
-const SWEEPER = { x: 0.0, y: 11.55, z: -70.0, length: 6.6, speed: 1.85 };
+// Hazard Zones (River water & Volcanic Lava)
+const RIVER_ZONE = { zMin: 6.8, zMax: 16.8, yLevel: -0.35 };
+const LAVA_ZONE = { zMin: -71.5, zMax: -55.2, yLevel: 10.1 };
 
-// Collectible Coins along the climb
-const INITIAL_COINS = [
-  { id: "c1", x: 0, y: 1.9, z: 14.5 },
-  { id: "c2", x: 2.2, y: 2.7, z: 9.5 },
-  { id: "c3", x: 0, y: 3.5, z: 4.0 },
-  { id: "c4", x: -2.8, y: 6.1, z: -16.5 },
-  { id: "c5", x: 3.0, y: 8.5, z: -36.8 },
-  { id: "c6", x: 3.0, y: 8.5, z: -41.2 },
-  { id: "c7", x: 0.0, y: 9.3, z: -46.5 },
-  { id: "c8", x: -3.0, y: 13.4, z: -56.5 },
-  { id: "c9", x: 0.0, y: 12.6, z: -70.0 },
-  { id: "c10", x: 3.0, y: 13.3, z: -77.5 },
-  { id: "c11", x: -4.8, y: 16.1, z: -97.0 },
-  { id: "c12", x: 2.5, y: 18.1, z: -108.0 },
-  { id: "c13", x: 0.0, y: 21.1, z: -128.0 },
-  { id: "c14", x: 0.0, y: 23.0, z: -142.5 },
+const TRAIL_TOKENS = [
+  { id: "t1", x: -1.2, y: 1.5, z: 14.2 },
+  { id: "t2", x: 1.5, y: 1.95, z: 9.8 },
+  { id: "t3", x: -2.0, y: 4.75, z: -9.8 },
+  { id: "t4", x: 1.8, y: 5.65, z: -15.0 },
+  { id: "t5", x: 1.5, y: 8.35, z: -33.6 },
+  { id: "t6", x: -2.0, y: 10.15, z: -44.0 },
+  { id: "t7", x: -0.5, y: 12.15, z: -57.6 },
+  { id: "t8", x: 2.2, y: 12.95, z: -63.2 },
+  { id: "t9", x: -3.2, y: 15.75, z: -82.2 },
+  { id: "t10", x: 2.4, y: 17.55, z: -93.0 },
+  { id: "t11", x: 0.0, y: 20.55, z: -112.2 },
+  { id: "t12", x: 0.0, y: 22.65, z: -126.2 },
 ];
 
 const ACHIEVEMENTS_CONFIG = [
-  { id: "first_cp", title: "Pendaki Pemula!", desc: "Reach Checkpoint 1 on Mount Allisa", icon: "🥾" },
-  { id: "halfway", title: "Setengah Puncak!", desc: "Reach Checkpoint 3 halfway up the mountain", icon: "⛰️" },
-  { id: "all_cp", title: "Master Pendaki", desc: "Unlock all 6 Career Checkpoints", icon: "🚩" },
-  { id: "coin_hunter", title: "Obby Collector", desc: "Collect 8+ Golden Roblox Coins", icon: "🪙" },
-  { id: "summit_flag", title: "Sang Penakluk Puncak!", desc: "Hoist Bendera Merah Putih at the Summit", icon: "🇮🇩" },
+  { id: "first_cp", title: "Penyeberang Sungai!", desc: "Seberangi sungai & capai Pos 1", icon: "🌊" },
+  { id: "halfway", title: "Penakluk Lava!", desc: "Seberangi aliran lava gunung & capai Pos 4", icon: "🌋" },
+  { id: "all_cp", title: "Jejak Karier Lengkap", desc: "Buka seluruh Pos 1 – Pos 6 riwayat kerja", icon: "🚩" },
+  { id: "token_hunter", title: "Kolektor Jejak", desc: "Kumpulkan 8+ Lencana Pendakian", icon: "🏅" },
+  { id: "summit_flag", title: "Sang Penakluk Puncak!", desc: "Kibarkan Bendera Merah Putih di Puncak", icon: "🇮🇩" },
 ];
 
 // ============================================================
-// 2. 3D VISUAL COMPONENTS (Roblox Avatar, Mountain, Flag, Obby)
+// 2. CUTE ANIME-STYLED GIRL HIKER CHARACTER (ALLISA)
 // ============================================================
-
-function RobloxAllisaAvatar({ meshRef, animRef }) {
+function CuteGirlHikerAvatar({ meshRef, animRef }) {
   const leftArmRef = useRef();
   const rightArmRef = useRef();
   const leftLegRef = useRef();
   const rightLegRef = useRef();
+  const bodyGroupRef = useRef();
+  const headGroupRef = useRef();
 
   useFrame(() => {
     const anim = animRef.current;
-    if (!leftArmRef.current || !rightArmRef.current || !leftLegRef.current || !rightLegRef.current) {
+    if (!leftArmRef.current || !rightArmRef.current || !leftLegRef.current || !rightLegRef.current || !bodyGroupRef.current) {
       return;
     }
 
+    const t = performance.now() * 0.001;
+    // Reset extra dance transforms cleanly
+    bodyGroupRef.current.rotation.set(0, 0, 0);
+    if (headGroupRef.current) headGroupRef.current.rotation.set(0, 0, 0);
+
     if (anim.celebrating) {
-      // Cheering / saluting arms up!
-      const t = performance.now() * 0.006;
-      leftArmRef.current.rotation.x = -2.6 + Math.sin(t) * 0.25;
-      rightArmRef.current.rotation.x = -2.6 - Math.sin(t) * 0.25;
+      leftArmRef.current.rotation.set(-2.5 + Math.sin(t * 7) * 0.25, 0, 0.2);
+      rightArmRef.current.rotation.set(-2.5 - Math.sin(t * 7) * 0.25, 0, -0.2);
       leftLegRef.current.rotation.x = 0;
       rightLegRef.current.rotation.x = 0;
-    } else if (!anim.grounded) {
-      // Classic Roblox Jump Pose
-      leftArmRef.current.rotation.x = -2.1;
-      rightArmRef.current.rotation.x = -2.1;
+      bodyGroupRef.current.position.y = Math.abs(Math.sin(t * 7)) * 0.14;
+      return;
+    }
+
+    // Selected Dance / Emote Animations!
+    if (anim.dance) {
+      if (anim.dance === "pargoy") {
+        // Joget Asik: Cheerful hip sway + alternating hands!
+        const beat = t * 7.5;
+        bodyGroupRef.current.position.y = Math.abs(Math.sin(beat)) * 0.12;
+        bodyGroupRef.current.rotation.z = Math.sin(beat * 0.5) * 0.14;
+        bodyGroupRef.current.rotation.y = Math.sin(beat * 0.5) * 0.28;
+        leftArmRef.current.rotation.set(-1.3 + Math.sin(beat) * 0.65, 0, 0.45);
+        rightArmRef.current.rotation.set(-1.3 - Math.sin(beat) * 0.65, 0, -0.45);
+        leftLegRef.current.rotation.x = Math.sin(beat * 0.5) * 0.22;
+        rightLegRef.current.rotation.x = -Math.sin(beat * 0.5) * 0.22;
+        if (headGroupRef.current) headGroupRef.current.rotation.z = -Math.sin(beat * 0.5) * 0.16;
+        return;
+      }
+      if (anim.dance === "wave") {
+        // Happy Wave & Bounce!
+        const beat = t * 8.0;
+        bodyGroupRef.current.position.y = Math.abs(Math.sin(beat)) * 0.18;
+        leftArmRef.current.rotation.set(-2.6, 0, 0.35 + Math.sin(beat) * 0.35);
+        rightArmRef.current.rotation.set(-2.6, 0, -0.35 - Math.sin(beat) * 0.35);
+        leftLegRef.current.rotation.x = Math.sin(beat) * 0.18;
+        rightLegRef.current.rotation.x = -Math.sin(beat) * 0.18;
+        return;
+      }
+      if (anim.dance === "spin") {
+        // Adorable 360 Idol Twirl!
+        bodyGroupRef.current.rotation.y = (t * 5.2) % (Math.PI * 2);
+        bodyGroupRef.current.position.y = Math.abs(Math.sin(t * 6)) * 0.1;
+        leftArmRef.current.rotation.set(-0.3, 0, 1.15);
+        rightArmRef.current.rotation.set(-0.3, 0, -1.15);
+        leftLegRef.current.rotation.x = 0.15;
+        rightLegRef.current.rotation.x = -0.15;
+        return;
+      }
+      if (anim.dance === "salute") {
+        // Proud Summit Salute!
+        bodyGroupRef.current.position.y = Math.sin(t * 3) * 0.02;
+        rightArmRef.current.rotation.set(-2.25, 0, 0.45);
+        leftArmRef.current.rotation.set(0.1, 0, 0.12);
+        leftLegRef.current.rotation.x = 0;
+        rightLegRef.current.rotation.x = 0;
+        return;
+      }
+    }
+
+    if (!anim.grounded) {
+      leftArmRef.current.rotation.set(-1.55, 0, 0.28);
+      rightArmRef.current.rotation.set(-1.55, 0, -0.28);
       leftLegRef.current.rotation.x = 0.45;
       rightLegRef.current.rotation.x = -0.35;
-    } else if (anim.speed > 0.6) {
-      // Snappy Roblox Run Swing
-      const swing = Math.sin(anim.runPhase) * 0.75;
-      leftArmRef.current.rotation.x = swing;
-      rightArmRef.current.rotation.x = -swing;
+      bodyGroupRef.current.position.y = 0;
+    } else if (anim.speed > 0.5) {
+      const swing = Math.sin(anim.runPhase) * 0.65;
+      leftArmRef.current.rotation.set(swing * 0.8, 0, 0.15);
+      rightArmRef.current.rotation.set(-swing * 0.8, 0, -0.15);
       leftLegRef.current.rotation.x = -swing;
       rightLegRef.current.rotation.x = swing;
+      bodyGroupRef.current.position.y = Math.abs(Math.sin(anim.runPhase)) * 0.065;
     } else {
-      leftArmRef.current.rotation.x *= 0.8;
-      rightArmRef.current.rotation.x *= 0.8;
-      leftLegRef.current.rotation.x *= 0.8;
-      rightLegRef.current.rotation.x *= 0.8;
+      leftArmRef.current.rotation.set(leftArmRef.current.rotation.x * 0.82, 0, 0.14);
+      rightArmRef.current.rotation.set(rightArmRef.current.rotation.x * 0.82, 0, -0.14);
+      leftLegRef.current.rotation.x *= 0.82;
+      rightLegRef.current.rotation.x *= 0.82;
+      bodyGroupRef.current.position.y = Math.sin(t * 2.5) * 0.02;
     }
   });
 
   return (
     <group ref={meshRef} position={[0, 0, 22]}>
-      {/* Shadow blob */}
+      {/* Ground Contact Shadow */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
-        <circleGeometry args={[0.48, 20]} />
-        <meshBasicMaterial color="#000000" transparent opacity={0.28} />
+        <circleGeometry args={[0.42, 24]} />
+        <meshBasicMaterial color="#000000" transparent opacity={0.25} />
       </mesh>
 
-      {/* Left Leg (Pivot at hip y=0.72) */}
-      <group ref={leftLegRef} position={[-0.2, 0.72, 0]}>
-        <mesh position={[0, -0.36, 0]} castShadow>
-          <boxGeometry args={[0.34, 0.7, 0.36]} />
-          <meshStandardMaterial color="#1e3a8a" roughness={0.6} />
-        </mesh>
-        {/* Hiking boot */}
-        <mesh position={[0, -0.64, 0.04]} castShadow>
-          <boxGeometry args={[0.36, 0.16, 0.44]} />
-          <meshStandardMaterial color="#111827" />
-        </mesh>
-      </group>
+      <group ref={bodyGroupRef}>
+        {/* Cute Legs + White Socks + Berry Pink Sneakers */}
+        <group ref={leftLegRef} position={[-0.13, 0.72, 0]}>
+          <mesh position={[0, -0.28, 0]} castShadow>
+            <capsuleGeometry args={[0.085, 0.36, 8, 14]} />
+            <meshStandardMaterial color="#f5d0b5" roughness={0.65} />
+          </mesh>
+          {/* Cute Knee Sock */}
+          <mesh position={[0, -0.48, 0]} castShadow>
+            <cylinderGeometry args={[0.09, 0.088, 0.22, 12]} />
+            <meshStandardMaterial color="#ffffff" roughness={0.8} />
+          </mesh>
+          {/* Pastel Pink Trail Shoe */}
+          <mesh position={[0, -0.63, 0.04]} castShadow>
+            <capsuleGeometry args={[0.095, 0.12, 8, 12]} />
+            <meshStandardMaterial color="#ec4899" roughness={0.6} />
+          </mesh>
+        </group>
 
-      {/* Right Leg */}
-      <group ref={rightLegRef} position={[0.2, 0.72, 0]}>
-        <mesh position={[0, -0.36, 0]} castShadow>
-          <boxGeometry args={[0.34, 0.7, 0.36]} />
-          <meshStandardMaterial color="#1e3a8a" roughness={0.6} />
-        </mesh>
-        <mesh position={[0, -0.64, 0.04]} castShadow>
-          <boxGeometry args={[0.36, 0.16, 0.44]} />
-          <meshStandardMaterial color="#111827" />
-        </mesh>
-      </group>
+        <group ref={rightLegRef} position={[0.13, 0.72, 0]}>
+          <mesh position={[0, -0.28, 0]} castShadow>
+            <capsuleGeometry args={[0.085, 0.36, 8, 14]} />
+            <meshStandardMaterial color="#f5d0b5" roughness={0.65} />
+          </mesh>
+          <mesh position={[0, -0.48, 0]} castShadow>
+            <cylinderGeometry args={[0.09, 0.088, 0.22, 12]} />
+            <meshStandardMaterial color="#ffffff" roughness={0.8} />
+          </mesh>
+          <mesh position={[0, -0.63, 0.04]} castShadow>
+            <capsuleGeometry args={[0.095, 0.12, 8, 12]} />
+            <meshStandardMaterial color="#ec4899" roughness={0.6} />
+          </mesh>
+        </group>
 
-      {/* Blocky Torso (Red Hiker Jacket + Backpack!) */}
-      <mesh position={[0, 1.12, 0]} castShadow>
-        <boxGeometry args={[0.78, 0.78, 0.44]} />
-        <meshStandardMaterial color="#ef4444" roughness={0.5} />
-      </mesh>
-      {/* Cute Yellow Adventure Scarf */}
-      <mesh position={[0, 1.46, 0]}>
-        <boxGeometry args={[0.82, 0.12, 0.48]} />
-        <meshStandardMaterial color="#fde047" />
-      </mesh>
-      {/* Hiking Backpack */}
-      <mesh position={[0, 1.14, -0.3]} castShadow>
-        <boxGeometry args={[0.56, 0.58, 0.24]} />
-        <meshStandardMaterial color="#f59e0b" roughness={0.6} />
-      </mesh>
+        {/* Cute Flared Adventure Pleated Skirt */}
+        <mesh position={[0, 0.78, 0]} castShadow>
+          <cylinderGeometry args={[0.2, 0.34, 0.34, 18]} />
+          <meshStandardMaterial color="#334155" roughness={0.75} />
+        </mesh>
 
-      {/* Left Arm (Pivot at shoulder y=1.45) */}
-      <group ref={leftArmRef} position={[-0.56, 1.44, 0]}>
-        <mesh position={[0, -0.32, 0]} castShadow>
-          <boxGeometry args={[0.3, 0.68, 0.32]} />
-          <meshStandardMaterial color="#ef4444" />
+        {/* Cute Coral-Pink Hoodie Jacket */}
+        <mesh position={[0, 1.08, 0]} castShadow>
+          <capsuleGeometry args={[0.21, 0.32, 10, 18]} />
+          <meshStandardMaterial color="#fb7185" roughness={0.65} />
         </mesh>
-        <mesh position={[0, -0.62, 0]}>
-          <boxGeometry args={[0.26, 0.16, 0.28]} />
-          <meshStandardMaterial color="#fed7aa" />
-        </mesh>
-      </group>
 
-      {/* Right Arm */}
-      <group ref={rightArmRef} position={[0.56, 1.44, 0]}>
-        <mesh position={[0, -0.32, 0]} castShadow>
-          <boxGeometry args={[0.3, 0.68, 0.32]} />
-          <meshStandardMaterial color="#ef4444" />
+        {/* Fluffy Cream Scarf Collar */}
+        <mesh position={[0, 1.36, 0.02]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+          <torusGeometry args={[0.15, 0.055, 10, 20]} />
+          <meshStandardMaterial color="#fffbeb" roughness={0.85} />
         </mesh>
-        <mesh position={[0, -0.62, 0]}>
-          <boxGeometry args={[0.26, 0.16, 0.28]} />
-          <meshStandardMaterial color="#fed7aa" />
-        </mesh>
-      </group>
 
-      {/* Roblox Blocky Head + Hijab Hood */}
-      <group position={[0, 1.78, 0]}>
-        {/* Outer Hijab */}
-        <mesh castShadow>
-          <boxGeometry args={[0.64, 0.62, 0.62]} />
-          <meshStandardMaterial color="#fef08a" roughness={0.5} />
-        </mesh>
-        {/* Face front */}
-        <mesh position={[0, -0.02, 0.08]}>
-          <boxGeometry args={[0.5, 0.46, 0.5]} />
-          <meshStandardMaterial color="#ffdfc4" />
-        </mesh>
-        {/* Cute Eyes (on +Z side = forward relative to avatar local space) */}
-        <mesh position={[-0.12, 0.03, 0.335]}>
-          <boxGeometry args={[0.07, 0.1, 0.02]} />
-          <meshBasicMaterial color="#111111" />
-        </mesh>
-        <mesh position={[0.12, 0.03, 0.335]}>
-          <boxGeometry args={[0.07, 0.1, 0.02]} />
-          <meshBasicMaterial color="#111111" />
-        </mesh>
-        {/* Smile */}
-        <mesh position={[0, -0.1, 0.335]}>
-          <boxGeometry args={[0.16, 0.04, 0.02]} />
-          <meshBasicMaterial color="#111111" />
-        </mesh>
+        {/* Cute Pastel Yellow Mini Backpack with Star Charm */}
+        <group position={[0, 1.08, -0.24]}>
+          <mesh castShadow>
+            <capsuleGeometry args={[0.17, 0.28, 8, 16]} />
+            <meshStandardMaterial color="#fde047" roughness={0.7} />
+          </mesh>
+          <mesh position={[0, 0.02, -0.17]} castShadow>
+            <sphereGeometry args={[0.055, 10, 10]} />
+            <meshStandardMaterial color="#f43f5e" emissive="#fb7185" emissiveIntensity={0.2} />
+          </mesh>
+        </group>
+
+        {/* Cute Slender Arms */}
+        <group ref={leftArmRef} position={[-0.26, 1.28, 0]}>
+          <mesh position={[-0.02, -0.2, 0]} castShadow>
+            <capsuleGeometry args={[0.068, 0.3, 8, 14]} />
+            <meshStandardMaterial color="#fda4af" roughness={0.65} />
+          </mesh>
+          <mesh position={[-0.02, -0.4, 0]} castShadow>
+            <sphereGeometry args={[0.072, 12, 12]} />
+            <meshStandardMaterial color="#fde0c8" roughness={0.6} />
+          </mesh>
+        </group>
+
+        <group ref={rightArmRef} position={[0.26, 1.28, 0]}>
+          <mesh position={[0.02, -0.2, 0]} castShadow>
+            <capsuleGeometry args={[0.068, 0.3, 8, 14]} />
+            <meshStandardMaterial color="#fda4af" roughness={0.65} />
+          </mesh>
+          <mesh position={[0.02, -0.4, 0]} castShadow>
+            <sphereGeometry args={[0.072, 12, 12]} />
+            <meshStandardMaterial color="#fde0c8" roughness={0.6} />
+          </mesh>
+        </group>
+
+        {/* Cute Anime-Proportioned Girl Head + Pastel Hijab & Ribbon */}
+        <group ref={headGroupRef} position={[0, 1.66, 0.02]}>
+          {/* Draped Pastel Cream Hijab Hood */}
+          <mesh position={[0, 0.02, -0.025]} castShadow>
+            <sphereGeometry args={[0.29, 24, 24]} />
+            <meshStandardMaterial color="#fff1f2" roughness={0.8} />
+          </mesh>
+          {/* Hijab shoulder drape */}
+          <mesh position={[0, -0.2, -0.04]} castShadow>
+            <cylinderGeometry args={[0.24, 0.29, 0.2, 18]} />
+            <meshStandardMaterial color="#ffe4e6" roughness={0.8} />
+          </mesh>
+
+          {/* Soft Cute Face */}
+          <mesh position={[0, -0.01, 0.075]} castShadow>
+            <sphereGeometry args={[0.235, 24, 24]} />
+            <meshStandardMaterial color="#fde0c8" roughness={0.55} />
+          </mesh>
+
+          {/* Big Sparkly Anime Eyes */}
+          {[-0.082, 0.082].map((ex, idx) => (
+            <group key={idx} position={[ex, 0.015, 0.285]}>
+              {/* White sclera */}
+              <mesh>
+                <sphereGeometry args={[0.044, 12, 12]} />
+                <meshBasicMaterial color="#ffffff" />
+              </mesh>
+              {/* Dark brown/indigo iris */}
+              <mesh position={[0, -0.004, 0.022]}>
+                <sphereGeometry args={[0.032, 12, 12]} />
+                <meshBasicMaterial color="#1e1b4b" />
+              </mesh>
+              {/* Sparkly anime eye catchlight */}
+              <mesh position={[0.012, 0.014, 0.044]}>
+                <sphereGeometry args={[0.011, 8, 8]} />
+                <meshBasicMaterial color="#ffffff" />
+              </mesh>
+            </group>
+          ))}
+
+          {/* Rosy Pink Blush Cheeks */}
+          <mesh position={[-0.14, -0.045, 0.255]}>
+            <sphereGeometry args={[0.032, 10, 10]} />
+            <meshBasicMaterial color="#fda4af" transparent opacity={0.75} />
+          </mesh>
+          <mesh position={[0.14, -0.045, 0.255]}>
+            <sphereGeometry args={[0.032, 10, 10]} />
+            <meshBasicMaterial color="#fda4af" transparent opacity={0.75} />
+          </mesh>
+
+          {/* Cute Little Smile */}
+          <mesh position={[0, -0.085, 0.295]} rotation={[0, 0, Math.PI]}>
+            <torusGeometry args={[0.03, 0.008, 6, 12, Math.PI]} />
+            <meshBasicMaterial color="#be123c" />
+          </mesh>
+
+          {/* Cute Pink Ribbon Bow Accent on Hijab Side */}
+          <group position={[0.24, 0.16, 0.08]} rotation={[0, -0.3, -0.4]}>
+            <mesh position={[-0.055, 0, 0]}>
+              <coneGeometry args={[0.055, 0.11, 6]} />
+              <meshStandardMaterial color="#f43f5e" />
+            </mesh>
+            <mesh position={[0.055, 0, 0]} rotation={[0, 0, Math.PI]}>
+              <coneGeometry args={[0.055, 0.11, 6]} />
+              <meshStandardMaterial color="#f43f5e" />
+            </mesh>
+            <mesh>
+              <sphereGeometry args={[0.032, 8, 8]} />
+              <meshStandardMaterial color="#ffe34d" />
+            </mesh>
+          </group>
+        </group>
       </group>
     </group>
   );
 }
 
-// Low-poly Mountain Scenery & Alpine Pine Trees surrounding the climb
-function MountainScenery() {
-  const pineTrees = useMemo(
+// ============================================================
+// 3. SCENIC FOREST TREES, RIVER, WATERFALL, FLOWERS & LAVA CRATER
+// ============================================================
+function RealisticPineTree({ position, scale = 1, variant = 0 }) {
+  const leafColors = ["#14532d", "#166534", "#15803d", "#1e4620"];
+  const c1 = leafColors[variant % leafColors.length];
+  const c2 = leafColors[(variant + 1) % leafColors.length];
+
+  return (
+    <group position={position} scale={scale}>
+      <mesh position={[0, 1.5, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.18, 0.34, 3.0, 10]} />
+        <meshStandardMaterial color="#451a03" roughness={0.95} />
+      </mesh>
+      <mesh position={[0, 2.7, 0]} castShadow receiveShadow>
+        <coneGeometry args={[1.65, 2.3, 9]} />
+        <meshStandardMaterial color={c1} roughness={0.88} flatShading />
+      </mesh>
+      <mesh position={[0, 3.9, 0]} castShadow receiveShadow>
+        <coneGeometry args={[1.3, 2.1, 9]} />
+        <meshStandardMaterial color={c2} roughness={0.88} flatShading />
+      </mesh>
+      <mesh position={[0, 5.0, 0]} castShadow receiveShadow>
+        <coneGeometry args={[0.9, 1.8, 9]} />
+        <meshStandardMaterial color={c1} roughness={0.88} flatShading />
+      </mesh>
+    </group>
+  );
+}
+
+function WildFlowerPatch({ position, color = "#f472b6" }) {
+  return (
+    <group position={position}>
+      <mesh position={[0, 0.14, 0]}>
+        <cylinderGeometry args={[0.025, 0.025, 0.28, 6]} />
+        <meshStandardMaterial color="#15803d" />
+      </mesh>
+      <mesh position={[0, 0.3, 0]}>
+        <sphereGeometry args={[0.12, 8, 8]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.15} />
+      </mesh>
+    </group>
+  );
+}
+
+function AnimatedWaterAndLava() {
+  const riverRef = useRef();
+  const lavaRef = useRef();
+
+  useFrame((state) => {
+    const t = state.clock.elapsedTime;
+    if (riverRef.current) {
+      riverRef.current.position.y = RIVER_ZONE.yLevel + Math.sin(t * 2.2) * 0.03;
+    }
+    if (lavaRef.current) {
+      lavaRef.current.material.emissiveIntensity = 1.05 + Math.sin(t * 3.5) * 0.25;
+    }
+  });
+
+  return (
+    <group>
+      {/* 1. CRYSTAL TURQUOISE RIVER CROSSING (between Base Camp & Pos 1) */}
+      <mesh ref={riverRef} position={[0, RIVER_ZONE.yLevel, 11.8]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[64, 10.2]} />
+        <meshStandardMaterial color="#06b6d4" emissive="#0284c7" emissiveIntensity={0.22} roughness={0.18} metalness={0.15} transparent opacity={0.88} />
+      </mesh>
+      {/* River Waterfall Cascade on Left Cliff */}
+      <mesh position={[-17, 3.8, 11.8]} rotation={[0, 0, -0.18]}>
+        <boxGeometry args={[2.2, 9.5, 4.4]} />
+        <meshStandardMaterial color="#67e8f9" emissive="#06b6d4" emissiveIntensity={0.35} transparent opacity={0.82} />
+      </mesh>
+
+      {/* 2. GLOWING VOLCANIC LAVA CRATER CROSSING (between Pos 3 & Pos 4) */}
+      <mesh ref={lavaRef} position={[0, LAVA_ZONE.yLevel, -63.4]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[58, 16.5]} />
+        <meshStandardMaterial color="#ea580c" emissive="#ff3b00" emissiveIntensity={1.15} roughness={0.4} />
+      </mesh>
+      {/* Volcanic Lava Glow Light & Floating Embers */}
+      <pointLight position={[0, LAVA_ZONE.yLevel + 3, -63.4]} intensity={2.2} distance={24} color="#ff5500" />
+      <Sparkles count={35} scale={[16, 4, 14]} position={[0, LAVA_ZONE.yLevel + 2.2, -63.4]} size={3} speed={0.8} color="#fb923c" />
+    </group>
+  );
+}
+
+function ScenicMountainWorld() {
+  // Place tall trees neatly on outer flanks (|x| >= 9.2) so they NEVER block the camera path!
+  const forestTrees = useMemo(() => {
+    const list = [];
+    for (let i = 0; i < 24; i++) {
+      const z = 28 - i * 6.5;
+      const slopeY = Math.max(-0.8, (22 - z) * 0.145) - 1.0;
+      const leftX = -9.5 - ((i * 29) % 12);
+      const rightX = 9.5 + ((i * 43) % 12);
+      list.push({ pos: [leftX, slopeY, z], scale: 0.95 + (i % 4) * 0.22, variant: i });
+      list.push({ pos: [rightX, slopeY, z - 2.2], scale: 1.0 + ((i + 2) % 4) * 0.2, variant: i + 1 });
+      if (i < 16 && i % 2 === 0) {
+        list.push({ pos: [leftX - 8, slopeY - 1.2, z + 1.2], scale: 1.45, variant: i + 2 });
+        list.push({ pos: [rightX + 8, slopeY - 1.2, z - 1.2], scale: 1.5, variant: i + 3 });
+      }
+    }
+    return list;
+  }, []);
+
+  const flowers = useMemo(
     () => [
-      [-10, -2, 16, 1.2],
-      [11, -1, 14, 1.4],
-      [-11, 2, -6, 1.3],
-      [12, 4, -18, 1.5],
-      [-12, 6, -34, 1.4],
-      [12, 8, -48, 1.3],
-      [-11, 10, -64, 1.5],
-      [12, 12, -80, 1.3],
-      [-12, 14, -96, 1.4],
-      [11, 16, -112, 1.2],
-      [-10, 18, -128, 1.2],
-      [10, 19, -138, 1.3],
+      [-3.5, 0, 24.5, "#f472b6"],
+      [-4.2, 0, 20.5, "#fde047"],
+      [3.8, 0, 23.8, "#c084fc"],
+      [4.4, 0, 19.8, "#fb7185"],
+      [-2.5, 2.8, -1.5, "#f472b6"],
+      [2.8, 2.8, -5.0, "#fde047"],
+      [-3.0, 17.5, -98.5, "#c084fc"],
+      [3.2, 17.5, -101.8, "#f472b6"],
     ],
     []
   );
 
-  const clouds = useMemo(
+  const scenicClouds = useMemo(
     () => [
-      [-18, 14, 5],
-      [18, 16, -22],
-      [-20, 22, -55],
-      [20, 25, -88],
-      [-16, 28, -125],
-      [16, 30, -152],
+      [-18, 16, 4],
+      [18, 18, -28],
+      [-22, 24, -64],
+      [22, 26, -96],
+      [-18, 29, -126],
+      [18, 30, -144],
     ],
     []
   );
 
   return (
     <group>
-      {/* Distant Scenic Mountain Peaks (Left & Right Flanks) */}
-      <mesh position={[-24, 6, -30]} receiveShadow>
-        <coneGeometry args={[22, 34, 6]} />
-        <meshStandardMaterial color="#22c55e" flatShading />
-      </mesh>
-      <mesh position={[26, 8, -55]} receiveShadow>
-        <coneGeometry args={[24, 38, 6]} />
-        <meshStandardMaterial color="#16a34a" flatShading />
-      </mesh>
-      <mesh position={[-26, 12, -95]} receiveShadow>
-        <coneGeometry args={[26, 44, 6]} />
-        <meshStandardMaterial color="#15803d" flatShading />
-      </mesh>
-      {/* Snow-capped Twin Peak behind the Summit */}
-      <mesh position={[0, 12, -172]} receiveShadow>
-        <coneGeometry args={[32, 48, 7]} />
-        <meshStandardMaterial color="#64748b" flatShading />
-      </mesh>
-      <mesh position={[0, 30, -172]}>
-        <coneGeometry args={[10.5, 13, 7]} />
-        <meshStandardMaterial color="#ffffff" flatShading />
+      {/* Valley Meadow Floor */}
+      <mesh position={[0, -4.5, 24]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[160, 80]} />
+        <meshStandardMaterial color="#15803d" roughness={0.95} />
       </mesh>
 
-      {/* Main Mountain Slope Under the Trail */}
-      <mesh position={[0, 8, -68]} rotation={[-0.145, 0, 0]} receiveShadow>
-        <boxGeometry args={[34, 18, 195]} />
-        <meshStandardMaterial color="#4ade80" roughness={0.95} />
+      {/* Main Sloped Mountain Body */}
+      <mesh position={[0, 1.8, -58]} rotation={[-0.145, 0, 0]} receiveShadow>
+        <boxGeometry args={[48, 18, 195]} />
+        <meshStandardMaterial color="#365314" roughness={0.95} />
       </mesh>
 
-      {/* Blocky Roblox Pine Trees */}
-      {pineTrees.map(([x, y, z, scale], i) => (
-        <group key={i} position={[x, y, z]} scale={scale}>
-          <mesh position={[0, 1.2, 0]} castShadow>
-            <boxGeometry args={[0.7, 2.4, 0.7]} />
-            <meshStandardMaterial color="#78350f" />
-          </mesh>
-          <mesh position={[0, 3.0, 0]} castShadow>
-            <coneGeometry args={[1.9, 2.6, 5]} />
-            <meshStandardMaterial color="#15803d" flatShading />
-          </mesh>
-          <mesh position={[0, 4.4, 0]} castShadow>
-            <coneGeometry args={[1.4, 2.2, 5]} />
-            <meshStandardMaterial color="#16a34a" flatShading />
-          </mesh>
-        </group>
+      {/* Dramatic Flanking Mountain Peaks */}
+      <mesh position={[-30, 8, -58]} rotation={[0.1, 0.2, -0.45]} receiveShadow>
+        <coneGeometry args={[28, 50, 7]} />
+        <meshStandardMaterial color="#1e3a2f" roughness={0.95} flatShading />
+      </mesh>
+      <mesh position={[31, 9, -68]} rotation={[0.1, -0.2, 0.42]} receiveShadow>
+        <coneGeometry args={[30, 52, 7]} />
+        <meshStandardMaterial color="#274c35" roughness={0.95} flatShading />
+      </mesh>
+
+      {/* Snow-Capped Majestic Backdrop Summit */}
+      <mesh position={[0, 12, -164]} receiveShadow>
+        <coneGeometry args={[40, 54, 8]} />
+        <meshStandardMaterial color="#475569" roughness={0.9} flatShading />
+      </mesh>
+      <mesh position={[0, 32, -164]}>
+        <coneGeometry args={[13, 16, 8]} />
+        <meshStandardMaterial color="#ffffff" roughness={0.85} flatShading />
+      </mesh>
+
+      <AnimatedWaterAndLava />
+
+      {/* Dense Scenic Forest Trees */}
+      {forestTrees.map((t, idx) => (
+        <RealisticPineTree key={idx} position={t.pos} scale={t.scale} variant={t.variant} />
       ))}
 
-      {/* Floating Fluffy Roblox Clouds */}
-      {clouds.map(([x, y, z], i) => (
-        <Float key={i} speed={1.2} floatIntensity={0.8}>
+      {/* Wildflowers on Base Camp & Ridges */}
+      {flowers.map(([x, y, z, col], i) => (
+        <WildFlowerPatch key={i} position={[x, y, z]} color={col} />
+      ))}
+
+      {/* Floating Fluffy Clouds */}
+      {scenicClouds.map(([x, y, z], i) => (
+        <Float key={i} speed={1.1} floatIntensity={0.8}>
           <group position={[x, y, z]}>
             <mesh>
-              <boxGeometry args={[5.5, 1.6, 3.2]} />
-              <meshStandardMaterial color="#ffffff" roughness={0.9} />
+              <sphereGeometry args={[2.6, 12, 12]} />
+              <meshStandardMaterial color="#ffffff" roughness={0.95} />
             </mesh>
-            <mesh position={[1.5, 0.9, 0]}>
-              <boxGeometry args={[2.8, 1.2, 2.4]} />
-              <meshStandardMaterial color="#ffffff" roughness={0.9} />
+            <mesh position={[2.2, -0.3, 0.4]}>
+              <sphereGeometry args={[2.0, 12, 12]} />
+              <meshStandardMaterial color="#ffffff" roughness={0.95} />
+            </mesh>
+            <mesh position={[-2.1, -0.4, -0.3]}>
+              <sphereGeometry args={[1.9, 12, 12]} />
+              <meshStandardMaterial color="#ffffff" roughness={0.95} />
             </mesh>
           </group>
         </Float>
       ))}
+
+      <Sparkles count={45} scale={[24, 10, 40]} position={[0, SUMMIT_Y + 2, SUMMIT_Z]} size={2.2} speed={0.4} opacity={0.5} color="#ffffff" />
     </group>
   );
 }
 
-// Bendera Merah Putih Flagpole at the Summit!
+// ============================================================
+// 4. SUMMIT FLAGPOLE (BENDERA MERAH PUTIH)
+// ============================================================
 function SummitRedWhiteFlagpole({ flagProgressRef }) {
   const flagGroupRef = useRef();
   const topClothRef = useRef();
   const bottomClothRef = useRef();
 
   useFrame((state) => {
-    const prog = flagProgressRef.current; // 0 (bottom waiting) -> 1 (top raised!)
+    const prog = flagProgressRef.current;
     const t = state.clock.elapsedTime;
     if (flagGroupRef.current) {
       const targetY = 1.2 + prog * 5.2;
       flagGroupRef.current.position.y += (targetY - flagGroupRef.current.position.y) * 0.12;
     }
     if (topClothRef.current && bottomClothRef.current) {
-      const wave = Math.sin(t * 6.5) * (0.08 + prog * 0.12);
+      const wave = Math.sin(t * 6.0) * (0.07 + prog * 0.11);
       topClothRef.current.rotation.y = wave;
       bottomClothRef.current.rotation.y = wave;
     }
@@ -419,49 +641,162 @@ function SummitRedWhiteFlagpole({ flagProgressRef }) {
 
   return (
     <group position={FLAGPOLE_POS}>
-      {/* Golden Summit Pedestal */}
-      <mesh position={[0, 0.25, 0]} receiveShadow castShadow>
-        <boxGeometry args={[2.6, 0.5, 2.6]} />
-        <meshStandardMaterial color="#fbbf24" roughness={0.35} />
+      <mesh position={[0, 0.35, 0]} receiveShadow castShadow>
+        <cylinderGeometry args={[1.45, 1.75, 0.7, 8]} />
+        <meshStandardMaterial color="#64748b" roughness={0.9} flatShading />
       </mesh>
-      {/* Flagpole */}
-      <mesh position={[0, 3.8, 0]} castShadow>
-        <cylinderGeometry args={[0.12, 0.15, 7.2, 12]} />
-        <meshStandardMaterial color="#e2e8f0" metalness={0.5} roughness={0.3} />
+      <mesh position={[0, 3.9, 0]} castShadow>
+        <cylinderGeometry args={[0.09, 0.12, 7.2, 16]} />
+        <meshStandardMaterial color="#e2e8f0" metalness={0.65} roughness={0.25} />
       </mesh>
-      {/* Pole Gold Sphere */}
-      <mesh position={[0, 7.5, 0]}>
-        <sphereGeometry args={[0.3, 16, 16]} />
-        <meshStandardMaterial color="#ffe34d" emissive="#f59e0b" emissiveIntensity={0.4} />
+      <mesh position={[0, 7.6, 0]}>
+        <sphereGeometry args={[0.24, 16, 16]} />
+        <meshStandardMaterial color="#facc15" metalness={0.5} roughness={0.25} />
       </mesh>
 
-      {/* BENDERA MERAH PUTIH */}
       <group ref={flagGroupRef} position={[0, 1.2, 0]}>
-        {/* Red Half (Top) */}
         <mesh ref={topClothRef} position={[1.45, 0.45, 0]} castShadow>
-          <boxGeometry args={[2.8, 0.9, 0.08]} />
-          <meshStandardMaterial color="#ef4444" roughness={0.5} />
+          <boxGeometry args={[2.8, 0.9, 0.06]} />
+          <meshStandardMaterial color="#dc2626" roughness={0.65} />
         </mesh>
-        {/* White Half (Bottom) */}
         <mesh ref={bottomClothRef} position={[1.45, -0.45, 0]} castShadow>
-          <boxGeometry args={[2.8, 0.9, 0.08]} />
-          <meshStandardMaterial color="#ffffff" roughness={0.5} />
+          <boxGeometry args={[2.8, 0.9, 0.06]} />
+          <meshStandardMaterial color="#ffffff" roughness={0.65} />
         </mesh>
       </group>
 
-      {/* Summit Sign */}
-      <Html position={[0, 8.3, 0]} center distanceFactor={14}>
+      <Html position={[0, 8.4, 0]} center distanceFactor={14}>
         <div className="gm-building-marker">
           <span className="gm-marker-badge">2,250 MDPL</span>
-          <span className="gm-marker-title">🇮🇩 PUNCAK ALLISA</span>
+          <span className="gm-marker-title">🇮🇩 PUNCAK SUMMIT</span>
         </div>
       </Html>
     </group>
   );
 }
 
-// Interactive 3D World Physics + Camera + Obby Scene
-function RobloxObbyScene({
+// ============================================================
+// 5. TRAIL PLATFORM VISUALS (River Stones, Obsidian, Logs, Pos)
+// ============================================================
+function TrailPlatformMesh({ node, station, isReached }) {
+  const materialProps = useMemo(() => {
+    switch (node.kind) {
+      case "base":
+        return { baseColor: "#3f6212", topColor: "#65a30d", rough: 0.92 };
+      case "riverstone":
+        return { baseColor: "#475569", topColor: "#94a3b8", rough: 0.78 };
+      case "obsidian":
+        return { baseColor: "#1e1b4b", topColor: "#334155", rough: 0.82 };
+      case "dirt":
+        return { baseColor: "#57534e", topColor: "#78350f", rough: 0.95 };
+      case "log":
+        return { baseColor: "#451a03", topColor: "#78350f", rough: 0.92 };
+      case "timber":
+        return { baseColor: "#57534e", topColor: "#92400e", rough: 0.9 };
+      case "boulder":
+        return { baseColor: "#475569", topColor: "#64748b", rough: 0.95 };
+      case "volcanic":
+        return { baseColor: "#334155", topColor: "#475569", rough: 0.95 };
+      case "summit":
+        return { baseColor: "#475569", topColor: "#e2e8f0", rough: 0.88 };
+      case "cp":
+        return {
+          baseColor: "#475569",
+          topColor: isReached ? "#86efac" : "#f1f5f9",
+          rough: 0.85,
+        };
+      default:
+        return { baseColor: "#57534e", topColor: "#78716c", rough: 0.92 };
+    }
+  }, [node.kind, isReached]);
+
+  return (
+    <group position={[node.x, node.y, node.z]}>
+      <mesh position={[0, -node.h / 2 - 0.14, 0]} receiveShadow castShadow>
+        <boxGeometry args={[node.w * 0.92, node.h, node.d * 0.92]} />
+        <meshStandardMaterial color={materialProps.baseColor} roughness={materialProps.rough} />
+      </mesh>
+
+      {node.kind === "log" ? (
+        <mesh position={[0, -0.14, 0]} rotation={[0, 0, Math.PI / 2]} receiveShadow castShadow>
+          <cylinderGeometry args={[0.32, 0.34, node.w, 12]} />
+          <meshStandardMaterial color="#78350f" roughness={0.92} />
+        </mesh>
+      ) : node.kind === "boulder" || node.kind === "riverstone" || node.kind === "obsidian" ? (
+        <mesh position={[0, -0.16, 0]} receiveShadow castShadow>
+          <cylinderGeometry args={[node.w * 0.52, node.w * 0.58, 0.36, 7]} />
+          <meshStandardMaterial color={materialProps.topColor} roughness={materialProps.rough} flatShading />
+        </mesh>
+      ) : (
+        <mesh position={[0, -0.14, 0]} receiveShadow castShadow>
+          <boxGeometry args={[node.w, 0.28, node.d]} />
+          <meshStandardMaterial color={materialProps.topColor} roughness={materialProps.rough} />
+        </mesh>
+      )}
+
+      {/* Glowing Rim around Obsidian Stones over Lava */}
+      {node.kind === "obsidian" && (
+        <mesh position={[0, -0.36, 0]}>
+          <cylinderGeometry args={[node.w * 0.54, node.w * 0.56, 0.08, 7]} />
+          <meshStandardMaterial color="#ea580c" emissive="#ff4500" emissiveIntensity={0.85} />
+        </mesh>
+      )}
+
+      {node.kind === "timber" && (
+        <>
+          <mesh position={[-node.w / 2 + 0.25, 0.45, 0]} castShadow>
+            <cylinderGeometry args={[0.09, 0.1, 0.9, 8]} />
+            <meshStandardMaterial color="#451a03" roughness={0.9} />
+          </mesh>
+          <mesh position={[node.w / 2 - 0.25, 0.45, 0]} castShadow>
+            <cylinderGeometry args={[0.09, 0.1, 0.9, 8]} />
+            <meshStandardMaterial color="#451a03" roughness={0.9} />
+          </mesh>
+        </>
+      )}
+
+      {/* Checkpoint Pos Pad & Wooden Sign */}
+      {node.kind === "cp" && station && (
+        <group position={[0, 0, 0]}>
+          <mesh position={[0, 0.02, 0]} receiveShadow>
+            <cylinderGeometry args={[1.6, 1.75, 0.08, 16]} />
+            <meshStandardMaterial
+              color={isReached ? "#22c55e" : station.badgeColor}
+              emissive={isReached ? "#16a34a" : station.badgeColor}
+              emissiveIntensity={0.35}
+              roughness={0.6}
+            />
+          </mesh>
+
+          <group position={[2.8, 0, -2.2]}>
+            <mesh position={[0, 1.35, 0]} castShadow>
+              <cylinderGeometry args={[0.11, 0.13, 2.7, 10]} />
+              <meshStandardMaterial color="#451a03" roughness={0.9} />
+            </mesh>
+            <mesh position={[-0.45, 2.35, 0]} castShadow>
+              <boxGeometry args={[1.1, 0.52, 0.14]} />
+              <meshStandardMaterial color={isReached ? "#22c55e" : "#facc15"} roughness={0.6} />
+            </mesh>
+          </group>
+
+          <Html position={[0, 3.0, 0]} center distanceFactor={15}>
+            <div className={`gm-building-marker ${isReached ? "is-reached" : ""}`}>
+              <span className="gm-marker-badge">POS {station.cpNum}</span>
+              <span className="gm-marker-title">
+                {station.emoji} {station.shortName} {isReached ? "✔" : ""}
+              </span>
+            </div>
+          </Html>
+        </group>
+      )}
+    </group>
+  );
+}
+
+// ============================================================
+// 6. MAIN 3D MOUNTAIN SCENE (3RD-PERSON & 1ST-PERSON POV)
+// ============================================================
+function MountainClimbScene({
   hasStarted,
   isPaused,
   hasModalOpen,
@@ -470,6 +805,8 @@ function RobloxObbyScene({
   discoveredIds,
   collectedCoinIds,
   flagRaised,
+  firstPerson,
+  activeDance,
   soundEnabled,
   keysRef,
   playerStateRef,
@@ -478,22 +815,25 @@ function RobloxObbyScene({
   onNearStationChange,
   onNearFlagChange,
   onRespawnToast,
+  onCancelDance,
 }) {
   const { gl } = useThree();
   const avatarMeshRef = useRef();
-  const avatarAnimRef = useRef({ grounded: true, speed: 0, runPhase: 0, celebrating: false });
-  const movingPlatMeshRefs = useRef({});
-  const sweeperRef = useRef();
+  const avatarAnimRef = useRef({
+    grounded: true,
+    speed: 0,
+    runPhase: 0,
+    celebrating: false,
+    dance: null,
+  });
   const flagProgressRef = useRef(flagRaised ? 1 : 0);
 
-  // Camera state (smooth Roblox orbit behind player)
   const camYawRef = useRef(0);
-  const camPitchRef = useRef(0.38);
-  const camDistRef = useRef(11.5);
+  const camPitchRef = useRef(0.32);
+  const camDistRef = useRef(10.5);
   const draggingRef = useRef(false);
   const lastPointerRef = useRef({ x: 0, y: 0 });
 
-  // Refs synced to latest props so useFrame never stales
   const propsRef = useRef({
     hasStarted,
     isPaused,
@@ -502,8 +842,15 @@ function RobloxObbyScene({
     discoveredIds,
     collectedCoinIds,
     flagRaised,
+    firstPerson,
+    activeDance,
     soundEnabled,
   });
+
+  const nearStationIdRef = useRef(null);
+  const nearFlagRef = useRef(false);
+  const autoOpenedCpRef = useRef(new Set());
+
   useEffect(() => {
     propsRef.current = {
       hasStarted,
@@ -513,23 +860,28 @@ function RobloxObbyScene({
       discoveredIds,
       collectedCoinIds,
       flagRaised,
+      firstPerson,
+      activeDance,
       soundEnabled,
     };
-    if (flagRaised) {
-      flagProgressRef.current = 1;
-    } else {
-      flagProgressRef.current = 0;
-    }
+    flagProgressRef.current = flagRaised ? 1 : 0;
     if (discoveredIds.length === 0) {
       autoOpenedCpRef.current.clear();
     }
-  }, [hasStarted, isPaused, hasModalOpen, activeCpIndex, discoveredIds, collectedCoinIds, flagRaised, soundEnabled]);
+  }, [
+    hasStarted,
+    isPaused,
+    hasModalOpen,
+    activeCpIndex,
+    discoveredIds,
+    collectedCoinIds,
+    flagRaised,
+    firstPerson,
+    activeDance,
+    soundEnabled,
+  ]);
 
-  const nearStationIdRef = useRef(null);
-  const nearFlagRef = useRef(false);
-  const autoOpenedCpRef = useRef(new Set());
-
-  // Pointer drag to rotate Roblox camera smoothly
+  // Camera drag (rotates view freely in both 3rd person & 1st person "eye" mode!)
   useEffect(() => {
     const dom = gl.domElement;
     const onDown = (e) => {
@@ -541,14 +893,16 @@ function RobloxObbyScene({
       const dx = e.clientX - lastPointerRef.current.x;
       const dy = e.clientY - lastPointerRef.current.y;
       lastPointerRef.current = { x: e.clientX, y: e.clientY };
-      camYawRef.current -= dx * 0.0065;
-      camPitchRef.current = Math.max(0.12, Math.min(1.05, camPitchRef.current + dy * 0.005));
+      camYawRef.current -= dx * 0.006;
+      const minPitch = propsRef.current.firstPerson ? -0.55 : 0.1;
+      const maxPitch = propsRef.current.firstPerson ? 0.65 : 1.0;
+      camPitchRef.current = Math.max(minPitch, Math.min(maxPitch, camPitchRef.current + dy * 0.0045));
     };
     const onUp = () => {
       draggingRef.current = false;
     };
     const onWheel = (e) => {
-      camDistRef.current = Math.max(7, Math.min(19, camDistRef.current + e.deltaY * 0.006));
+      camDistRef.current = Math.max(5.5, Math.min(18, camDistRef.current + e.deltaY * 0.005));
     };
 
     dom.addEventListener("pointerdown", onDown);
@@ -565,42 +919,19 @@ function RobloxObbyScene({
 
   useFrame((state, rawDelta) => {
     const dt = Math.min(0.033, rawDelta);
-    const t = state.clock.elapsedTime;
     const pr = propsRef.current;
     const ps = playerStateRef.current;
 
-    // 1. Animate moving platforms & update their live positions
-    const platLivePos = {};
-    for (const p of PLATFORMS) {
-      let lx = p.x;
-      let ly = p.y;
-      let lz = p.z;
-      if (p.kind === "moving") {
-        const offset = Math.sin(t * p.moveSpeed) * p.moveAmp;
-        if (p.moveAxis === "x") lx += offset;
-        if (p.moveAxis === "y") ly += offset;
-        const mesh = movingPlatMeshRefs.current[p.id];
-        if (mesh) {
-          mesh.position.set(lx, ly - p.h / 2, lz);
-        }
-      }
-      platLivePos[p.id] = { x: lx, y: ly, z: lz, dx: lx - (ps.prevPlatPos?.[p.id]?.x ?? lx), dy: ly - (ps.prevPlatPos?.[p.id]?.y ?? ly) };
-    }
-
-    // Animate spinning sweeper beam
-    let sweeperAngle = t * SWEEPER.speed;
-    if (sweeperRef.current) {
-      sweeperRef.current.rotation.y = sweeperAngle;
-    }
-
-    // 2. Run Player Physics when actively playing
     if (pr.hasStarted && !pr.isPaused && !pr.hasModalOpen) {
       const k = keysRef.current;
-      // Camera-relative horizontal input
       const forwardInput = (k.forward ? 1 : 0) - (k.backward ? 1 : 0);
       const strafeInput = (k.right ? 1 : 0) - (k.left ? 1 : 0);
 
-      // Camera forward vector in XZ plane
+      // Moving cancels dance animation smoothly
+      if ((forwardInput !== 0 || strafeInput !== 0 || ps.jumpBuffer > 0) && pr.activeDance) {
+        onCancelDance();
+      }
+
       const yaw = camYawRef.current;
       const fwdX = -Math.sin(yaw);
       const fwdZ = -Math.cos(yaw);
@@ -614,18 +945,10 @@ function RobloxObbyScene({
         moveX /= mag;
         moveZ /= mag;
         const targetRot = Math.atan2(moveX, moveZ);
-        // Smooth rotation towards movement direction
         let diff = targetRot - ps.rotY;
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
         ps.rotY += diff * Math.min(1, dt * 14);
-      }
-
-      // Carry player with moving platform if standing on one
-      if (ps.grounded && ps.standingPlatId && platLivePos[ps.standingPlatId]) {
-        const lp = platLivePos[ps.standingPlatId];
-        ps.x += lp.dx;
-        ps.y += lp.dy;
       }
 
       const targetVx = moveX * RUN_SPEED;
@@ -634,7 +957,6 @@ function RobloxObbyScene({
       ps.vx += (targetVx - ps.vx) * Math.min(1, dt * accel);
       ps.vz += (targetVz - ps.vz) * Math.min(1, dt * accel);
 
-      // Coyote time & jump buffer
       if (ps.grounded) {
         ps.coyoteTimer = 0.14;
       } else {
@@ -648,7 +970,6 @@ function RobloxObbyScene({
         ps.grounded = false;
         ps.coyoteTimer = 0;
         ps.jumpBuffer = 0;
-        ps.standingPlatId = null;
         playMarioJumpSound(!pr.soundEnabled);
       }
 
@@ -659,122 +980,87 @@ function RobloxObbyScene({
       ps.z += ps.vz * dt;
       ps.y += ps.vy * dt;
       ps.grounded = false;
-      ps.standingPlatId = null;
 
-      // Platform Landing & Top Collision
-      const padRadius = 0.42;
-      for (const p of PLATFORMS) {
-        const lp = platLivePos[p.id];
-        const halfW = p.w / 2 + padRadius;
-        const halfD = p.d / 2 + padRadius;
-        const topY = lp.y;
-        const bottomY = lp.y - p.h;
+      const padRadius = 0.4;
+      for (const n of TRAIL_NODES) {
+        const halfW = n.w / 2 + padRadius;
+        const halfD = n.d / 2 + padRadius;
+        const topY = n.y;
+        const bottomY = n.y - n.h;
 
-        if (
-          Math.abs(ps.x - lp.x) <= halfW &&
-          Math.abs(ps.z - lp.z) <= halfD
-        ) {
-          // Land on top of platform
+        if (Math.abs(ps.x - n.x) <= halfW && Math.abs(ps.z - n.z) <= halfD) {
           if (ps.vy <= 0 && prevY >= topY - 0.55 && ps.y <= topY + 0.08) {
             ps.y = topY;
-            if (p.kind === "jumppad") {
-              ps.vy = JUMPPAD_VY;
-              ps.grounded = false;
-              playHopSound(!pr.soundEnabled);
-            } else {
-              ps.vy = 0;
-              ps.grounded = true;
-              ps.standingPlatId = p.id;
-            }
+            ps.vy = 0;
+            ps.grounded = true;
 
-            // Check if this platform is a Checkpoint!
-            if (p.kind === "cp" && typeof p.cpIndex === "number") {
-              const st = careerStations[p.cpIndex];
+            if (n.kind === "cp" && typeof n.cpIndex === "number") {
+              const st = careerStations[n.cpIndex];
               if (st) {
                 const isNew = !pr.discoveredIds.includes(st.id);
                 const shouldAutoOpen = isNew && !autoOpenedCpRef.current.has(st.id);
                 if (shouldAutoOpen) {
                   autoOpenedCpRef.current.add(st.id);
                 }
-                onReachCheckpoint(p.cpIndex, st, shouldAutoOpen);
+                onReachCheckpoint(n.cpIndex, st, shouldAutoOpen);
               }
             }
-          } else if (ps.y + 1.7 > bottomY && ps.y < topY - 0.35) {
-            // Simple side push-out so player doesn't walk inside thick blocks
-            const overlapX = halfW - Math.abs(ps.x - lp.x);
-            const overlapZ = halfD - Math.abs(ps.z - lp.z);
+          } else if (ps.y + 1.65 > bottomY && ps.y < topY - 0.35) {
+            const overlapX = halfW - Math.abs(ps.x - n.x);
+            const overlapZ = halfD - Math.abs(ps.z - n.z);
             if (overlapX < overlapZ) {
-              ps.x += ps.x > lp.x ? overlapX : -overlapX;
+              ps.x += ps.x > n.x ? overlapX : -overlapX;
               ps.vx = 0;
             } else {
-              ps.z += ps.z > lp.z ? overlapZ : -overlapZ;
+              ps.z += ps.z > n.z ? overlapZ : -overlapZ;
               ps.vz = 0;
             }
           }
         }
       }
 
-      // Check Laser & Sweeper Hazard Collisions -> Safe Respawn at Latest Checkpoint!
-      let hitHazard = false;
-      for (const lz of LASERS) {
-        if (
-          Math.abs(ps.x - lz.x) < lz.w / 2 &&
-          Math.abs(ps.z - lz.z) < 0.42 &&
-          ps.y < lz.y + 0.32 &&
-          ps.y + 1.6 > lz.y - 0.25
-        ) {
-          hitHazard = true;
-          break;
-        }
-      }
+      // Check River Hazard, Lava Crater Hazard, or Fall Respawn
+      const fellInRiver =
+        ps.z >= RIVER_ZONE.zMin && ps.z <= RIVER_ZONE.zMax && ps.y < RIVER_ZONE.yLevel + 0.2;
+      const fellInLava =
+        ps.z >= LAVA_ZONE.zMin && ps.z <= LAVA_ZONE.zMax && ps.y < LAVA_ZONE.yLevel + 0.35;
 
-      // Sweeper collision
-      if (!hitHazard && Math.hypot(ps.x - SWEEPER.x, ps.z - SWEEPER.z) < SWEEPER.length / 2 + 0.35) {
-        if (ps.y < SWEEPER.y + 0.35 && ps.y + 1.5 > SWEEPER.y - 0.2) {
-          // Point-to-segment distance in XZ
-          const cosA = Math.cos(-sweeperAngle);
-          const sinA = Math.sin(-sweeperAngle);
-          const relX = ps.x - SWEEPER.x;
-          const relZ = ps.z - SWEEPER.z;
-          const localX = relX * cosA - relZ * sinA;
-          const localZ = relX * sinA + relZ * cosA;
-          if (Math.abs(localX) < SWEEPER.length / 2 && Math.abs(localZ) < 0.42) {
-            hitHazard = true;
-          }
-        }
-      }
+      const respawnCp =
+        pr.activeCpIndex >= 0 ? TRAIL_NODES.find((pl) => pl.cpIndex === pr.activeCpIndex) : TRAIL_NODES[0];
+      const minSafeY = (respawnCp ? respawnCp.y : 0) - 5.8;
 
-      // Fall off mountain below active CP level - 7
-      const respawnCp = pr.activeCpIndex >= 0 ? PLATFORMS.find((pl) => pl.cpIndex === pr.activeCpIndex) : PLATFORMS[0];
-      const minSafeY = (respawnCp ? respawnCp.y : 0) - 6.5;
-      if (hitHazard || ps.y < minSafeY) {
-        const targetPlat = respawnCp || PLATFORMS[0];
-        ps.x = targetPlat.x;
-        ps.y = targetPlat.y + 0.6;
-        ps.z = targetPlat.z;
+      if (fellInRiver || fellInLava || ps.y < minSafeY) {
+        const target = respawnCp || TRAIL_NODES[0];
+        ps.x = target.x;
+        ps.y = target.y + 0.5;
+        ps.z = target.z;
         ps.vx = 0;
         ps.vy = 0;
         ps.vz = 0;
         playMarioBumpSound(!pr.soundEnabled);
-        onRespawnToast(
-          hitHazard ? "Terkena Laser Obby! Kembali ke Checkpoint." : "Terjatuh! Kembali ke Checkpoint."
-        );
+        if (fellInLava) {
+          onRespawnToast("Terkena Aliran Lava! Kembali ke Pos terakhir.");
+        } else if (fellInRiver) {
+          onRespawnToast("Tercebur ke Sungai! Kembali ke titik aman.");
+        } else {
+          onRespawnToast("Terpeleset dari tebing! Kembali ke Pos terakhir.");
+        }
       }
 
-      // Collectible Coins Check
-      for (const coin of INITIAL_COINS) {
-        if (!pr.collectedCoinIds.includes(coin.id)) {
-          if (Math.hypot(ps.x - coin.x, ps.y + 0.9 - coin.y, ps.z - coin.z) < 1.25) {
-            onCollectCoin(coin);
+      // Collectible Tokens
+      for (const tk of TRAIL_TOKENS) {
+        if (!pr.collectedCoinIds.includes(tk.id)) {
+          if (Math.hypot(ps.x - tk.x, ps.y + 0.9 - tk.y, ps.z - tk.z) < 1.25) {
+            onCollectCoin(tk);
           }
         }
       }
 
-      // Nearby Career Station Check (for [E] Prompt)
+      // Nearby Pos Check
       let nearSt = null;
       for (let i = 0; i < careerStations.length; i++) {
-        const cpPlat = PLATFORMS.find((pl) => pl.cpIndex === i);
-        if (cpPlat && Math.hypot(ps.x - cpPlat.x, ps.z - cpPlat.z) < 3.9 && Math.abs(ps.y - cpPlat.y) < 1.5) {
+        const cpNode = TRAIL_NODES.find((pl) => pl.cpIndex === i);
+        if (cpNode && Math.hypot(ps.x - cpNode.x, ps.z - cpNode.z) < 4.1 && Math.abs(ps.y - cpNode.y) < 1.5) {
           nearSt = careerStations[i];
           break;
         }
@@ -786,164 +1072,102 @@ function RobloxObbyScene({
 
       // Nearby Summit Flagpole Check
       const distToFlag = Math.hypot(ps.x - FLAGPOLE_POS[0], ps.z - FLAGPOLE_POS[2]);
-      const isNearFlag = distToFlag < 4.5 && Math.abs(ps.y - SUMMIT_Y) < 2.0;
+      const isNearFlag = distToFlag < 4.8 && Math.abs(ps.y - SUMMIT_Y) < 2.0;
       if (nearFlagRef.current !== isNearFlag) {
         nearFlagRef.current = isNearFlag;
         onNearFlagChange(isNearFlag);
       }
     }
 
-    ps.prevPlatPos = platLivePos;
-
-    // 3. Apply Transform & Animation State to Avatar Mesh (Zero React re-renders!)
+    // Apply Transform & Dance/Movement State to Girl Avatar
     if (avatarMeshRef.current) {
       avatarMeshRef.current.position.set(ps.x, ps.y, ps.z);
       avatarMeshRef.current.rotation.y = ps.rotY;
+      avatarMeshRef.current.visible = !pr.firstPerson;
     }
     const horizSpeed = Math.hypot(ps.vx, ps.vz);
-    if (ps.grounded && horizSpeed > 0.6) {
-      avatarAnimRef.current.runPhase += dt * 13;
+    if (ps.grounded && horizSpeed > 0.5) {
+      avatarAnimRef.current.runPhase += dt * 12;
     }
     avatarAnimRef.current.grounded = ps.grounded;
     avatarAnimRef.current.speed = horizSpeed;
     avatarAnimRef.current.celebrating = pr.flagRaised;
+    avatarAnimRef.current.dance = pr.activeDance;
 
-    // 4. Smooth Third-Person Roblox Camera Tracking
-    const lookTarget = new THREE.Vector3(ps.x, ps.y + 1.55, ps.z);
-    const dist = camDistRef.current;
-    const pitch = camPitchRef.current;
+    // Camera Mode: 1st Person ("Lihat dari Mata") vs 3rd Person
     const yaw = camYawRef.current;
-    const desiredCamPos = new THREE.Vector3(
-      lookTarget.x + Math.sin(yaw) * Math.cos(pitch) * dist,
-      lookTarget.y + Math.sin(pitch) * dist,
-      lookTarget.z + Math.cos(yaw) * Math.cos(pitch) * dist
-    );
-    state.camera.position.lerp(desiredCamPos, Math.min(1, dt * 10));
-    state.camera.lookAt(lookTarget);
+    const pitch = camPitchRef.current;
+
+    if (pr.firstPerson) {
+      const eyePos = new THREE.Vector3(ps.x, ps.y + 1.68, ps.z);
+      const lookDir = new THREE.Vector3(
+        -Math.sin(yaw) * Math.cos(pitch),
+        -Math.sin(pitch),
+        -Math.cos(yaw) * Math.cos(pitch)
+      );
+      state.camera.position.lerp(eyePos, Math.min(1, dt * 18));
+      state.camera.lookAt(eyePos.clone().add(lookDir.multiplyScalar(10)));
+    } else {
+      const lookTarget = new THREE.Vector3(ps.x, ps.y + 1.45, ps.z);
+      const dist = camDistRef.current;
+      const desiredCamPos = new THREE.Vector3(
+        lookTarget.x + Math.sin(yaw) * Math.cos(pitch) * dist,
+        lookTarget.y + Math.sin(pitch) * dist,
+        lookTarget.z + Math.cos(yaw) * Math.cos(pitch) * dist
+      );
+      state.camera.position.lerp(desiredCamPos, Math.min(1, dt * 10));
+      state.camera.lookAt(lookTarget);
+    }
   });
 
   return (
     <>
-      <ambientLight intensity={1.35} />
-      <directionalLight position={[22, 36, 18]} intensity={1.6} castShadow />
-      <hemisphereLight args={["#bae6fd", "#4ade80", 0.7]} />
+      <Sky sunPosition={[45, 26, -90]} turbidity={3.5} rayleigh={1.1} mieCoefficient={0.005} mieDirectionalG={0.8} />
+      <ambientLight intensity={1.0} />
+      <directionalLight position={[28, 42, -20]} intensity={1.75} castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
+      <hemisphereLight args={["#bae6fd", "#365314", 0.65]} />
 
-      <MountainScenery />
+      <ScenicMountainWorld />
 
-      {/* Render All Mountain Platforms & Checkpoints */}
-      {PLATFORMS.map((p) => {
-        const isCp = p.kind === "cp";
-        const st = isCp ? careerStations[p.cpIndex] : null;
+      {TRAIL_NODES.map((node) => {
+        const isCp = node.kind === "cp";
+        const st = isCp ? careerStations[node.cpIndex] : null;
         const isReached = st && discoveredIds.includes(st.id);
-
-        return (
-          <group
-            key={p.id}
-            ref={(el) => {
-              if (p.kind === "moving" && el) movingPlatMeshRefs.current[p.id] = el;
-            }}
-            position={[p.x, p.y - p.h / 2, p.z]}
-          >
-            {/* Main Roblox Block */}
-            <mesh castShadow receiveShadow>
-              <boxGeometry args={[p.w, p.h, p.d]} />
-              <meshStandardMaterial
-                color={isCp ? (isReached ? "#bbf7d0" : "#f1f5f9") : p.color}
-                roughness={0.55}
-              />
-            </mesh>
-
-            {/* Neon Rim / JumpPad Ring */}
-            {p.kind === "jumppad" && (
-              <mesh position={[0, p.h / 2 + 0.08, 0]}>
-                <cylinderGeometry args={[1.5, 1.6, 0.16, 20]} />
-                <meshStandardMaterial color="#06b6d4" emissive="#22d3ee" emissiveIntensity={0.85} />
-              </mesh>
-            )}
-
-            {/* Roblox Checkpoint Pad + Floating Career Beacon */}
-            {isCp && st && (
-              <group position={[0, p.h / 2, 0]}>
-                <mesh position={[0, 0.06, 0]}>
-                  <boxGeometry args={[3.4, 0.12, 3.4]} />
-                  <meshStandardMaterial
-                    color={isReached ? "#22c55e" : st.badgeColor}
-                    emissive={isReached ? "#16a34a" : st.badgeColor}
-                    emissiveIntensity={0.45}
-                  />
-                </mesh>
-                {/* Checkpoint Arch Pole */}
-                <mesh position={[2.8, 1.5, -2.5]}>
-                  <boxGeometry args={[0.24, 3.0, 0.24]} />
-                  <meshStandardMaterial color="#111827" />
-                </mesh>
-                <mesh position={[2.8, 2.75, -2.5]}>
-                  <boxGeometry args={[0.9, 0.7, 0.9]} />
-                  <meshStandardMaterial
-                    color={isReached ? "#22c55e" : "#ffe34d"}
-                    emissive={isReached ? "#22c55e" : "#f59e0b"}
-                    emissiveIntensity={0.5}
-                  />
-                </mesh>
-
-                <Html position={[0, 3.2, 0]} center distanceFactor={15}>
-                  <div className={`gm-building-marker ${isReached ? "is-reached" : ""}`}>
-                    <span className="gm-marker-badge">CP {st.cpNum}</span>
-                    <span className="gm-marker-title">
-                      {st.emoji} {st.shortName} {isReached ? "✔" : ""}
-                    </span>
-                  </div>
-                </Html>
-              </group>
-            )}
-          </group>
-        );
+        return <TrailPlatformMesh key={node.id} node={node} station={st} isReached={isReached} />;
       })}
 
-      {/* Neon Red Laser Hazards */}
-      {LASERS.map((lz) => (
-        <mesh key={lz.id} position={[lz.x, lz.y, lz.z]} rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[lz.r, lz.r, lz.w, 12]} />
-          <meshStandardMaterial color="#ef4444" emissive="#ff1e42" emissiveIntensity={1.2} />
+      {/* Base Camp Welcome Wooden Signpost */}
+      <group position={[-4.2, 0, 20.5]}>
+        <mesh position={[0, 1.1, 0]} castShadow>
+          <cylinderGeometry args={[0.1, 0.12, 2.2, 8]} />
+          <meshStandardMaterial color="#451a03" />
         </mesh>
-      ))}
-
-      {/* Spinning Roblox Sweeper Bar */}
-      <group ref={sweeperRef} position={[SWEEPER.x, SWEEPER.y, SWEEPER.z]}>
-        <mesh>
-          <cylinderGeometry args={[0.35, 0.35, 0.8, 16]} />
-          <meshStandardMaterial color="#1e293b" />
-        </mesh>
-        <mesh rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.22, 0.22, SWEEPER.length, 14]} />
-          <meshStandardMaterial color="#facc15" emissive="#f59e0b" emissiveIntensity={0.8} />
-        </mesh>
+        <Html position={[0, 2.4, 0]} center distanceFactor={14}>
+          <div className="gm-building-marker">
+            <span className="gm-marker-badge">START</span>
+            <span className="gm-marker-title">🥾 BASE CAMP</span>
+          </div>
+        </Html>
       </group>
 
-      {/* Collectible Golden Roblox Coins */}
-      {INITIAL_COINS.map((c) => {
-        if (collectedCoinIds.includes(c.id)) return null;
+      {TRAIL_TOKENS.map((tk) => {
+        if (collectedCoinIds.includes(tk.id)) return null;
         return (
-          <Float key={c.id} speed={3} rotationIntensity={1.5} floatIntensity={0.5}>
-            <mesh position={[c.x, c.y, c.z]} rotation={[Math.PI / 2, 0, 0]}>
-              <cylinderGeometry args={[0.42, 0.42, 0.14, 18]} />
-              <meshStandardMaterial color="#fde047" emissive="#f59e0b" emissiveIntensity={0.55} />
-            </mesh>
-          </Float>
+          <mesh key={tk.id} position={[tk.x, tk.y, tk.z]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.38, 0.38, 0.12, 18]} />
+            <meshStandardMaterial color="#facc15" emissive="#d97706" emissiveIntensity={0.45} metalness={0.35} roughness={0.3} />
+          </mesh>
         );
       })}
 
-      {/* Summit Bendera Merah Putih Flagpole */}
       <SummitRedWhiteFlagpole flagProgressRef={flagProgressRef} />
-
-      {/* Blocky Roblox Allisa Avatar */}
-      <RobloxAllisaAvatar meshRef={avatarMeshRef} animRef={avatarAnimRef} />
+      <CuteGirlHikerAvatar meshRef={avatarMeshRef} animRef={avatarAnimRef} />
     </>
   );
 }
 
 // ============================================================
-// 3. MAIN GAME MODE CONTAINER & HUD
+// 7. MAIN GAME MODE WRAPPER, HUD, POV SWITCHER & DANCE PICKER
 // ============================================================
 export default function GameMode() {
   const careerStations = useMemo(() => {
@@ -963,6 +1187,8 @@ export default function GameMode() {
   const [hasStarted, setHasStarted] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const [firstPerson, setFirstPerson] = useState(false);
+  const [activeDance, setActiveDance] = useState(null);
   const [activeCpIndex, setActiveCpIndex] = useState(-1);
   const [activeCareerLocation, setActiveCareerLocation] = useState(null);
   const [nearbyStation, setNearbyStation] = useState(null);
@@ -976,7 +1202,7 @@ export default function GameMode() {
   const [collectedCoinIds, setCollectedCoinIds] = useState([]);
   const [discoveredIds, setDiscoveredIds] = useState(() => {
     try {
-      const saved = localStorage.getItem("allisa_roblox_discovered_v1");
+      const saved = localStorage.getItem("allisa_mount_discovered_v2");
       return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
@@ -984,7 +1210,7 @@ export default function GameMode() {
   });
   const [unlockedAchievements, setUnlockedAchievements] = useState(() => {
     try {
-      const saved = localStorage.getItem("allisa_roblox_achievements_v1");
+      const saved = localStorage.getItem("allisa_mount_achievements_v2");
       return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
@@ -999,12 +1225,10 @@ export default function GameMode() {
     vx: 0,
     vy: 0,
     vz: 0,
-    rotY: Math.PI, // Facing -Z up the mountain
+    rotY: Math.PI,
     grounded: true,
     coyoteTimer: 0,
     jumpBuffer: 0,
-    standingPlatId: "base",
-    prevPlatPos: null,
   });
   const soundEnabledRef = useRef(soundEnabled);
   const achievementsRef = useRef(unlockedAchievements);
@@ -1016,7 +1240,6 @@ export default function GameMode() {
     achievementsRef.current = unlockedAchievements;
   }, [unlockedAchievements]);
 
-  // Update altitude readout gently every 180ms without causing 60fps re-renders
   useEffect(() => {
     if (!hasStarted) return;
     const id = window.setInterval(() => {
@@ -1043,13 +1266,32 @@ export default function GameMode() {
       achievementsRef.current = updated;
       setUnlockedAchievements(updated);
       try {
-        localStorage.setItem("allisa_roblox_achievements_v1", JSON.stringify(updated));
+        localStorage.setItem("allisa_mount_achievements_v2", JSON.stringify(updated));
       } catch {}
       playAchievementSound(!soundEnabledRef.current);
       showToast(`Achievement: ${ach.title}`, ach.desc, ach.icon);
     },
     [showToast]
   );
+
+  const handleSelectDance = useCallback(
+    (danceId) => {
+      playClickSound(!soundEnabled);
+      setActiveDance((prev) => {
+        const next = prev === danceId ? null : danceId;
+        if (next && firstPerson) {
+          // Switch cleanly to 3rd person so player can watch Allisa dance!
+          setFirstPerson(false);
+        }
+        return next;
+      });
+    },
+    [firstPerson, soundEnabled]
+  );
+
+  const handleCancelDance = useCallback(() => {
+    setActiveDance(null);
+  }, []);
 
   const handleReachCheckpoint = useCallback(
     (cpIndex, station, shouldAutoOpen) => {
@@ -1059,16 +1301,17 @@ export default function GameMode() {
         if (prev.includes(station.id)) return prev;
         const updated = [...prev, station.id];
         try {
-          localStorage.setItem("allisa_roblox_discovered_v1", JSON.stringify(updated));
+          localStorage.setItem("allisa_mount_discovered_v2", JSON.stringify(updated));
         } catch {}
         playDiscoverySound(!soundEnabledRef.current);
         if (updated.length >= 1) unlockAchievement("first_cp");
-        if (updated.length >= 3) unlockAchievement("halfway");
+        if (updated.length >= 4) unlockAchievement("halfway");
         if (updated.length >= careerStations.length) unlockAchievement("all_cp");
         return updated;
       });
 
       if (shouldAutoOpen) {
+        keysRef.current = { forward: false, backward: false, left: false, right: false };
         setActiveCareerLocation(station);
       }
     },
@@ -1076,12 +1319,12 @@ export default function GameMode() {
   );
 
   const handleCollectCoin = useCallback(
-    (coin) => {
+    (token) => {
       setCollectedCoinIds((prev) => {
-        if (prev.includes(coin.id)) return prev;
-        const updated = [...prev, coin.id];
+        if (prev.includes(token.id)) return prev;
+        const updated = [...prev, token.id];
         playMarioCoinSound(!soundEnabledRef.current);
-        if (updated.length >= 8) unlockAchievement("coin_hunter");
+        if (updated.length >= 8) unlockAchievement("token_hunter");
         return updated;
       });
     },
@@ -1094,6 +1337,7 @@ export default function GameMode() {
       return;
     }
     setFlagRaised(true);
+    setFirstPerson(false);
     playMarioFlagSound(!soundEnabledRef.current);
     unlockAchievement("summit_flag");
     showToast("Bendera Merah Putih Berkibar di Puncak! 🇮🇩", "SUMMIT REACHED!", "🏔️");
@@ -1104,19 +1348,19 @@ export default function GameMode() {
 
   const handleRespawnAtCheckpoint = useCallback(() => {
     playClickSound(!soundEnabled);
-    const cpPlat =
+    const cpNode =
       activeCpIndex >= 0
-        ? PLATFORMS.find((p) => p.cpIndex === activeCpIndex)
-        : PLATFORMS[0];
-    const target = cpPlat || PLATFORMS[0];
+        ? TRAIL_NODES.find((p) => p.cpIndex === activeCpIndex)
+        : TRAIL_NODES[0];
+    const target = cpNode || TRAIL_NODES[0];
     const ps = playerStateRef.current;
     ps.x = target.x;
-    ps.y = target.y + 0.5;
+    ps.y = target.y + 0.45;
     ps.z = target.z;
     ps.vx = 0;
     ps.vy = 0;
     ps.vz = 0;
-    showToast(`Respawn di ${cpPlat ? `CP ${activeCpIndex + 1}` : "Base Camp"}!`, "RESPAWN", "🔄");
+    showToast(`Respawn di ${cpNode ? `Pos ${activeCpIndex + 1}` : "Base Camp"}!`, "RESPAWN", "🔄");
   }, [activeCpIndex, showToast, soundEnabled]);
 
   const handleRestartMount = useCallback(() => {
@@ -1135,14 +1379,15 @@ export default function GameMode() {
     setDiscoveredIds([]);
     setUnlockedAchievements([]);
     setFlagRaised(false);
+    setActiveDance(null);
     setSummitVictoryOpen(false);
     setActiveCareerLocation(null);
     setShowMapModal(false);
     setIsPaused(false);
     setAltitudeMeters(0);
     try {
-      localStorage.removeItem("allisa_roblox_discovered_v1");
-      localStorage.removeItem("allisa_roblox_achievements_v1");
+      localStorage.removeItem("allisa_mount_discovered_v2");
+      localStorage.removeItem("allisa_mount_achievements_v2");
     } catch {}
     showToast("Mulai pendakian ulang dari Base Camp!", "NEW EXPEDITION", "🥾");
   }, [showToast, soundEnabled]);
@@ -1152,15 +1397,22 @@ export default function GameMode() {
     window.dispatchEvent(new CustomEvent("exitGameMode"));
   }, [soundEnabled]);
 
-  // Keyboard Controls
+  // Keyboard Controls (WASD/Arrows, Space jump, V camera mode, 1-4 Dance emotes, E/Space/Enter/Esc modal dismiss)
   useEffect(() => {
     const onKeyDown = (e) => {
       const k = e.key.toLowerCase();
 
-      if (e.key === "Escape") {
-        if (activeCareerLocation) {
+      if (activeCareerLocation) {
+        if (k === "escape" || k === " " || k === "enter" || k === "e") {
+          e.preventDefault();
+          playClickSound(!soundEnabled);
           setActiveCareerLocation(null);
-        } else if (showMapModal) {
+        }
+        return;
+      }
+
+      if (e.key === "Escape") {
+        if (showMapModal) {
           setShowMapModal(false);
         } else if (summitVictoryOpen) {
           setSummitVictoryOpen(false);
@@ -1170,7 +1422,7 @@ export default function GameMode() {
         return;
       }
 
-      if (!hasStarted || isPaused || activeCareerLocation || showMapModal || summitVictoryOpen) {
+      if (!hasStarted || isPaused || showMapModal || summitVictoryOpen) {
         return;
       }
 
@@ -1187,11 +1439,33 @@ export default function GameMode() {
         playerStateRef.current.jumpBuffer = 0.14;
       }
 
-      if (k === "e" || k === "enter") {
+      // Toggle 1st Person ("Lihat dari Mata") vs 3rd Person
+      if (k === "v" && !e.repeat) {
+        playClickSound(!soundEnabled);
+        setFirstPerson((prev) => {
+          const next = !prev;
+          showToast(
+            next ? "Mode Pandangan Mata (1st Person) aktif!" : "Mode Kamera 3rd Person aktif!",
+            "KAMERA",
+            "👁️"
+          );
+          return next;
+        });
+      }
+
+      // Dance Emote Hotkeys 1 - 4
+      if (["1", "2", "3", "4"].includes(k) && !e.repeat) {
+        const idx = parseInt(k, 10) - 1;
+        const emote = DANCE_EMOTES[idx];
+        if (emote) handleSelectDance(emote.id);
+      }
+
+      if ((k === "e" || k === "enter") && !e.repeat) {
         if (nearFlagpole) {
           handleHoistFlag();
         } else if (nearbyStation) {
           playDiscoverySound(!soundEnabled);
+          keysRef.current = { forward: false, backward: false, left: false, right: false };
           setActiveCareerLocation(nearbyStation);
         }
       }
@@ -1227,18 +1501,19 @@ export default function GameMode() {
     nearbyStation,
     soundEnabled,
     handleHoistFlag,
+    handleSelectDance,
+    showToast,
   ]);
 
   const hasModalOpen = Boolean(activeCareerLocation || showMapModal || summitVictoryOpen);
 
   return (
     <div className="gm-adventure-container">
-      {/* 3D ROBLOX MOUNT OBBY CANVAS */}
-      <Canvas shadows camera={{ position: [0, 6, 33], fov: 50 }} className="gm-canvas-viewport">
-        <color attach="background" args={["#7dd3fc"]} />
-        <fog attach="fog" args={["#bae6fd", 42, 130]} />
+      {/* 3D MOUNTAIN CANVAS */}
+      <Canvas shadows camera={{ position: [0, 6, 33], fov: 52 }} className="gm-canvas-viewport">
+        <fog attach="fog" args={["#d8f3ff", 52, 155]} />
         <Suspense fallback={null}>
-          <RobloxObbyScene
+          <MountainClimbScene
             hasStarted={hasStarted}
             isPaused={isPaused}
             hasModalOpen={hasModalOpen}
@@ -1247,6 +1522,8 @@ export default function GameMode() {
             discoveredIds={discoveredIds}
             collectedCoinIds={collectedCoinIds}
             flagRaised={flagRaised}
+            firstPerson={firstPerson}
+            activeDance={activeDance}
             soundEnabled={soundEnabled}
             keysRef={keysRef}
             playerStateRef={playerStateRef}
@@ -1254,39 +1531,59 @@ export default function GameMode() {
             onCollectCoin={handleCollectCoin}
             onNearStationChange={setNearbyStation}
             onNearFlagChange={setNearFlagpole}
-            onRespawnToast={(msg) => showToast(msg, "OBBY RESPAWN", "⚠️")}
+            onRespawnToast={(msg) => showToast(msg, "POS RESPAWN", "⚠️")}
+            onCancelDance={handleCancelDance}
           />
         </Suspense>
       </Canvas>
 
-      {/* ================= TOP ROBLOX OBBY HUD ================= */}
+      {/* Subtle First-Person Center Crosshair Dot */}
+      {hasStarted && firstPerson && !hasModalOpen && !isPaused && (
+        <div className="gm-fp-crosshair" aria-hidden="true" />
+      )}
+
+      {/* ================= TOP MOUNTAIN EXPEDITION HUD ================= */}
       {hasStarted && (
         <header className="gm-hud-top">
           <div className="gm-hud-profile-pill">
-            <div className="gm-hud-chibi-badge">⛰️</div>
+            <div className="gm-hud-chibi-badge">👧🏻</div>
             <div className="gm-hud-profile-info">
-              <span className="gm-hud-name">Mount Allisa Obby</span>
+              <span className="gm-hud-name">Mount Allisa</span>
               <span className="gm-hud-quest-label">{altitudeMeters.toLocaleString()} / 2,250 MDPL</span>
             </div>
           </div>
 
           <div className="gm-hud-center-tracker">
-            <div className="gm-hud-stat-item" title="Career Checkpoints Unlocked">
+            <div className="gm-hud-stat-item" title="Pos Riwayat Kerja Tercapai">
               <span className="gm-hud-stat-icon">🚩</span>
-              <span>CP {discoveredIds.length} / {careerStations.length}</span>
+              <span>POS {discoveredIds.length} / {careerStations.length}</span>
             </div>
-            <div className="gm-hud-stat-item" title="Golden Coins Collected">
-              <span className="gm-hud-stat-icon">🪙</span>
-              <span>{collectedCoinIds.length} / {INITIAL_COINS.length}</span>
+            <div className="gm-hud-stat-item" title="Lencana Pendakian">
+              <span className="gm-hud-stat-icon">🏅</span>
+              <span>{collectedCoinIds.length} / {TRAIL_TOKENS.length}</span>
             </div>
           </div>
 
           <div className="gm-hud-actions-group">
+            {/* Camera POV Switcher: 1st Person ("Dari Mata") vs 3rd Person */}
+            <button
+              type="button"
+              className={`gm-pov-btn ${firstPerson ? "is-fp" : ""}`}
+              onClick={() => {
+                playClickSound(!soundEnabled);
+                setFirstPerson((prev) => !prev);
+              }}
+              title="Ganti Kamera: Lihat dari Mata (1st Person) / 3rd Person [V]"
+            >
+              <Eye size={16} />
+              <span className="hidden sm:inline">{firstPerson ? "Mata (1st)" : "3rd POV"}</span>
+            </button>
+
             <button
               type="button"
               className="gm-icon-btn"
               onClick={handleRespawnAtCheckpoint}
-              title="Respawn ke Checkpoint Terakhir"
+              title="Respawn ke Pos Terakhir"
               aria-label="Respawn"
             >
               <RotateCcw size={18} />
@@ -1299,7 +1596,7 @@ export default function GameMode() {
                 playClickSound(!soundEnabled);
                 setShowMapModal(true);
               }}
-              title="Daftar Checkpoint & Teleport"
+              title="Peta Pos Pendakian"
               aria-label="Checkpoints Map"
             >
               <Compass size={18} />
@@ -1341,6 +1638,25 @@ export default function GameMode() {
         </header>
       )}
 
+      {/* ================= DANCE / JOGET EMOTE PICKER BAR ================= */}
+      {hasStarted && !hasModalOpen && !isPaused && (
+        <div className="gm-dance-bar" aria-label="Pilih Animasi Joget">
+          <span className="gm-dance-label hidden sm:inline">🎵 Joget:</span>
+          {DANCE_EMOTES.map((em) => (
+            <button
+              key={em.id}
+              type="button"
+              className={`gm-dance-btn ${activeDance === em.id ? "active" : ""}`}
+              onClick={() => handleSelectDance(em.id)}
+              title={`${em.label} (Tombol ${em.keyHint})`}
+            >
+              <span>{em.icon}</span>
+              <span className="hidden md:inline">{em.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* ================= SUMMIT FLAG INTERACTION PROMPT ================= */}
       {hasStarted && nearFlagpole && !hasModalOpen && !isPaused && (
         <div
@@ -1369,7 +1685,7 @@ export default function GameMode() {
         >
           <span className="gm-proximity-key">[E]</span>
           <span className="gm-proximity-text">
-            CP {nearbyStation.cpNum}: {nearbyStation.shortName} ({nearbyStation.role}) ↗
+            Pos {nearbyStation.cpNum}: {nearbyStation.shortName} ({nearbyStation.role}) ↗
           </span>
         </div>
       )}
@@ -1377,14 +1693,14 @@ export default function GameMode() {
       {/* ================= DESKTOP BOTTOM CONTROLS HINT ================= */}
       {hasStarted && !isPaused && (
         <div className="gm-hud-bottom-hint">
-          <span>🧗 Jalan: <span className="gm-hint-tag">W A S D</span> / <span className="gm-hint-tag">Panah</span></span>
-          <span>• Lompat: <span className="gm-hint-tag">Spasi</span></span>
-          <span>• Putar Kamera: <span className="gm-hint-tag">Drag Mouse</span></span>
-          <span>• Buka CP / Kibarkan Bendera: <span className="gm-hint-tag">E</span></span>
+          <span><span className="gm-hint-tag">WASD</span> Jalan</span>
+          <span><span className="gm-hint-tag">Spasi</span> Lompat</span>
+          <span><span className="gm-hint-tag">V</span> Mode Mata</span>
+          <span><span className="gm-hint-tag">1-4</span> Joget</span>
         </div>
       )}
 
-      {/* ================= MOBILE / TOUCH ON-SCREEN ROBLOX CONTROLS ================= */}
+      {/* ================= MOBILE / TOUCH ON-SCREEN CONTROLS ================= */}
       {hasStarted && !hasModalOpen && !isPaused && (
         <div className="gm-mobile-controls-wrap">
           <div className="gm-dpad-container">
@@ -1412,7 +1728,7 @@ export default function GameMode() {
             >
               ◀
             </button>
-            <div className="gm-dpad-center">🥾</div>
+            <div className="gm-dpad-center">👧🏻</div>
             <button
               type="button"
               className="gm-dpad-btn gm-dpad-down"
@@ -1458,7 +1774,7 @@ export default function GameMode() {
                   setActiveCareerLocation(nearbyStation);
                 }}
               >
-                <span>OPEN CP</span>
+                <span>POS</span>
               </button>
             )}
             <button
@@ -1496,32 +1812,32 @@ export default function GameMode() {
         <div className="gm-start-overlay">
           <div className="gm-start-card">
             <span className="gm-start-badge">
-              <Sparkles size={14} className="text-amber-600" />
-              ROBLOX MOUNT OBBY EDITION
+              <Mountain size={14} className="text-red-600" />
+              EKSPEDISI PENDAKIAN &amp; LAVA SUMMIT
             </span>
 
             <h1 className="gm-start-title">Mount Allisa Summit</h1>
-            <h2 className="gm-start-subtitle">Mendaki Rintangan &amp; Jelajahi Riwayat Karier ⛰️🇮🇩</h2>
+            <h2 className="gm-start-subtitle">Seberangi Sungai, Aliran Lava &amp; Capai Puncak 🌊🌋🇮🇩</h2>
 
             <div className="gm-start-speech-box">
-              <div className="gm-speech-avatar">🧗‍♀️</div>
+              <div className="gm-speech-avatar">👧🏻</div>
               <p className="gm-start-speech-text">
-                &ldquo;Yuk daki puncak Gunung Allisa! Lewati rintangan obby, buka riwayat kerjaku di setiap Checkpoint (CP 1–6), dan kibarkan Bendera Merah Putih di puncak!&rdquo;
+                &ldquo;Ayo temani Allisa mendaki gunung indah! Seberangi sungai jernih, loncati batu aliran lava, buka riwayat kerja di setiap Pos, joget seru, atau ganti ke pandangan mata (1st Person)!&rdquo;
               </p>
             </div>
 
             <div className="gm-controls-guide-grid">
               <div className="gm-control-chip">
-                <span className="gm-control-key">WASD / Panah</span>
-                <span>Jalan &amp; Daki</span>
+                <span className="gm-control-key">WASD / Spasi</span>
+                <span>Jalan &amp; Lompat</span>
               </div>
               <div className="gm-control-chip">
-                <span className="gm-control-key">Spasi / Drag</span>
-                <span>Lompat &amp; Kamera</span>
+                <span className="gm-control-key">Tombol V</span>
+                <span>Mode Lihat dari Mata</span>
               </div>
               <div className="gm-control-chip">
-                <span className="gm-control-key">CP &amp; Puncak</span>
-                <span>Riwayat &amp; Bendera 🇮🇩</span>
+                <span className="gm-control-key">Tombol 1–4</span>
+                <span>Pilih Joget Emote</span>
               </div>
             </div>
 
@@ -1532,7 +1848,7 @@ export default function GameMode() {
                 onClick={() => {
                   playClickSound(!soundEnabled);
                   setHasStarted(true);
-                  showToast("Ayo mendaki menuju Checkpoint 1!", "BASE CAMP", "🥾");
+                  showToast("Seberangi sungai jernih menuju Pos 1!", "EKSPEDISI DIMULAI", "🌊");
                 }}
               >
                 <span>Mulai Mendaki</span>
@@ -1551,7 +1867,7 @@ export default function GameMode() {
         </div>
       )}
 
-      {/* ================= CHECKPOINT CAREER MODAL ================= */}
+      {/* ================= CHECKPOINT CAREER MODAL (KEYBOARD DISMISSABLE) ================= */}
       {activeCareerLocation && (
         <div
           className="gm-career-modal-backdrop"
@@ -1573,7 +1889,7 @@ export default function GameMode() {
               className="gm-card-header-badge"
               style={{ background: activeCareerLocation.badgeColor }}
             >
-              CHECKPOINT #{activeCareerLocation.cpNum} • {activeCareerLocation.shortName}
+              POS PENDAKIAN #{activeCareerLocation.cpNum} • {activeCareerLocation.shortName}
             </span>
 
             <div className="gm-card-header-row">
@@ -1621,6 +1937,12 @@ export default function GameMode() {
               </>
             )}
 
+            <div className="text-center mt-3">
+              <span className="inline-block text-[11px] font-bold text-slate-600 bg-amber-100 border border-black/30 rounded-full px-3 py-1">
+                ⌨️ Tekan <strong>Spasi</strong>, <strong>Enter</strong>, <strong>E</strong>, atau <strong>Esc</strong> di keyboard untuk lanjut mendaki
+              </span>
+            </div>
+
             <div className="gm-card-actions">
               <a
                 href="https://github.com/AllisaFadya"
@@ -1662,27 +1984,30 @@ export default function GameMode() {
             </button>
 
             <div className="gm-map-header">
-              <h3 className="gm-map-title">🗺️ Jalur Pendakian &amp; Checkpoint</h3>
+              <h3 className="gm-map-title inline-flex items-center justify-center gap-2">
+                <Compass size={22} />
+                <span>Peta Pos Pendakian</span>
+              </h3>
               <p className="text-xs text-gray-600 font-medium mt-1">
-                Pilih Checkpoint untuk teleport langsung ke posisi tersebut &amp; melihat riwayat kerja!
+                Pilih Pos Checkpoint untuk langsung menuju lokasi &amp; membaca riwayat kerja!
               </p>
             </div>
 
             <div className="gm-map-locations-list">
               {careerStations.map((st, idx) => {
                 const isDiscovered = discoveredIds.includes(st.id);
-                const cpPlat = PLATFORMS.find((pl) => pl.cpIndex === idx);
+                const cpNode = TRAIL_NODES.find((pl) => pl.cpIndex === idx);
                 return (
                   <div
                     key={st.id}
                     className={`gm-map-loc-item ${!isDiscovered ? "is-locked" : ""}`}
                     onClick={() => {
                       playClickSound(!soundEnabled);
-                      if (cpPlat) {
+                      if (cpNode) {
                         const ps = playerStateRef.current;
-                        ps.x = cpPlat.x;
-                        ps.y = cpPlat.y + 0.4;
-                        ps.z = cpPlat.z;
+                        ps.x = cpNode.x;
+                        ps.y = cpNode.y + 0.4;
+                        ps.z = cpNode.z;
                         ps.vx = 0;
                         ps.vy = 0;
                         ps.vz = 0;
@@ -1695,7 +2020,7 @@ export default function GameMode() {
                       <span className="text-2xl">{st.emoji}</span>
                       <div>
                         <div className="font-bold text-sm text-slate-900">
-                          CP {st.cpNum} · {st.role}
+                          Pos {st.cpNum} · {st.role}
                         </div>
                         <div className="text-xs text-gray-500 font-medium">
                           {st.place} ({st.period})
@@ -1710,7 +2035,7 @@ export default function GameMode() {
                         </span>
                       ) : (
                         <span className="text-xs font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full border border-amber-400">
-                          Teleport 🚀
+                          Ke Pos 🥾
                         </span>
                       )}
                     </div>
@@ -1718,7 +2043,6 @@ export default function GameMode() {
                 );
               })}
 
-              {/* Quick Teleport to Summit Peak */}
               <div
                 className="gm-map-loc-item"
                 style={{ background: "#fef9c3" }}
@@ -1762,7 +2086,7 @@ export default function GameMode() {
         </div>
       )}
 
-      {/* ================= SUMMIT VICTORY MODAL (REPLAY OR EXIT) ================= */}
+      {/* ================= SUMMIT VICTORY MODAL ================= */}
       {summitVictoryOpen && (
         <div
           className="gm-career-modal-backdrop"
@@ -1774,7 +2098,7 @@ export default function GameMode() {
             <div className="text-5xl mb-2">🇮🇩🏔️🎉</div>
             <h3 className="gm-pause-title">SUMMIT BERHASIL!</h3>
             <p className="text-sm font-bold text-slate-700 mb-4">
-              Selamat! Bendera Merah Putih berhasil berkibar di Puncak Gunung Allisa (2,250 MDPL)!
+              Selamat! Bendera Merah Putih berkibar gagah di Puncak Gunung Allisa (2,250 MDPL)!
             </p>
 
             <div className="grid grid-cols-3 gap-2 mb-5">
@@ -1783,12 +2107,12 @@ export default function GameMode() {
                 <span>2,250 MDPL</span>
               </div>
               <div className="gm-control-chip">
-                <span className="gm-control-key">CHECKPOINT</span>
+                <span className="gm-control-key">POS KARIER</span>
                 <span>{discoveredIds.length} / {careerStations.length}</span>
               </div>
               <div className="gm-control-chip">
-                <span className="gm-control-key">KOIN</span>
-                <span>{collectedCoinIds.length} / {INITIAL_COINS.length}</span>
+                <span className="gm-control-key">LENCANA</span>
+                <span>{collectedCoinIds.length} / {TRAIL_TOKENS.length}</span>
               </div>
             </div>
 
@@ -1802,7 +2126,7 @@ export default function GameMode() {
                 }}
               >
                 <Flag size={16} />
-                <span>Lihat Semua Riwayat Checkpoint</span>
+                <span>Lihat Semua Riwayat Pos</span>
               </button>
 
               <button
@@ -1877,7 +2201,7 @@ export default function GameMode() {
                 }}
               >
                 <Compass size={16} />
-                <span>Daftar Checkpoint &amp; Teleport</span>
+                <span>Peta Pos Pendakian</span>
               </button>
 
               <button

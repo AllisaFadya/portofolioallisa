@@ -1,6 +1,28 @@
 import React, { useState, useEffect, useRef } from "react";
 import { playClickSound, playCarHornSound } from "../utils/audio";
-import { Calendar, Building2, CheckCircle2, MapPin, Megaphone } from "lucide-react";
+import {
+  Calendar,
+  Building2,
+  CheckCircle2,
+  MapPin,
+  Megaphone,
+  Stethoscope,
+  MessageSquare,
+  BarChart3,
+  GraduationCap,
+  PenTool,
+  Briefcase,
+  Compass,
+} from "lucide-react";
+
+const EXP_ICON_MAP = {
+  itm: Stethoscope,
+  shopee: MessageSquare,
+  freelance: BarChart3,
+  bimawa: GraduationCap,
+  diskominfo: Building2,
+  jayadigital: PenTool,
+};
 
 export default function CareerJourneyRoad({
   experiences,
@@ -49,8 +71,9 @@ export default function CareerJourneyRoad({
       {/* Top Road Sign / Banner */}
       <div className="road-sign-banner">
         <div className="road-sign-post">
-          <span className="road-sign-text">
-            🛣️ ALLISA'S CAREER EXPEDITION · KASUKABE EXPRESS
+          <span className="road-sign-text inline-flex items-center gap-2">
+            <Compass size={16} />
+            <span>ALLISA&apos;S CAREER EXPEDITION · KASUKABE EXPRESS</span>
           </span>
         </div>
       </div>
@@ -126,7 +149,7 @@ export default function CareerJourneyRoad({
               {/* Speech bubble / Horn Button */}
               <div className="shinchan-speech-bubble">
                 <Megaphone size={13} className="shinchan-horn-icon" aria-hidden="true" />
-                <span>{honking ? "Beep beep! 🚗💨" : "Horn"}</span>
+                <span>{honking ? "Beep beep!" : "Horn"}</span>
               </div>
             </div>
           </div>
@@ -146,7 +169,10 @@ export default function CareerJourneyRoad({
               <div className="road-station-pin">
                 <div className="station-pole" />
                 <div className="station-circle">
-                  <span>{exp.emoji}</span>
+                  {(() => {
+                    const StationIcon = EXP_ICON_MAP[exp.id] || Briefcase;
+                    return <StationIcon size={20} strokeWidth={2.3} />;
+                  })()}
                 </div>
                 <div className="station-num">STOP #{index + 1}</div>
               </div>

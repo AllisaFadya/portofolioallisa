@@ -512,6 +512,114 @@
   border-color: #dc2626 !important;
 }
 
+/* Camera POV Switcher Button (1st Person / 3rd Person) */
+.gm-pov-btn {
+  background: #ffffff;
+  color: #111111;
+  border: 2.5px solid #111111;
+  border-radius: 14px;
+  padding: 8px 12px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-heading, "Fredoka", cursive);
+  font-size: 0.8rem;
+  font-weight: 800;
+  box-shadow: 3px 3px 0 #111111;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.gm-pov-btn:hover {
+  background: #ffe34d;
+  transform: translateY(-2px);
+}
+.gm-pov-btn.is-fp {
+  background: #38bdf8;
+  color: #0f172a;
+}
+
+/* Subtle Center Crosshair for First-Person Mode */
+.gm-fp-crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  border: 2px solid rgba(15, 23, 42, 0.85);
+  pointer-events: none;
+  z-index: 180;
+}
+
+/* Emote / Dance Picker Bar */
+.gm-dance-bar {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  background: rgba(255, 253, 246, 0.95);
+  border: 2.5px solid #111111;
+  border-radius: 20px;
+  padding: 6px 10px;
+  box-shadow: 4px 4px 0 #111111;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 210;
+  backdrop-filter: blur(4px);
+}
+
+.gm-dance-label {
+  font-family: var(--font-heading, "Fredoka", cursive);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #111111;
+  padding: 0 4px;
+}
+
+.gm-dance-btn {
+  background: #ffffff;
+  color: #111111;
+  border: 2px solid #111111;
+  border-radius: 12px;
+  padding: 5px 10px;
+  font-family: var(--font-heading, "Fredoka", cursive);
+  font-size: 0.76rem;
+  font-weight: 800;
+  box-shadow: 2px 2px 0 #111111;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+.gm-dance-btn:hover {
+  background: #fef08a;
+  transform: translateY(-2px);
+}
+
+.gm-dance-btn.active {
+  background: #fb7185;
+  color: #ffffff;
+  transform: scale(1.06);
+}
+
+@media (max-width: 960px), (hover: none) and (pointer: coarse) {
+  .gm-dance-bar {
+    bottom: auto;
+    top: 64px;
+    right: 12px;
+    padding: 4px 8px;
+  }
+  .gm-dance-btn {
+    padding: 4px 8px;
+    font-size: 0.9rem;
+  }
+}
+
 .gm-dpad-btn:active {
   background: #ffe34d;
   transform: scale(0.92) translateY(2px);
