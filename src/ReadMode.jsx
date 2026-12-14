@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
-  experiences,
-  projects,
+  getExperiences,
+  getProjects,
   PAJAMA_SHAPES,
 } from "./data/portfolio";
+import { useLanguage } from "./context/languageContext";
+import { READ_TRANSLATIONS } from "./data/translations";
 import PokemonProjectCard from "./components/PokemonProjectCard";
 import CareerJourneyRoad from "./components/CareerJourneyRoad";
 import GithubIcon from "./components/GithubIcon";
@@ -60,6 +62,7 @@ import {
   Search,
   Activity,
   Monitor,
+  Languages,
 } from "lucide-react";
 
 const PROJECT_MODAL_ICONS = {
@@ -234,30 +237,35 @@ function PajamaBackground() {
   );
 }
 
-// 6 Slides Navigation metadata (Education removed, About Me added)
-const SLIDES = [
-  { id: "home", num: "01", label: "Intro" },
-  { id: "about", num: "02", label: "About Me" },
-  { id: "experience", num: "03", label: "Career Road" },
-  { id: "projects", num: "04", label: "Projects" },
-  { id: "organizations", num: "05", label: "Organizations" },
-  { id: "certificates", num: "06", label: "Certificates" },
-  { id: "skillstree", num: "07", label: "Skills & Lang" },
-  { id: "contact", num: "08", label: "Contact" },
-];
-
-const TYPEWRITER_PHRASES = [
-  "Web Developer & Data Analyst",
-  "Laravel & PHP",
-  "React & Modern UI Builder",
-  "Python & R Data Modeler",
-];
-
 export default function ReadMode() {
-  const [selectedExperience, setSelectedExperience] = useState(null);
-  const [selectedProject, setSelectedProject] = useState(null);
+  const { lang, setLang } = useLanguage();
+  const t = READ_TRANSLATIONS[lang] || READ_TRANSLATIONS.en;
+  const SLIDES = t.slides;
+  const TYPEWRITER_PHRASES = t.typewriterPhrases;
+
+  const localizedExperiences = useMemo(() => getExperiences(lang), [lang]);
+  const localizedProjects = useMemo(() => getProjects(lang), [lang]);
+
+  const [selectedExperienceId, setSelectedExperienceId] = useState(null);
+  const [selectedProjectId, setSelectedProjectId] = useState(null);
   const [lightboxImg, setLightboxImg] = useState(null);
   const [modalPhotoIdx, setModalPhotoIdx] = useState(0);
+
+  const selectedExperience = useMemo(
+    () =>
+      selectedExperienceId
+        ? localizedExperiences.find((e) => e.id === selectedExperienceId) || null
+        : null,
+    [localizedExperiences, selectedExperienceId]
+  );
+
+  const selectedProject = useMemo(
+    () =>
+      selectedProjectId
+        ? localizedProjects.find((p) => p.id === selectedProjectId) || null
+        : null,
+    [localizedProjects, selectedProjectId]
+  );
 
   const [filter, setFilter] = useState("all");
   const [toast, setToast] = useState("");
@@ -340,7 +348,7 @@ export default function ReadMode() {
     }
 
     return () => clearTimeout(timer);
-  }, [typewriterText, isDeleting, phraseIdx]);
+  }, [typewriterText, isDeleting, phraseIdx, TYPEWRITER_PHRASES]);
 
   // Keyboard shortcut: Escape to close lightbox or modals
   useEffect(() => {
@@ -348,21 +356,21 @@ export default function ReadMode() {
       if (e.key === "Escape") {
         if (lightboxImg) {
           setLightboxImg(null);
-        } else if (selectedProject) {
-          setSelectedProject(null);
-        } else if (selectedExperience) {
-          setSelectedExperience(null);
+        } else if (selectedProjectId) {
+          setSelectedProjectId(null);
+        } else if (selectedExperienceId) {
+          setSelectedExperienceId(null);
         }
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [lightboxImg, selectedProject, selectedExperience]);
+  }, [lightboxImg, selectedProjectId, selectedExperienceId]);
 
   // Project Filter list
   const visibleProjects = useMemo(
-    () => projects.filter((p) => filter === "all" || p.group === filter),
-    [filter]
+    () => localizedProjects.filter((p) => filter === "all" || p.group === filter),
+    [localizedProjects, filter]
   );
 
   const showToast = (message) => {
@@ -527,9 +535,9 @@ export default function ReadMode() {
     window.location.href = `mailto:allisafdy16@gmail.com?subject=${encodeURIComponent(
       data.get("subject")
     )}&body=${encodeURIComponent(
-      `Hello Allisa,\n\nMy name is ${data.get("name")}\nEmail: ${data.get("email")}\n\n${data.get("message")}`
+      `${t.contactSection.emailGreeting}\n\n${t.contactSection.emailNameLabel} ${data.get("name")}\n${t.contactSection.emailLabel}: ${data.get("email")}\n\n${data.get("message")}`
     )}`;
-    showToast("Opening your email client... ✉️");
+    showToast(t.toasts.emailOpening);
   };
 
   const toggleSound = () => {
@@ -537,16 +545,28 @@ export default function ReadMode() {
     setSoundEnabled(next);
     if (next) {
       playClickSound(false);
-      showToast("Sound effects enabled! 🔊");
+      showToast(t.toasts.soundOn);
     } else {
-      showToast("Sound effects muted 🔇");
+      showToast(t.toasts.soundOff);
     }
   };
 
   const toggleDarkMode = () => {
     playClickSound(!soundEnabled);
     setDarkMode((prev) => !prev);
-    showToast(!darkMode ? "Dark mode activated 🌙" : "Light mode activated ☀️");
+    showToast(!darkMode ? t.toasts.darkOn : t.toasts.lightOn);
+  };
+
+  const handleSelectLang = (nextLang) => {
+    if (lang === nextLang) return;
+    playClickSound(!soundEnabled);
+    setTypewriterText("");
+    setIsDeleting(false);
+    setLang(nextLang);
+    const nextToasts = READ_TRANSLATIONS[nextLang]?.toasts || t.toasts;
+    showToast(
+      nextLang === "id" ? nextToasts.langSwitchedId : nextToasts.langSwitchedEn
+    );
   };
 
   return (
@@ -583,47 +603,77 @@ export default function ReadMode() {
           {/* Desktop Navigation Links */}
           <div className="nav-desktop-links">
             <a href="#about" onClick={() => playClickSound(!soundEnabled)}>
-              About Me
+              {t.nav.about}
             </a>
             <a href="#experience" onClick={() => playClickSound(!soundEnabled)}>
-              Career Road
+              {t.nav.experience}
             </a>
             <a href="#projects" onClick={() => playClickSound(!soundEnabled)}>
-              Projects
+              {t.nav.projects}
             </a>
             <a href="#organizations" onClick={() => playClickSound(!soundEnabled)}>
-              Organizations
+              {t.nav.organizations}
             </a>
             <a href="#certificates" onClick={() => playClickSound(!soundEnabled)}>
-              Certificates
+              {t.nav.certificates}
             </a>
             <a href="#skillstree" onClick={() => playClickSound(!soundEnabled)}>
-              Skills &amp; Lang
+              {t.nav.skillsShort}
             </a>
             <a href="#contact" onClick={() => playClickSound(!soundEnabled)}>
-              Contact
+              {t.nav.contact}
             </a>
           </div>
 
           {/* Nav Controls Group */}
           <div className="nav-controls-group">
+            {/* Language Switcher: EN / IN */}
+            <div
+              className="lang-toggle-group"
+              role="group"
+              aria-label={t.nav.langGroupLabel}
+              title={
+                lang === "en"
+                  ? "Switch to Indonesian (IN)"
+                  : "Ubah ke Bahasa Inggris (EN)"
+              }
+            >
+              <Languages size={13} className="lang-toggle-icon" aria-hidden="true" />
+              <button
+                type="button"
+                className={`lang-toggle-opt ${lang === "en" ? "active" : ""}`}
+                onClick={() => handleSelectLang("en")}
+                aria-pressed={lang === "en"}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                className={`lang-toggle-opt ${lang === "id" ? "active" : ""}`}
+                onClick={() => handleSelectLang("id")}
+                aria-pressed={lang === "id"}
+              >
+                IN
+              </button>
+            </div>
+
             {/* Dark Mode Toggle */}
             <button
               type="button"
               className="theme-toggle-btn"
               onClick={toggleDarkMode}
-              title={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+              title={darkMode ? t.nav.toLightTitle : t.nav.toDarkTitle}
               aria-label="Toggle theme"
             >
               {darkMode ? (
                 <>
                   <SunSvg size={15} className="text-amber-300" />
-                  <span>LIGHT</span>
+                  <span>{t.nav.lightLabel}</span>
                 </>
               ) : (
                 <>
                   <MoonSvg size={15} className="text-blue-600" />
-                  <span>DARK</span>
+                  <span>{t.nav.darkLabel}</span>
                 </>
               )}
             </button>
@@ -633,17 +683,17 @@ export default function ReadMode() {
               type="button"
               className="sound-toggle-btn"
               onClick={toggleSound}
-              title={soundEnabled ? "Mute Sound FX" : "Unmute Sound FX"}
+              title={soundEnabled ? t.nav.muteTitle : t.nav.unmuteTitle}
             >
               {soundEnabled ? (
                 <>
                   <Volume2 size={15} className="text-red-600" />
-                  <span>FX ON</span>
+                  <span>{t.nav.fxOn}</span>
                 </>
               ) : (
                 <>
                   <VolumeX size={15} className="text-gray-500" />
-                  <span>FX MUTE</span>
+                  <span>{t.nav.fxMute}</span>
                 </>
               )}
             </button>
@@ -656,8 +706,8 @@ export default function ReadMode() {
                 playClickSound(!soundEnabled);
                 window.dispatchEvent(new CustomEvent("enterGameMode"));
               }}
-              title="Secret Game Mode"
-              aria-label="Secret Mode"
+              title={t.nav.secretGameTitle}
+              aria-label={t.nav.secretGameTitle}
             >
               🕹️
             </button>
@@ -670,8 +720,8 @@ export default function ReadMode() {
                 playClickSound(!soundEnabled);
                 setMobileMenuOpen((prev) => !prev);
               }}
-              title={mobileMenuOpen ? "Close Navigation Menu" : "Open Navigation Menu"}
-              aria-label={mobileMenuOpen ? "Close Navigation Menu" : "Open Navigation Menu"}
+              title={mobileMenuOpen ? t.nav.closeMenuTitle : t.nav.openMenuTitle}
+              aria-label={mobileMenuOpen ? t.nav.closeMenuTitle : t.nav.openMenuTitle}
               aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -691,7 +741,7 @@ export default function ReadMode() {
                 }}
               >
                 <Home size={16} />
-                <span>Home</span>
+                <span>{t.nav.home}</span>
               </a>
               <a
                 href="#about"
@@ -701,7 +751,7 @@ export default function ReadMode() {
                 }}
               >
                 <User size={16} />
-                <span>About Me</span>
+                <span>{t.nav.about}</span>
               </a>
               <a
                 href="#experience"
@@ -711,7 +761,7 @@ export default function ReadMode() {
                 }}
               >
                 <Compass size={16} />
-                <span>Career Road</span>
+                <span>{t.nav.experience}</span>
               </a>
               <a
                 href="#projects"
@@ -721,7 +771,7 @@ export default function ReadMode() {
                 }}
               >
                 <FolderKanban size={16} />
-                <span>Projects</span>
+                <span>{t.nav.projects}</span>
               </a>
               <a
                 href="#organizations"
@@ -731,7 +781,7 @@ export default function ReadMode() {
                 }}
               >
                 <Users size={16} />
-                <span>Organizations</span>
+                <span>{t.nav.organizations}</span>
               </a>
               <a
                 href="#certificates"
@@ -741,7 +791,7 @@ export default function ReadMode() {
                 }}
               >
                 <Award size={16} />
-                <span>Certificates</span>
+                <span>{t.nav.certificates}</span>
               </a>
               <a
                 href="#skillstree"
@@ -751,7 +801,7 @@ export default function ReadMode() {
                 }}
               >
                 <Code2 size={16} />
-                <span>Skills &amp; Languages</span>
+                <span>{t.nav.skillsFull}</span>
               </a>
               <a
                 href="#contact"
@@ -761,7 +811,7 @@ export default function ReadMode() {
                 }}
               >
                 <Mail size={16} />
-                <span>Contact</span>
+                <span>{t.nav.contact}</span>
               </a>
             </div>
 
@@ -776,7 +826,7 @@ export default function ReadMode() {
                 }}
               >
                 <span>🕹️</span>
-                <span>Adventure Mode</span>
+                <span>{t.nav.adventureMode}</span>
               </button>
             </div>
           </div>
@@ -798,7 +848,7 @@ export default function ReadMode() {
           type="button"
           className="ppt-remote-btn"
           onClick={handlePrevSlide}
-          title="Previous Section (▲)"
+          title={t.nav.prevSlideTitle}
           disabled={currentSlideIndex <= 0}
         >
           <ChevronUp size={18} />
@@ -824,7 +874,7 @@ export default function ReadMode() {
           type="button"
           className="ppt-remote-btn"
           onClick={handleNextSlide}
-          title="Next Section (▼)"
+          title={t.nav.nextSlideTitle}
           disabled={currentSlideIndex >= SLIDES.length - 1}
         >
           <ChevronDown size={18} />
@@ -832,7 +882,7 @@ export default function ReadMode() {
       </aside>
 
       <div className="container">
-        {/* ================= 1. HERO SECTION (FULL ENGLISH & REVAMPED) ================= */}
+        {/* ================= 1. HERO SECTION ================= */}
         <section className="ppt-slide-section hero-wide-outer" id="home">
           {/* Floating animated background particles */}
           <div className="hero-particles-field" aria-hidden="true">
@@ -851,18 +901,18 @@ export default function ReadMode() {
                 <div className="flex flex-wrap items-center gap-2 mb-3">
                   <span className="inline-flex items-center gap-1.5 bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-200 border-2 border-black px-3 py-1 rounded-full text-xs font-bold shadow-[2px_2px_0_#000]">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />
-                    <span>Open for Opportunities</span>
+                    <span>{t.hero.openOpp}</span>
                   </span>
                   <span className="inline-flex items-center gap-1 bg-yellow-200 dark:bg-yellow-900 text-yellow-900 dark:text-yellow-100 border-2 border-black px-3 py-1 rounded-full text-xs font-bold shadow-[2px_2px_0_#000]">
                     <MapPin size={12} />
-                    <span>Indonesia</span>
+                    <span>{t.hero.location}</span>
                   </span>
                 </div>
 
                 <h1 className="hero-title text-left mb-2">
-                  Hi!
+                  {t.hero.greetingTop}
                   <br />
-                  I'm Allisa Fadya.
+                  {t.hero.greetingName}
                 </h1>
 
                 {/* Animated Typewriter Subtitle */}
@@ -872,15 +922,7 @@ export default function ReadMode() {
                 </div>
 
                 <p className="hero-lead-text text-justify">
-                  An Informatics graduate with a diverse background in web development,
-                  data analysis, UI/UX design, and customer service. Experienced in
-                  developing web-based applications, processing and analyzing data,
-                  designing user-friendly interfaces, and providing technical and
-                  customer support. Skilled in Laravel, CodeIgniter 3, React, PHP,
-                  MySQL and Python. Combining technical knowledge, analytical
-                  thinking, and strong communication skills to create effective
-                  solutions, improve user experiences, and contribute to meaningful
-                  projects.
+                  {t.hero.lead}
                 </p>
 
                 {/* Social Links Row (Inline SVGs) */}
@@ -891,7 +933,7 @@ export default function ReadMode() {
                     rel="noopener noreferrer"
                     className="hero-social-pill"
                     onClick={() => playClickSound(!soundEnabled)}
-                    title="Connect on LinkedIn"
+                    title={t.hero.socialTitles.linkedin}
                   >
                     <LinkedInSvg size={16} />
                     <span>LinkedIn</span>
@@ -902,7 +944,7 @@ export default function ReadMode() {
                     rel="noopener noreferrer"
                     className="hero-social-pill"
                     onClick={() => playClickSound(!soundEnabled)}
-                    title="Follow on GitHub"
+                    title={t.hero.socialTitles.github}
                   >
                     <GithubIcon size={16} />
                     <span>GitHub</span>
@@ -913,7 +955,7 @@ export default function ReadMode() {
                     rel="noopener noreferrer"
                     className="hero-social-pill"
                     onClick={() => playClickSound(!soundEnabled)}
-                    title="Follow on Instagram"
+                    title={t.hero.socialTitles.instagram}
                   >
                     <InstagramSvg size={16} />
                     <span>Instagram</span>
@@ -922,7 +964,7 @@ export default function ReadMode() {
                     href="mailto:allisafdy16@gmail.com"
                     className="hero-social-pill"
                     onClick={() => playClickSound(!soundEnabled)}
-                    title="Send Email"
+                    title={t.hero.socialTitles.email}
                   >
                     <MailSvg size={16} />
                     <span>Email</span>
@@ -937,7 +979,7 @@ export default function ReadMode() {
                     onClick={() => playClickSound(!soundEnabled)}
                   >
                     <FolderGit2 size={18} />
-                    <span>Allisa&apos;s Card Projects</span>
+                    <span>{t.hero.ctaProjects}</span>
                   </a>
                   <a
                     className="btn btn-shiro inline-flex items-center gap-2"
@@ -945,14 +987,14 @@ export default function ReadMode() {
                     onClick={() => playClickSound(!soundEnabled)}
                   >
                     <Compass size={18} />
-                    <span>Career Journey Road</span>
+                    <span>{t.hero.ctaRoad}</span>
                   </a>
                   <a
                     className="btn btn-about-jump inline-flex items-center gap-1.5"
                     href="#about"
                     onClick={() => playClickSound(!soundEnabled)}
                   >
-                    <span>About Me</span>
+                    <span>{t.hero.ctaAbout}</span>
                     <ArrowDown size={16} />
                   </a>
                 </div>
@@ -1007,10 +1049,9 @@ export default function ReadMode() {
 
         {/* ================= 2. ABOUT ME SECTION ================= */}
         <section className="ppt-slide-section" id="about">
-          <h2 className="section-title">About Me</h2>
+          <h2 className="section-title">{t.about.title}</h2>
           <p className="section-subtitle text-gray-700 dark:text-gray-300">
-            A closer look into my background, academic honors, technical passion, and what
-            drives me every day.
+            {t.about.subtitle}
           </p>
 
           <div className="about-me-grid mt-6">
@@ -1025,46 +1066,37 @@ export default function ReadMode() {
                   <div className="flex flex-wrap items-center gap-2 mt-1">
                     <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200 border border-black rounded-full">
                       <MapPin size={11} />
-                      <span>Indonesia</span>
+                      <span>{t.hero.location}</span>
                     </span>
                     <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200 border border-black rounded-full">
                       <GraduationCap size={12} />
-                      <span>S1 Informatics · GPA 3.88 / 4.00</span>
+                      <span>{t.about.degreeBadge}</span>
                     </span>
                   </div>
                 </div>
               </div>
 
               <p className="about-bio-text text-justify">
-                A Informatics graduate with a strong interest and experience in web development,
-                data analysis, and technology-driven problem-solving. Experienced in developing
-                web-based applications, designing user interfaces, managing databases, and transforming
-                raw data into meaningful insights. Proficient in PHP, Laravel, CodeIgniter 3/4, React,
-                MySQL, Python, and R, with additional experience in technical troubleshooting,
-                application support, and customer service. Combines analytical thinking, technical
-                skills, and effective communication to develop practical solutions, improve digital
-                experiences, and support informed decision-making. Adaptable, detail-oriented, and
-                passionate about continuous learning and exploring new technologies.
+                {t.about.bio}
               </p>
 
               {/* Passions & Fun facts */}
               <div className="about-fun-box mt-5 p-4 rounded-xl border-2 border-black bg-amber-50 dark:bg-slate-800">
                 <h4 className="font-comic text-sm font-bold text-amber-900 dark:text-amber-300 flex items-center gap-1.5 mb-2">
                   <Heart size={16} className="text-red-500 fill-red-500" />
-                  Passions & Everyday Joys
+                  {t.about.passionsTitle}
                 </h4>
                 <p className="text-xs font-medium text-slate-700 dark:text-slate-300 leading-relaxed mb-3">
-                  I love solving intricate technical problems, designing clean and playful UI,
-                  laughing at Shinchan episodes!
+                  {t.about.passionsText}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
-                  <span className="about-tag-pill inline-flex items-center gap-1.5"><Code2 size={12} /> Web Development</span>
-                  <span className="about-tag-pill inline-flex items-center gap-1.5"><BarChart3 size={12} /> Data Analysis</span>
-                  <span className="about-tag-pill inline-flex items-center gap-1.5"><Database size={12} /> Database Management</span>
-                  <span className="about-tag-pill inline-flex items-center gap-1.5"><Palette size={12} /> UI/UX Design</span>
-                  <span className="about-tag-pill inline-flex items-center gap-1.5"><MessageSquare size={12} /> Customer Support</span>
-                  <span className="about-tag-pill inline-flex items-center gap-1.5"><SlidersHorizontal size={12} /> Problem Solving</span>
-                  <span className="about-tag-pill inline-flex items-center gap-1.5"><BookOpen size={12} /> Continuous Learning</span>
+                  <span className="about-tag-pill inline-flex items-center gap-1.5"><Code2 size={12} /> {t.about.passionTags[0]}</span>
+                  <span className="about-tag-pill inline-flex items-center gap-1.5"><BarChart3 size={12} /> {t.about.passionTags[1]}</span>
+                  <span className="about-tag-pill inline-flex items-center gap-1.5"><Database size={12} /> {t.about.passionTags[2]}</span>
+                  <span className="about-tag-pill inline-flex items-center gap-1.5"><Palette size={12} /> {t.about.passionTags[3]}</span>
+                  <span className="about-tag-pill inline-flex items-center gap-1.5"><MessageSquare size={12} /> {t.about.passionTags[4]}</span>
+                  <span className="about-tag-pill inline-flex items-center gap-1.5"><SlidersHorizontal size={12} /> {t.about.passionTags[5]}</span>
+                  <span className="about-tag-pill inline-flex items-center gap-1.5"><BookOpen size={12} /> {t.about.passionTags[6]}</span>
                 </div>
               </div>
             </article>
@@ -1077,8 +1109,8 @@ export default function ReadMode() {
                   <div className="stat-emoji flex justify-center text-blue-600 dark:text-blue-400">
                     <GraduationCap size={28} strokeWidth={2.2} />
                   </div>
-                  <div className="stat-number">3.88 GPA</div>
-                  <div className="stat-label">Ahmad Dahlan University - Informatics </div>
+                  <div className="stat-number">{t.about.stat1Number}</div>
+                  <div className="stat-label">{t.about.stat1Label}</div>
                 </div>
 
                 {/* Stat 2 */}
@@ -1086,8 +1118,8 @@ export default function ReadMode() {
                   <div className="stat-emoji flex justify-center text-red-600 dark:text-red-400">
                     <FolderKanban size={28} strokeWidth={2.2} />
                   </div>
-                  <div className="stat-number">10+ Projects</div>
-                  <div className="stat-label">Web Apps, Analytics, UI/UX &amp; Academic Systems</div>
+                  <div className="stat-number">{t.about.stat2Number}</div>
+                  <div className="stat-label">{t.about.stat2Label}</div>
                 </div>
 
                 {/* Stat 3 */}
@@ -1095,8 +1127,8 @@ export default function ReadMode() {
                   <div className="stat-emoji flex justify-center text-emerald-600 dark:text-emerald-400">
                     <Briefcase size={28} strokeWidth={2.2} />
                   </div>
-                  <div className="stat-number">5+ Work Exp</div>
-                  <div className="stat-label">Web Dev, Cust Exp &amp; Analyst</div>
+                  <div className="stat-number">{t.about.stat3Number}</div>
+                  <div className="stat-label">{t.about.stat3Label}</div>
                 </div>
               </div>
 
@@ -1104,10 +1136,10 @@ export default function ReadMode() {
               <div className="about-philosophy-card scroll-reveal-card card-revealed">
                 <h4 className="about-philosophy-title">
                   <Quote size={18} className="text-amber-600" />
-                  Core Professional Philosophy
+                  {t.about.philosophyTitle}
                 </h4>
                 <p className="about-philosophy-text">
-                  "Combining technical expertise, analytical thinking, and a user-centered approach to create practical solutions, solve real-world problems, and deliver meaningful results."
+                  {t.about.philosophyQuote}
                 </p>
               </div>
             </div>
@@ -1117,20 +1149,19 @@ export default function ReadMode() {
         {/* ================= 3. CAREER JOURNEY ROAD WITH ANIMATED SHINCHAN CAR ================= */}
         <section className="ppt-slide-section" id="experience">
           <div className="ppt-slide-header">
-            <span className="ppt-slide-indicator">CRUISING THROUGH PROFESSIONAL MILESTONES</span>
+            <span className="ppt-slide-indicator">{t.experienceSection.indicator}</span>
           </div>
 
-          <h2 className="section-title">Allisa&apos;s Career Journey</h2>
+          <h2 className="section-title">{t.experienceSection.title}</h2>
           <p className="section-subtitle text-gray-700 dark:text-gray-300">
-            Follow the Kasukabe Express route! Watch Allisa's car glide smoothly down
-            the timeline!
+            {t.experienceSection.subtitle}
           </p>
 
           <CareerJourneyRoad
-            experiences={experiences}
+            experiences={localizedExperiences}
             onOpenPhotos={(exp) => {
               playClickSound(!soundEnabled);
-              setSelectedExperience(exp);
+              setSelectedExperienceId(exp.id);
             }}
             soundEnabled={soundEnabled}
           />
@@ -1139,17 +1170,16 @@ export default function ReadMode() {
         {/* ================= 4. POKEMON PROJECT TCG CARDS & GITHUB ================= */}
         <section className="ppt-slide-section" id="projects">
           <div className="ppt-slide-header">
-            <span className="ppt-slide-indicator">COLLECTOR'S TCG PROJECT DECK</span>
+            <span className="ppt-slide-indicator">{t.projectsSection.indicator}</span>
           </div>
 
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <h2 className="section-title">
-                Project Vault: Allisa&apos;s TCG Edition
+                {t.projectsSection.title}
               </h2>
               <p className="section-subtitle text-gray-700 dark:text-gray-300">
-                Every software build and data research project presented as a collectible
-                holographic card! Click a card to open the complete interactive dossier.
+                {t.projectsSection.subtitle}
               </p>
             </div>
 
@@ -1160,21 +1190,21 @@ export default function ReadMode() {
               rel="noopener noreferrer"
               className="btn btn-chocobi inline-flex items-center gap-2 self-start md:self-auto shrink-0"
               onClick={() => playClickSound(!soundEnabled)}
-              title="Visit Allisa's GitHub Profile"
+              title={t.projectsSection.githubTitle}
             >
               <GithubIcon size={18} />
-              <span>Allisa's GitHub Profile ↗</span>
+              <span>{t.projectsSection.githubBtn}</span>
             </a>
           </div>
 
           {/* Filter Pills */}
           <div className="filter-row">
             {[
-              { id: "all", label: "All Projects", Icon: Layers },
-              { id: "web", label: "Web Applications", Icon: Laptop },
-              { id: "data", label: "Data Analytics & Scraping", Icon: BarChart3 },
-              { id: "research", label: "Research & DSS", Icon: FileText },
-              { id: "support", label: "Support & QA", Icon: Stethoscope },
+              { id: "all", label: t.projectsSection.filters.all, Icon: Layers },
+              { id: "web", label: t.projectsSection.filters.web, Icon: Laptop },
+              { id: "data", label: t.projectsSection.filters.data, Icon: BarChart3 },
+              { id: "research", label: t.projectsSection.filters.research, Icon: FileText },
+              { id: "support", label: t.projectsSection.filters.support, Icon: Stethoscope },
             ].map((f) => {
               const FilterIcon = f.Icon;
               return (
@@ -1203,7 +1233,7 @@ export default function ReadMode() {
                 onSelect={(p) => {
                   playClickSound(!soundEnabled);
                   setModalPhotoIdx(0);
-                  setSelectedProject(p);
+                  setSelectedProjectId(p.id);
                 }}
                 soundEnabled={soundEnabled}
               />
@@ -1215,10 +1245,9 @@ export default function ReadMode() {
                 <div className="coming-soon-icon-wrap text-slate-900">
                   <FolderOpen size={30} strokeWidth={2.2} />
                 </div>
-                <h3 className="coming-soon-title">Next Project Coming Soon</h3>
+                <h3 className="coming-soon-title">{t.projectsSection.comingSoonTitle}</h3>
                 <p className="coming-soon-desc">
-                  Exciting full-stack web applications and machine learning experiments are
-                  currently in active development.
+                  {t.projectsSection.comingSoonDesc}
                 </p>
                 <div className="coming-soon-animated-dots">
                   <span className="anim-dot dot-1" />
@@ -1226,7 +1255,7 @@ export default function ReadMode() {
                   <span className="anim-dot dot-3" />
                 </div>
                 <div className="coming-soon-footer-badge">
-                  <span>IN ACTIVE DEVELOPMENT</span>
+                  <span>{t.projectsSection.comingSoonBadge}</span>
                 </div>
               </div>
             </div>
@@ -1236,11 +1265,11 @@ export default function ReadMode() {
         {/* ================= 5. ORGANIZATIONS & COMMITTEES ================= */}
         <section className="ppt-slide-section" id="organizations">
           <div className="ppt-slide-header">
-            <span className="ppt-slide-indicator">LEADERSHIP & CAMPUS ACTIVITIES</span>
+            <span className="ppt-slide-indicator">{t.organizationsSection.indicator}</span>
           </div>
-          <h2 className="section-title">Organizations &amp; Committees</h2>
+          <h2 className="section-title">{t.organizationsSection.title}</h2>
           <p className="section-subtitle text-gray-700 dark:text-gray-300">
-            Key leadership roles, event committees, and organizational contributions throughout my journey.
+            {t.organizationsSection.subtitle}
           </p>
           <OrgQuestLog />
         </section>
@@ -1248,11 +1277,11 @@ export default function ReadMode() {
         {/* ================= 6. CERTIFICATES & ACHIEVEMENTS ================= */}
         <section className="ppt-slide-section" id="certificates">
           <div className="ppt-slide-header">
-            <span className="ppt-slide-indicator">ACHIEVEMENT BOARD · CERTIFIED SKILLS</span>
+            <span className="ppt-slide-indicator">{t.certificatesSection.indicator}</span>
           </div>
-          <h2 className="section-title">Certificates &amp; Achievements</h2>
+          <h2 className="section-title">{t.certificatesSection.title}</h2>
           <p className="section-subtitle text-gray-700 dark:text-gray-300">
-            A collection of earned badges and certifications pinned to the achievement board.
+            {t.certificatesSection.subtitle}
           </p>
           <CertificateBadgeBoard />
         </section>
@@ -1260,11 +1289,11 @@ export default function ReadMode() {
         {/* ================= 7. SKILLS & LANGUAGES ================= */}
         <section className="ppt-slide-section" id="skillstree">
           <div className="ppt-slide-header">
-            <span className="ppt-slide-indicator">SKILL PANEL · ABILITIES & LANGUAGES</span>
+            <span className="ppt-slide-indicator">{t.skillsSection.indicator}</span>
           </div>
-          <h2 className="section-title">Skills &amp; Languages</h2>
+          <h2 className="section-title">{t.skillsSection.title}</h2>
           <p className="section-subtitle text-gray-700 dark:text-gray-300">
-            Browse through soft skills, technical hard skills, and language proficiencies.
+            {t.skillsSection.subtitle}
           </p>
           <SkillTreePanel />
         </section>
@@ -1272,17 +1301,17 @@ export default function ReadMode() {
         {/* ================= 6. CONTACT SECTION ================= */}
         <section className="ppt-slide-section" id="contact">
           <div className="ppt-slide-header">
-            <span className="ppt-slide-indicator">INQUIRY & COLLABORATION</span>
+            <span className="ppt-slide-indicator">{t.contactSection.indicator}</span>
           </div>
 
           <div
             className="comic-panel scroll-reveal-card"
             style={{ borderTop: "10px solid var(--kamen-green)" }}
           >
-            <h2 className="section-title">Let&apos;s Connect &amp; Collaborate</h2>
+            <h2 className="section-title">{t.contactSection.title}</h2>
             <p style={{ fontWeight: 600, marginBottom: 20 }}>
-              Have an open web development role, data analysis project, or collaboration idea?
-              Drop a direct message to <strong>allisafdy16@gmail.com</strong>.
+              {t.contactSection.subtitlePrefix}
+              <strong>allisafdy16@gmail.com</strong>.
             </p>
 
             <form
@@ -1297,14 +1326,14 @@ export default function ReadMode() {
                 <input
                   type="text"
                   name="name"
-                  placeholder="Full Name / Company..."
+                  placeholder={t.contactSection.namePlaceholder}
                   required
                   className="contact-input-field"
                 />
                 <input
                   type="email"
                   name="email"
-                  placeholder="Your Email Address..."
+                  placeholder={t.contactSection.emailPlaceholder}
                   required
                   className="contact-input-field"
                 />
@@ -1312,13 +1341,13 @@ export default function ReadMode() {
               <input
                 type="text"
                 name="subject"
-                placeholder="Subject / Project Scope..."
+                placeholder={t.contactSection.subjectPlaceholder}
                 required
                 className="contact-input-field"
               />
               <textarea
                 name="message"
-                placeholder="Tell me about your project, collaboration opportunity, or role inquiry..."
+                placeholder={t.contactSection.messagePlaceholder}
                 required
                 rows="4"
                 className="contact-input-field"
@@ -1329,7 +1358,7 @@ export default function ReadMode() {
                 style={{ alignSelf: "flex-start" }}
               >
                 <Send size={16} />
-                <span>Send Message Now</span>
+                <span>{t.contactSection.submitBtn}</span>
               </button>
             </form>
           </div>
@@ -1345,7 +1374,7 @@ export default function ReadMode() {
           className="modal-backdrop"
           onClick={() => {
             playClickSound(!soundEnabled);
-            setSelectedExperience(null);
+            setSelectedExperienceId(null);
           }}
           role="dialog"
           aria-modal="true"
@@ -1355,14 +1384,14 @@ export default function ReadMode() {
               className="close-btn"
               onClick={() => {
                 playClickSound(!soundEnabled);
-                setSelectedExperience(null);
+                setSelectedExperienceId(null);
               }}
-              title="Close modal"
-              aria-label="Close"
+              title={t.modals.closeModalTitle}
+              aria-label={t.modals.close}
             >
               ✕
             </button>
-            <h2 className="font-comic text-2xl mb-1">Documentation</h2>
+            <h2 className="font-comic text-2xl mb-1">{t.modals.docTitle}</h2>
             <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
               {selectedExperience.role} — {selectedExperience.place}
             </p>
@@ -1375,7 +1404,7 @@ export default function ReadMode() {
                 >
                   <img
                     src={img.src}
-                    alt={img.caption || "Documentation Photo"}
+                    alt={img.caption || t.modals.docPhotoAlt}
                     className="modal-photo-img"
                   />
                   {img.caption && (
@@ -1389,7 +1418,7 @@ export default function ReadMode() {
 
             <p className="text-xs text-gray-500 mt-3 text-center inline-flex items-center justify-center gap-1.5 w-full">
               <Eye size={14} />
-              <span>Tip: Hover over a photo to reveal its original colors.</span>
+              <span>{t.modals.docTip}</span>
             </p>
           </div>
         </div>,
@@ -1402,7 +1431,7 @@ export default function ReadMode() {
           className="modal-backdrop"
           onClick={() => {
             playClickSound(!soundEnabled);
-            setSelectedProject(null);
+            setSelectedProjectId(null);
           }}
           role="dialog"
           aria-modal="true"
@@ -1412,10 +1441,10 @@ export default function ReadMode() {
               className="close-btn"
               onClick={() => {
                 playClickSound(!soundEnabled);
-                setSelectedProject(null);
+                setSelectedProjectId(null);
               }}
-              title="Close modal"
-              aria-label="Close"
+              title={t.modals.closeModalTitle}
+              aria-label={t.modals.close}
             >
               ✕
             </button>
@@ -1430,7 +1459,7 @@ export default function ReadMode() {
               </span>
               <div>
                 <span className="text-xs font-bold text-red-600 bg-red-100 dark:bg-red-950 dark:text-red-200 px-2 py-0.5 rounded border border-black">
-                  PROJECT #{selectedProject.no} · {selectedProject.category}
+                  {t.modals.projectBadgePrefix}{selectedProject.no} · {selectedProject.category}
                 </span>
                 <h2 className="font-comic text-2xl mt-1">
                   {selectedProject.title}
@@ -1446,7 +1475,7 @@ export default function ReadMode() {
                   alt={selectedProject.photos[modalPhotoIdx].caption || selectedProject.title}
                   className="w-full max-h-72 object-contain mx-auto cursor-zoom-in"
                   onClick={() => setLightboxImg(selectedProject.photos[modalPhotoIdx])}
-                  title="Click to enlarge"
+                  title={t.modals.clickToEnlarge}
                 />
 
                 {/* Caption Bar */}
@@ -1469,7 +1498,7 @@ export default function ReadMode() {
                           prev === 0 ? selectedProject.photos.length - 1 : prev - 1
                         );
                       }}
-                      aria-label="Previous image"
+                      aria-label={t.modals.prevImg}
                     >
                       <ChevronLeft size={20} />
                     </button>
@@ -1483,7 +1512,7 @@ export default function ReadMode() {
                           prev === selectedProject.photos.length - 1 ? 0 : prev + 1
                         );
                       }}
-                      aria-label="Next image"
+                      aria-label={t.modals.nextImg}
                     >
                       <ChevronRight size={20} />
                     </button>
@@ -1510,7 +1539,7 @@ export default function ReadMode() {
             {/* Description & Methodology */}
             <div className="my-3 p-4 bg-blue-50 dark:bg-slate-800 border-2 border-black rounded-xl">
               <h4 className="font-bold text-xs uppercase tracking-wide text-blue-900 dark:text-blue-300 mb-1">
-                Overview & Methodology
+                {t.modals.overviewTitle}
               </h4>
               <p className="text-sm text-gray-800 dark:text-gray-200 leading-relaxed">
                 {selectedProject.details || selectedProject.desc}
@@ -1521,7 +1550,7 @@ export default function ReadMode() {
             {selectedProject.highlights && selectedProject.highlights.length > 0 && (
               <div className="mb-4">
                 <h4 className="font-bold text-xs uppercase tracking-wide text-gray-600 dark:text-gray-300 mb-2">
-                  Key Modules & Features
+                  {t.modals.highlightsTitle}
                 </h4>
                 <div className="flex flex-col gap-1.5">
                   {selectedProject.highlights.map((h, i) => (
@@ -1543,7 +1572,7 @@ export default function ReadMode() {
             {/* Tech Stack Chips */}
             <div className="mb-5">
               <h4 className="font-bold text-xs uppercase tracking-wide text-gray-600 dark:text-gray-300 mb-2">
-                Tech Stack
+                {t.modals.techStackTitle}
               </h4>
               <div className="flex flex-wrap gap-1.5">
                 {selectedProject.tags.map((tag) => (
@@ -1573,7 +1602,7 @@ export default function ReadMode() {
                 onClick={() => playClickSound(!soundEnabled)}
               >
                 <GithubIcon size={18} />
-                <span>View on GitHub ↗</span>
+                <span>{t.modals.viewOnGithub}</span>
               </a>
 
               <button
@@ -1581,10 +1610,10 @@ export default function ReadMode() {
                 className="btn btn-shiro"
                 onClick={() => {
                   playClickSound(!soundEnabled);
-                  setSelectedProject(null);
+                  setSelectedProjectId(null);
                 }}
               >
-                Close
+                {t.modals.close}
               </button>
             </div>
           </div>
@@ -1610,14 +1639,14 @@ export default function ReadMode() {
                 playClickSound(!soundEnabled);
                 setLightboxImg(null);
               }}
-              title="Close image"
-              aria-label="Close"
+              title={t.modals.closeImageTitle}
+              aria-label={t.modals.close}
             >
               ✕
             </button>
             <img
               src={lightboxImg.src}
-              alt={lightboxImg.caption || "Enlarged preview"}
+              alt={lightboxImg.caption || t.modals.enlargedAlt}
               className="lightbox-image"
             />
             {lightboxImg.caption && (

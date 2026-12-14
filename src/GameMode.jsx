@@ -13,7 +13,9 @@ import React, { useRef, useState, useEffect, useCallback, useMemo, Suspense } fr
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Html, Sky, Sparkles, Float } from "@react-three/drei";
 import * as THREE from "three";
-import { experiences } from "./data/portfolio";
+import { getExperiences } from "./data/portfolio";
+import { useLanguage } from "./context/languageContext";
+import { GAME_TRANSLATIONS } from "./data/translations";
 import GithubIcon from "./components/GithubIcon";
 import {
   playMarioJumpSound,
@@ -620,7 +622,7 @@ function ScenicMountainWorld() {
 // ============================================================
 // 4. SUMMIT FLAGPOLE (BENDERA MERAH PUTIH)
 // ============================================================
-function SummitRedWhiteFlagpole({ flagProgressRef }) {
+function SummitRedWhiteFlagpole({ flagProgressRef, summitLabel }) {
   const flagGroupRef = useRef();
   const topClothRef = useRef();
   const bottomClothRef = useRef();
@@ -668,7 +670,7 @@ function SummitRedWhiteFlagpole({ flagProgressRef }) {
       <Html position={[0, 8.4, 0]} center distanceFactor={14}>
         <div className="gm-building-marker">
           <span className="gm-marker-badge">2,250 MDPL</span>
-          <span className="gm-marker-title">🇮🇩 PUNCAK SUMMIT</span>
+          <span className="gm-marker-title">🇮🇩 {summitLabel}</span>
         </div>
       </Html>
     </group>
@@ -678,7 +680,7 @@ function SummitRedWhiteFlagpole({ flagProgressRef }) {
 // ============================================================
 // 5. TRAIL PLATFORM VISUALS (River Stones, Obsidian, Logs, Pos)
 // ============================================================
-function TrailPlatformMesh({ node, station, isReached }) {
+function TrailPlatformMesh({ node, station, isReached, posLabel }) {
   const materialProps = useMemo(() => {
     switch (node.kind) {
       case "base":
@@ -781,7 +783,7 @@ function TrailPlatformMesh({ node, station, isReached }) {
 
           <Html position={[0, 3.0, 0]} center distanceFactor={15}>
             <div className={`gm-building-marker ${isReached ? "is-reached" : ""}`}>
-              <span className="gm-marker-badge">POS {station.cpNum}</span>
+              <span className="gm-marker-badge">{posLabel} {station.cpNum}</span>
               <span className="gm-marker-title">
                 {station.emoji} {station.shortName} {isReached ? "✔" : ""}
               </span>
@@ -816,6 +818,7 @@ function MountainClimbScene({
   onNearFlagChange,
   onRespawnToast,
   onCancelDance,
+  hudCopy,
 }) {
   const { gl } = useThree();
   const avatarMeshRef = useRef();
@@ -1039,11 +1042,11 @@ function MountainClimbScene({
         ps.vz = 0;
         playMarioBumpSound(!pr.soundEnabled);
         if (fellInLava) {
-          onRespawnToast("Terkena Aliran Lava! Kembali ke Pos terakhir.");
+          onRespawnToast(hudCopy.fellLavaMsg);
         } else if (fellInRiver) {
-          onRespawnToast("Tercebur ke Sungai! Kembali ke titik aman.");
+          onRespawnToast(hudCopy.fellWaterMsg);
         } else {
-          onRespawnToast("Terpeleset dari tebing! Kembali ke Pos terakhir.");
+          onRespawnToast(hudCopy.fellSlopeMsg);
         }
       }
 
@@ -1133,7 +1136,15 @@ function MountainClimbScene({
         const isCp = node.kind === "cp";
         const st = isCp ? careerStations[node.cpIndex] : null;
         const isReached = st && discoveredIds.includes(st.id);
-        return <TrailPlatformMesh key={node.id} node={node} station={st} isReached={isReached} />;
+        return (
+          <TrailPlatformMesh
+            key={node.id}
+            node={node}
+            station={st}
+            isReached={isReached}
+            posLabel={hudCopy.posLabel}
+          />
+        );
       })}
 
       {/* Base Camp Welcome Wooden Signpost */}
@@ -1145,7 +1156,7 @@ function MountainClimbScene({
         <Html position={[0, 2.4, 0]} center distanceFactor={14}>
           <div className="gm-building-marker">
             <span className="gm-marker-badge">START</span>
-            <span className="gm-marker-title">🥾 BASE CAMP</span>
+            <span className="gm-marker-title">🥾 {hudCopy.baseCampTitle}</span>
           </div>
         </Html>
       </group>
@@ -1160,7 +1171,10 @@ function MountainClimbScene({
         );
       })}
 
-      <SummitRedWhiteFlagpole flagProgressRef={flagProgressRef} />
+      <SummitRedWhiteFlagpole
+        flagProgressRef={flagProgressRef}
+        summitLabel={hudCopy.summitTitle}
+      />
       <CuteGirlHikerAvatar meshRef={avatarMeshRef} animRef={avatarAnimRef} />
     </>
   );
@@ -1170,9 +1184,13 @@ function MountainClimbScene({
 // 7. MAIN GAME MODE WRAPPER, HUD, POV SWITCHER & DANCE PICKER
 // ============================================================
 export default function GameMode() {
+  const { lang } = useLanguage();
+  const gt = GAME_TRANSLATIONS[lang] || GAME_TRANSLATIONS.en;
+
   const careerStations = useMemo(() => {
+    const localizedExps = getExperiences(lang);
     return STATION_ORDER_IDS.map((id) => {
-      const exp = experiences.find((e) => e.id === id);
+      const exp = localizedExps.find((e) => e.id === id);
       const style = CP_STYLES[id];
       if (!exp || !style) return null;
       return {
@@ -1182,7 +1200,7 @@ export default function GameMode() {
         badgeColor: style.color,
       };
     }).filter(Boolean);
-  }, []);
+  }, [lang]);
 
   const [hasStarted, setHasStarted] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
@@ -1190,14 +1208,30 @@ export default function GameMode() {
   const [firstPerson, setFirstPerson] = useState(false);
   const [activeDance, setActiveDance] = useState(null);
   const [activeCpIndex, setActiveCpIndex] = useState(-1);
-  const [activeCareerLocation, setActiveCareerLocation] = useState(null);
-  const [nearbyStation, setNearbyStation] = useState(null);
+  const [activeCareerLocationId, setActiveCareerLocationId] = useState(null);
+  const [nearbyStationId, setNearbyStationId] = useState(null);
   const [nearFlagpole, setNearFlagpole] = useState(false);
   const [flagRaised, setFlagRaised] = useState(false);
   const [summitVictoryOpen, setSummitVictoryOpen] = useState(false);
   const [showMapModal, setShowMapModal] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
   const [altitudeMeters, setAltitudeMeters] = useState(0);
+
+  const activeCareerLocation = useMemo(
+    () =>
+      activeCareerLocationId
+        ? careerStations.find((s) => s.id === activeCareerLocationId) || null
+        : null,
+    [careerStations, activeCareerLocationId]
+  );
+
+  const nearbyStation = useMemo(
+    () =>
+      nearbyStationId
+        ? careerStations.find((s) => s.id === nearbyStationId) || null
+        : null,
+    [careerStations, nearbyStationId]
+  );
 
   const [collectedCoinIds, setCollectedCoinIds] = useState([]);
   const [discoveredIds, setDiscoveredIds] = useState(() => {
@@ -1262,6 +1296,7 @@ export default function GameMode() {
       if (achievementsRef.current.includes(achId)) return;
       const ach = ACHIEVEMENTS_CONFIG.find((a) => a.id === achId);
       if (!ach) return;
+      const achCopy = gt.achievements[achId] || ach;
       const updated = [...achievementsRef.current, achId];
       achievementsRef.current = updated;
       setUnlockedAchievements(updated);
@@ -1269,9 +1304,9 @@ export default function GameMode() {
         localStorage.setItem("allisa_mount_achievements_v2", JSON.stringify(updated));
       } catch {}
       playAchievementSound(!soundEnabledRef.current);
-      showToast(`Achievement: ${ach.title}`, ach.desc, ach.icon);
+      showToast(`Achievement: ${achCopy.title}`, achCopy.desc, ach.icon);
     },
-    [showToast]
+    [gt.achievements, showToast]
   );
 
   const handleSelectDance = useCallback(
@@ -1312,7 +1347,7 @@ export default function GameMode() {
 
       if (shouldAutoOpen) {
         keysRef.current = { forward: false, backward: false, left: false, right: false };
-        setActiveCareerLocation(station);
+        setActiveCareerLocationId(station.id);
       }
     },
     [careerStations.length, unlockAchievement]
@@ -1340,11 +1375,11 @@ export default function GameMode() {
     setFirstPerson(false);
     playMarioFlagSound(!soundEnabledRef.current);
     unlockAchievement("summit_flag");
-    showToast("Bendera Merah Putih Berkibar di Puncak! 🇮🇩", "SUMMIT REACHED!", "🏔️");
+    showToast(gt.hud.flagHoistedToast, gt.hud.flagHoistedBadge, "🏔️");
     window.setTimeout(() => {
       setSummitVictoryOpen(true);
     }, 1500);
-  }, [flagRaised, showToast, unlockAchievement]);
+  }, [flagRaised, gt.hud.flagHoistedBadge, gt.hud.flagHoistedToast, showToast, unlockAchievement]);
 
   const handleRespawnAtCheckpoint = useCallback(() => {
     playClickSound(!soundEnabled);
@@ -1360,8 +1395,9 @@ export default function GameMode() {
     ps.vx = 0;
     ps.vy = 0;
     ps.vz = 0;
-    showToast(`Respawn di ${cpNode ? `Pos ${activeCpIndex + 1}` : "Base Camp"}!`, "RESPAWN", "🔄");
-  }, [activeCpIndex, showToast, soundEnabled]);
+    const cpLabel = cpNode ? `${gt.mapModal.posPrefix}${activeCpIndex + 1}` : gt.hud.baseCamp;
+    showToast(gt.hud.respawnToast(cpLabel), gt.hud.respawnBadge, "🔄");
+  }, [activeCpIndex, gt.hud, gt.mapModal.posPrefix, showToast, soundEnabled]);
 
   const handleRestartMount = useCallback(() => {
     playClickSound(!soundEnabled);
@@ -1381,7 +1417,7 @@ export default function GameMode() {
     setFlagRaised(false);
     setActiveDance(null);
     setSummitVictoryOpen(false);
-    setActiveCareerLocation(null);
+    setActiveCareerLocationId(null);
     setShowMapModal(false);
     setIsPaused(false);
     setAltitudeMeters(0);
@@ -1389,8 +1425,8 @@ export default function GameMode() {
       localStorage.removeItem("allisa_mount_discovered_v2");
       localStorage.removeItem("allisa_mount_achievements_v2");
     } catch {}
-    showToast("Mulai pendakian ulang dari Base Camp!", "NEW EXPEDITION", "🥾");
-  }, [showToast, soundEnabled]);
+    showToast(gt.hud.restartToast, gt.hud.restartBadge, "🥾");
+  }, [gt.hud.restartBadge, gt.hud.restartToast, showToast, soundEnabled]);
 
   const handleExitGame = useCallback(() => {
     playClickSound(!soundEnabled);
@@ -1402,11 +1438,11 @@ export default function GameMode() {
     const onKeyDown = (e) => {
       const k = e.key.toLowerCase();
 
-      if (activeCareerLocation) {
+      if (activeCareerLocationId) {
         if (k === "escape" || k === " " || k === "enter" || k === "e") {
           e.preventDefault();
           playClickSound(!soundEnabled);
-          setActiveCareerLocation(null);
+          setActiveCareerLocationId(null);
         }
         return;
       }
@@ -1445,8 +1481,8 @@ export default function GameMode() {
         setFirstPerson((prev) => {
           const next = !prev;
           showToast(
-            next ? "Mode Pandangan Mata (1st Person) aktif!" : "Mode Kamera 3rd Person aktif!",
-            "KAMERA",
+            next ? gt.hud.povOnToast : gt.hud.povOffToast,
+            gt.hud.povToastBadge,
             "👁️"
           );
           return next;
@@ -1466,7 +1502,7 @@ export default function GameMode() {
         } else if (nearbyStation) {
           playDiscoverySound(!soundEnabled);
           keysRef.current = { forward: false, backward: false, left: false, right: false };
-          setActiveCareerLocation(nearbyStation);
+          setActiveCareerLocationId(nearbyStation.id);
         }
       }
     };
@@ -1494,18 +1530,21 @@ export default function GameMode() {
   }, [
     hasStarted,
     isPaused,
-    activeCareerLocation,
+    activeCareerLocationId,
     showMapModal,
     summitVictoryOpen,
     nearFlagpole,
     nearbyStation,
     soundEnabled,
+    gt.hud.povOffToast,
+    gt.hud.povOnToast,
+    gt.hud.povToastBadge,
     handleHoistFlag,
     handleSelectDance,
     showToast,
   ]);
 
-  const hasModalOpen = Boolean(activeCareerLocation || showMapModal || summitVictoryOpen);
+  const hasModalOpen = Boolean(activeCareerLocationId || showMapModal || summitVictoryOpen);
 
   return (
     <div className="gm-adventure-container">
@@ -1529,10 +1568,11 @@ export default function GameMode() {
             playerStateRef={playerStateRef}
             onReachCheckpoint={handleReachCheckpoint}
             onCollectCoin={handleCollectCoin}
-            onNearStationChange={setNearbyStation}
+            onNearStationChange={(st) => setNearbyStationId(st?.id || null)}
             onNearFlagChange={setNearFlagpole}
-            onRespawnToast={(msg) => showToast(msg, "POS RESPAWN", "⚠️")}
+            onRespawnToast={(msg) => showToast(msg, gt.hud.respawnHazardBadge, "⚠️")}
             onCancelDance={handleCancelDance}
+            hudCopy={gt.hud}
           />
         </Suspense>
       </Canvas>
@@ -1554,11 +1594,11 @@ export default function GameMode() {
           </div>
 
           <div className="gm-hud-center-tracker">
-            <div className="gm-hud-stat-item" title="Pos Riwayat Kerja Tercapai">
+            <div className="gm-hud-stat-item" title={gt.hud.cpTitle}>
               <span className="gm-hud-stat-icon">🚩</span>
-              <span>POS {discoveredIds.length} / {careerStations.length}</span>
+              <span>{gt.hud.posLabel} {discoveredIds.length} / {careerStations.length}</span>
             </div>
-            <div className="gm-hud-stat-item" title="Lencana Pendakian">
+            <div className="gm-hud-stat-item" title={gt.hud.badgeTitle}>
               <span className="gm-hud-stat-icon">🏅</span>
               <span>{collectedCoinIds.length} / {TRAIL_TOKENS.length}</span>
             </div>
@@ -1573,17 +1613,17 @@ export default function GameMode() {
                 playClickSound(!soundEnabled);
                 setFirstPerson((prev) => !prev);
               }}
-              title="Ganti Kamera: Lihat dari Mata (1st Person) / 3rd Person [V]"
+              title={gt.hud.povTitle}
             >
               <Eye size={16} />
-              <span className="hidden sm:inline">{firstPerson ? "Mata (1st)" : "3rd POV"}</span>
+              <span className="hidden sm:inline">{firstPerson ? gt.hud.povEye : gt.hud.povThird}</span>
             </button>
 
             <button
               type="button"
               className="gm-icon-btn"
               onClick={handleRespawnAtCheckpoint}
-              title="Respawn ke Pos Terakhir"
+              title={gt.hud.respawnTitle}
               aria-label="Respawn"
             >
               <RotateCcw size={18} />
@@ -1596,7 +1636,7 @@ export default function GameMode() {
                 playClickSound(!soundEnabled);
                 setShowMapModal(true);
               }}
-              title="Peta Pos Pendakian"
+              title={gt.hud.mapTitle}
               aria-label="Checkpoints Map"
             >
               <Compass size={18} />
@@ -1619,7 +1659,7 @@ export default function GameMode() {
                 playClickSound(!soundEnabled);
                 setIsPaused(true);
               }}
-              title="Pause & Achievements"
+              title={gt.hud.pauseTitle}
               aria-label="Pause"
             >
               <Pause size={18} />
@@ -1629,9 +1669,9 @@ export default function GameMode() {
               type="button"
               className="gm-exit-pill-btn"
               onClick={handleExitGame}
-              title="Keluar ke Mode Baca Portofolio"
+              title={gt.hud.readModeTitle}
             >
-              <span>Mode Baca</span>
+              <span>{gt.hud.readModeBtn}</span>
               <ArrowRight size={14} />
             </button>
           </div>
@@ -1640,20 +1680,23 @@ export default function GameMode() {
 
       {/* ================= DANCE / JOGET EMOTE PICKER BAR ================= */}
       {hasStarted && !hasModalOpen && !isPaused && (
-        <div className="gm-dance-bar" aria-label="Pilih Animasi Joget">
-          <span className="gm-dance-label hidden sm:inline">🎵 Joget:</span>
-          {DANCE_EMOTES.map((em) => (
-            <button
-              key={em.id}
-              type="button"
-              className={`gm-dance-btn ${activeDance === em.id ? "active" : ""}`}
-              onClick={() => handleSelectDance(em.id)}
-              title={`${em.label} (Tombol ${em.keyHint})`}
-            >
-              <span>{em.icon}</span>
-              <span className="hidden md:inline">{em.label}</span>
-            </button>
-          ))}
+        <div className="gm-dance-bar" aria-label={gt.hud.danceLabel}>
+          <span className="gm-dance-label hidden sm:inline">{gt.hud.danceLabel}</span>
+          {DANCE_EMOTES.map((em) => {
+            const label = gt.emotes[em.id] || em.label;
+            return (
+              <button
+                key={em.id}
+                type="button"
+                className={`gm-dance-btn ${activeDance === em.id ? "active" : ""}`}
+                onClick={() => handleSelectDance(em.id)}
+                title={`${label} (${gt.hud.emoteKeyPrefix} ${em.keyHint})`}
+              >
+                <span>{em.icon}</span>
+                <span className="hidden md:inline">{label}</span>
+              </button>
+            );
+          })}
         </div>
       )}
 
@@ -1667,7 +1710,7 @@ export default function GameMode() {
         >
           <span className="gm-proximity-key">[E]</span>
           <span className="gm-proximity-text">
-            {flagRaised ? "🇮🇩 Lihat Kemenangan Summit!" : "🇮🇩 Kibarkan Bendera Merah Putih!"}
+            {flagRaised ? gt.hud.viewVictoryPrompt : gt.hud.hoistFlagPrompt}
           </span>
         </div>
       )}
@@ -1678,14 +1721,14 @@ export default function GameMode() {
           className="gm-proximity-prompt"
           onClick={() => {
             playDiscoverySound(!soundEnabled);
-            setActiveCareerLocation(nearbyStation);
+            setActiveCareerLocationId(nearbyStation.id);
           }}
           role="button"
           tabIndex={0}
         >
           <span className="gm-proximity-key">[E]</span>
           <span className="gm-proximity-text">
-            Pos {nearbyStation.cpNum}: {nearbyStation.shortName} ({nearbyStation.role}) ↗
+            {gt.mapModal.posPrefix}{nearbyStation.cpNum}: {nearbyStation.shortName} ({nearbyStation.role}) ↗
           </span>
         </div>
       )}
@@ -1693,10 +1736,10 @@ export default function GameMode() {
       {/* ================= DESKTOP BOTTOM CONTROLS HINT ================= */}
       {hasStarted && !isPaused && (
         <div className="gm-hud-bottom-hint">
-          <span><span className="gm-hint-tag">WASD</span> Jalan</span>
-          <span><span className="gm-hint-tag">Spasi</span> Lompat</span>
-          <span><span className="gm-hint-tag">V</span> Mode Mata</span>
-          <span><span className="gm-hint-tag">1-4</span> Joget</span>
+          <span><span className="gm-hint-tag">WASD</span> {gt.hud.hintWalk}</span>
+          <span><span className="gm-hint-tag">{gt.careerModal.spaceKey}</span> {gt.hud.hintJump}</span>
+          <span><span className="gm-hint-tag">V</span> {gt.hud.hintEye}</span>
+          <span><span className="gm-hint-tag">1-4</span> {gt.hud.hintDance}</span>
         </div>
       )}
 
@@ -1762,7 +1805,7 @@ export default function GameMode() {
                 className="gm-mobile-action-btn gm-interact-btn"
                 onClick={handleHoistFlag}
               >
-                <span>🇮🇩 FLAG</span>
+                <span>{gt.hud.mobileFlag}</span>
               </button>
             )}
             {!nearFlagpole && nearbyStation && (
@@ -1771,10 +1814,10 @@ export default function GameMode() {
                 className="gm-mobile-action-btn gm-interact-btn"
                 onClick={() => {
                   playDiscoverySound(!soundEnabled);
-                  setActiveCareerLocation(nearbyStation);
+                  setActiveCareerLocationId(nearbyStation.id);
                 }}
               >
-                <span>POS</span>
+                <span>{gt.hud.mobilePos}</span>
               </button>
             )}
             <button
@@ -1788,7 +1831,7 @@ export default function GameMode() {
                 playerStateRef.current.jumpBuffer = 0.14;
               }}
             >
-              <span>JUMP</span>
+              <span>{gt.hud.mobileJump}</span>
             </button>
           </div>
         </div>
@@ -1813,31 +1856,31 @@ export default function GameMode() {
           <div className="gm-start-card">
             <span className="gm-start-badge">
               <Mountain size={14} className="text-red-600" />
-              EKSPEDISI PENDAKIAN &amp; LAVA SUMMIT
+              {gt.start.badge}
             </span>
 
-            <h1 className="gm-start-title">Mount Allisa Summit</h1>
-            <h2 className="gm-start-subtitle">Seberangi Sungai, Aliran Lava &amp; Capai Puncak 🌊🌋🇮🇩</h2>
+            <h1 className="gm-start-title">{gt.start.title}</h1>
+            <h2 className="gm-start-subtitle">{gt.start.subtitle}</h2>
 
             <div className="gm-start-speech-box">
               <div className="gm-speech-avatar">👧🏻</div>
               <p className="gm-start-speech-text">
-                &ldquo;Ayo temani Allisa mendaki gunung indah! Seberangi sungai jernih, loncati batu aliran lava, buka riwayat kerja di setiap Pos, joget seru, atau ganti ke pandangan mata (1st Person)!&rdquo;
+                {gt.start.speech}
               </p>
             </div>
 
             <div className="gm-controls-guide-grid">
               <div className="gm-control-chip">
-                <span className="gm-control-key">WASD / Spasi</span>
-                <span>Jalan &amp; Lompat</span>
+                <span className="gm-control-key">{gt.start.keyWasd}</span>
+                <span>{gt.start.actWasd}</span>
               </div>
               <div className="gm-control-chip">
-                <span className="gm-control-key">Tombol V</span>
-                <span>Mode Lihat dari Mata</span>
+                <span className="gm-control-key">{gt.start.keyV}</span>
+                <span>{gt.start.actV}</span>
               </div>
               <div className="gm-control-chip">
-                <span className="gm-control-key">Tombol 1–4</span>
-                <span>Pilih Joget Emote</span>
+                <span className="gm-control-key">{gt.start.keyDance}</span>
+                <span>{gt.start.actDance}</span>
               </div>
             </div>
 
@@ -1848,10 +1891,10 @@ export default function GameMode() {
                 onClick={() => {
                   playClickSound(!soundEnabled);
                   setHasStarted(true);
-                  showToast("Seberangi sungai jernih menuju Pos 1!", "EKSPEDISI DIMULAI", "🌊");
+                  showToast(gt.hud.startToast, gt.hud.startToastBadge, "🌊");
                 }}
               >
-                <span>Mulai Mendaki</span>
+                <span>{gt.start.startBtn}</span>
                 <Play size={18} fill="#ffffff" />
               </button>
 
@@ -1860,7 +1903,7 @@ export default function GameMode() {
                 className="gm-btn-secondary"
                 onClick={handleExitGame}
               >
-                Mode Baca 📖
+                {gt.start.readBtn}
               </button>
             </div>
           </div>
@@ -1871,7 +1914,7 @@ export default function GameMode() {
       {activeCareerLocation && (
         <div
           className="gm-career-modal-backdrop"
-          onClick={() => setActiveCareerLocation(null)}
+          onClick={() => setActiveCareerLocationId(null)}
           role="dialog"
           aria-modal="true"
         >
@@ -1879,8 +1922,8 @@ export default function GameMode() {
             <button
               type="button"
               className="gm-card-close-btn"
-              onClick={() => setActiveCareerLocation(null)}
-              aria-label="Tutup"
+              onClick={() => setActiveCareerLocationId(null)}
+              aria-label={gt.careerModal.closeLabel}
             >
               ✕
             </button>
@@ -1889,7 +1932,7 @@ export default function GameMode() {
               className="gm-card-header-badge"
               style={{ background: activeCareerLocation.badgeColor }}
             >
-              POS PENDAKIAN #{activeCareerLocation.cpNum} • {activeCareerLocation.shortName}
+              {gt.careerModal.badgePrefix}{activeCareerLocation.cpNum} • {activeCareerLocation.shortName}
             </span>
 
             <div className="gm-card-header-row">
@@ -1907,7 +1950,7 @@ export default function GameMode() {
 
             <div className="gm-card-section-title">
               <CheckCircle size={15} className="text-emerald-600" />
-              <span>Key Responsibilities &amp; Impact</span>
+              <span>{gt.careerModal.respTitle}</span>
             </div>
             <div className="gm-card-highlights-list">
               {activeCareerLocation.highlights.map((h, idx) => (
@@ -1922,7 +1965,7 @@ export default function GameMode() {
               <>
                 <div className="gm-card-section-title">
                   <BookOpen size={15} className="text-blue-600" />
-                  <span>Documentation Photos</span>
+                  <span>{gt.careerModal.photosTitle}</span>
                 </div>
                 <div className="gm-card-photos-grid">
                   {activeCareerLocation.photos.map((photo, i) => (
@@ -1939,7 +1982,9 @@ export default function GameMode() {
 
             <div className="text-center mt-3">
               <span className="inline-block text-[11px] font-bold text-slate-600 bg-amber-100 border border-black/30 rounded-full px-3 py-1">
-                ⌨️ Tekan <strong>Spasi</strong>, <strong>Enter</strong>, <strong>E</strong>, atau <strong>Esc</strong> di keyboard untuk lanjut mendaki
+                {gt.careerModal.kbdHintBefore}
+                <strong>{gt.careerModal.spaceKey}</strong>, <strong>Enter</strong>, <strong>E</strong>, {gt.careerModal.orText} <strong>Esc</strong>
+                {gt.careerModal.kbdHintMiddle}
               </span>
             </div>
 
@@ -1951,15 +1996,15 @@ export default function GameMode() {
                 className="gm-btn-primary text-sm py-2.5 flex-1 inline-flex items-center justify-center gap-2"
               >
                 <GithubIcon size={16} />
-                <span>GitHub Profile ↗</span>
+                <span>{gt.careerModal.githubBtn}</span>
               </a>
 
               <button
                 type="button"
                 className="gm-btn-secondary py-2.5 flex-1"
-                onClick={() => setActiveCareerLocation(null)}
+                onClick={() => setActiveCareerLocationId(null)}
               >
-                Lanjut Mendaki 🧗‍♀️
+                {gt.careerModal.continueBtn}
               </button>
             </div>
           </div>
@@ -1986,10 +2031,10 @@ export default function GameMode() {
             <div className="gm-map-header">
               <h3 className="gm-map-title inline-flex items-center justify-center gap-2">
                 <Compass size={22} />
-                <span>Peta Pos Pendakian</span>
+                <span>{gt.mapModal.title}</span>
               </h3>
               <p className="text-xs text-gray-600 font-medium mt-1">
-                Pilih Pos Checkpoint untuk langsung menuju lokasi &amp; membaca riwayat kerja!
+                {gt.mapModal.subtitle}
               </p>
             </div>
 
@@ -2020,7 +2065,7 @@ export default function GameMode() {
                       <span className="text-2xl">{st.emoji}</span>
                       <div>
                         <div className="font-bold text-sm text-slate-900">
-                          Pos {st.cpNum} · {st.role}
+                          {gt.mapModal.posPrefix}{st.cpNum} · {st.role}
                         </div>
                         <div className="text-xs text-gray-500 font-medium">
                           {st.place} ({st.period})
@@ -2031,11 +2076,11 @@ export default function GameMode() {
                     <div>
                       {isDiscovered ? (
                         <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full border border-emerald-400">
-                          Tercapai ✔
+                          {gt.mapModal.reached}
                         </span>
                       ) : (
                         <span className="text-xs font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full border border-amber-400">
-                          Ke Pos 🥾
+                          {gt.mapModal.goPos}
                         </span>
                       )}
                     </div>
@@ -2062,15 +2107,15 @@ export default function GameMode() {
                   <span className="text-2xl">🇮🇩</span>
                   <div>
                     <div className="font-bold text-sm text-slate-900">
-                      PUNCAK SUMMIT · 2,250 MDPL
+                      {gt.mapModal.summitTitle}
                     </div>
                     <div className="text-xs text-gray-600 font-medium">
-                      Kibarkan Bendera Merah Putih di puncak!
+                      {gt.mapModal.summitDesc}
                     </div>
                   </div>
                 </div>
                 <span className="text-xs font-bold text-red-700 bg-red-100 px-2.5 py-0.5 rounded-full border border-red-400">
-                  Summit 🏔️
+                  {gt.mapModal.summitBadge}
                 </span>
               </div>
             </div>
@@ -2080,7 +2125,7 @@ export default function GameMode() {
               className="gm-btn-secondary w-full py-2.5"
               onClick={() => setShowMapModal(false)}
             >
-              Tutup Peta ✕
+              {gt.mapModal.closeBtn}
             </button>
           </div>
         </div>
@@ -2096,22 +2141,22 @@ export default function GameMode() {
         >
           <div className="gm-pause-card" onClick={(e) => e.stopPropagation()}>
             <div className="text-5xl mb-2">🇮🇩🏔️🎉</div>
-            <h3 className="gm-pause-title">SUMMIT BERHASIL!</h3>
+            <h3 className="gm-pause-title">{gt.victoryModal.title}</h3>
             <p className="text-sm font-bold text-slate-700 mb-4">
-              Selamat! Bendera Merah Putih berkibar gagah di Puncak Gunung Allisa (2,250 MDPL)!
+              {gt.victoryModal.desc}
             </p>
 
             <div className="grid grid-cols-3 gap-2 mb-5">
               <div className="gm-control-chip">
-                <span className="gm-control-key">ALTITUDE</span>
+                <span className="gm-control-key">{gt.victoryModal.altLabel}</span>
                 <span>2,250 MDPL</span>
               </div>
               <div className="gm-control-chip">
-                <span className="gm-control-key">POS KARIER</span>
+                <span className="gm-control-key">{gt.victoryModal.posLabel}</span>
                 <span>{discoveredIds.length} / {careerStations.length}</span>
               </div>
               <div className="gm-control-chip">
-                <span className="gm-control-key">LENCANA</span>
+                <span className="gm-control-key">{gt.victoryModal.badgeLabel}</span>
                 <span>{collectedCoinIds.length} / {TRAIL_TOKENS.length}</span>
               </div>
             </div>
@@ -2126,7 +2171,7 @@ export default function GameMode() {
                 }}
               >
                 <Flag size={16} />
-                <span>Lihat Semua Riwayat Pos</span>
+                <span>{gt.victoryModal.viewPostsBtn}</span>
               </button>
 
               <button
@@ -2135,7 +2180,7 @@ export default function GameMode() {
                 onClick={handleRestartMount}
               >
                 <RotateCcw size={16} />
-                <span>Ulangi Pendakian dari Awal</span>
+                <span>{gt.victoryModal.restartBtn}</span>
               </button>
 
               <button
@@ -2144,7 +2189,7 @@ export default function GameMode() {
                 onClick={handleExitGame}
               >
                 <Mountain size={16} />
-                <span>Keluar ke Mode Baca 📖</span>
+                <span>{gt.victoryModal.exitBtn}</span>
               </button>
             </div>
           </div>
@@ -2155,15 +2200,16 @@ export default function GameMode() {
       {isPaused && (
         <div className="gm-career-modal-backdrop" role="dialog" aria-modal="true">
           <div className="gm-pause-card" onClick={(e) => e.stopPropagation()}>
-            <h3 className="gm-pause-title">⏸️ Pendakian Dijeda</h3>
+            <h3 className="gm-pause-title">{gt.pauseModal.title}</h3>
 
             <div className="gm-achievements-drawer">
               <div className="text-xs font-black uppercase text-amber-600 mb-2 flex items-center gap-1.5">
                 <Trophy size={14} />
-                <span>Achievements ({unlockedAchievements.length} / {ACHIEVEMENTS_CONFIG.length})</span>
+                <span>{gt.pauseModal.achievementsTitle} ({unlockedAchievements.length} / {ACHIEVEMENTS_CONFIG.length})</span>
               </div>
               {ACHIEVEMENTS_CONFIG.map((ach) => {
                 const isUnlocked = unlockedAchievements.includes(ach.id);
+                const achCopy = gt.achievements[ach.id] || ach;
                 return (
                   <div
                     key={ach.id}
@@ -2171,8 +2217,8 @@ export default function GameMode() {
                   >
                     <span className="gm-achieve-icon">{ach.icon}</span>
                     <div>
-                      <div className="font-bold text-xs text-slate-900">{ach.title}</div>
-                      <div className="text-[11px] text-gray-500 font-medium">{ach.desc}</div>
+                      <div className="font-bold text-xs text-slate-900">{achCopy.title}</div>
+                      <div className="text-[11px] text-gray-500 font-medium">{achCopy.desc}</div>
                     </div>
                   </div>
                 );
@@ -2189,7 +2235,7 @@ export default function GameMode() {
                 }}
               >
                 <Play size={16} />
-                <span>Lanjutkan Pendakian</span>
+                <span>{gt.pauseModal.resumeBtn}</span>
               </button>
 
               <button
@@ -2201,7 +2247,7 @@ export default function GameMode() {
                 }}
               >
                 <Compass size={16} />
-                <span>Peta Pos Pendakian</span>
+                <span>{gt.pauseModal.mapBtn}</span>
               </button>
 
               <button
@@ -2210,7 +2256,7 @@ export default function GameMode() {
                 onClick={handleRestartMount}
               >
                 <RotateCcw size={16} />
-                <span>Ulangi Pendakian</span>
+                <span>{gt.pauseModal.restartBtn}</span>
               </button>
 
               <button
@@ -2218,7 +2264,7 @@ export default function GameMode() {
                 className="gm-pause-btn"
                 onClick={handleExitGame}
               >
-                <span>Keluar ke Mode Baca 📖</span>
+                <span>{gt.pauseModal.exitBtn}</span>
               </button>
             </div>
           </div>

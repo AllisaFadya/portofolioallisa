@@ -1,5 +1,7 @@
 import React, { useState, useRef } from "react";
 import { playPokemonFlipSound, playClickSound } from "../utils/audio";
+import { useLanguage } from "../context/languageContext";
+import { COMPONENT_TRANSLATIONS } from "../data/translations";
 import GithubIcon from "./GithubIcon";
 import {
   Maximize2,
@@ -189,6 +191,8 @@ export default function PokemonProjectCard({
   soundEnabled = true,
   cardIndex = 0,
 }) {
+  const { lang } = useLanguage();
+  const cardT = (COMPONENT_TRANSLATIONS[lang] || COMPONENT_TRANSLATIONS.en).projectCard;
   const [isFlipped, setIsFlipped] = useState(false);
   const [sparkling, setSparkling] = useState(false);
   const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
@@ -196,6 +200,7 @@ export default function PokemonProjectCard({
   const cardRef = useRef(null);
 
   const theme = POKEMON_PROJECT_THEMES[cardIndex % POKEMON_PROJECT_THEMES.length];
+  const themeCopy = cardT.themes[theme.id] || theme;
   const ThemeTypeIcon = theme.TypeIcon;
   const ProjectIcon = PROJECT_VECTOR_ICONS[project.id] || Layers;
 
@@ -295,7 +300,7 @@ export default function PokemonProjectCard({
                   className="pokemon-stage-tag"
                   style={{ color: theme.chipColor }}
                 >
-                  {theme.badge}
+                  {themeCopy.badge}
                 </span>
                 <h3 className="pokemon-title truncate" title={project.title}>
                   {project.title}
@@ -350,8 +355,8 @@ export default function PokemonProjectCard({
                         type="button"
                         className="gallery-nav-arrow gallery-prev"
                         onClick={handlePrevPhoto}
-                        title="Previous screenshot"
-                        aria-label="Previous screenshot"
+                        title={cardT.prevShot}
+                        aria-label={cardT.prevShot}
                       >
                         <ChevronLeft size={16} />
                       </button>
@@ -359,8 +364,8 @@ export default function PokemonProjectCard({
                         type="button"
                         className="gallery-nav-arrow gallery-next"
                         onClick={handleNextPhoto}
-                        title="Next screenshot"
-                        aria-label="Next screenshot"
+                        title={cardT.nextShot}
+                        aria-label={cardT.nextShot}
                       >
                         <ChevronRight size={16} />
                       </button>
@@ -381,7 +386,7 @@ export default function PokemonProjectCard({
                               playClickSound(!soundEnabled);
                               setActivePhotoIdx(i);
                             }}
-                            aria-label={`Go to screenshot ${i + 1}`}
+                            aria-label={`${cardT.goToShot} ${i + 1}`}
                           />
                         ))}
                       </div>
@@ -427,7 +432,7 @@ export default function PokemonProjectCard({
                   {project.category}
                 </span>
                 <span className="text-[11px] font-bold text-gray-500 dark:text-gray-400">
-                  {theme.name}
+                  {themeCopy.name}
                 </span>
               </div>
               <p className="pokemon-clean-desc">{project.desc}</p>
@@ -450,10 +455,10 @@ export default function PokemonProjectCard({
             </div>
 
             <div className="pokemon-collector-bar mt-auto">
-              <span>#{project.no} · Collector Edition</span>
+              <span>#{project.no} · {cardT.collectorEdition}</span>
               <span className="flip-prompt inline-flex items-center gap-1">
                 <RotateCw size={11} />
-                <span>Flip Card</span>
+                <span>{cardT.flipCard}</span>
               </span>
             </div>
           </div>
@@ -469,7 +474,7 @@ export default function PokemonProjectCard({
           <div className="pokemon-back-frame">
             <div className="pokemon-back-top">
               <div className="tcg-logo-wrap">
-                <span className="tcg-badge">ALLISA TCG · PROJECT DECK</span>
+                <span className="tcg-badge">{cardT.backDeckBadge}</span>
               </div>
               <span
                 className="pokemon-type-pill inline-flex items-center gap-1"
@@ -492,20 +497,20 @@ export default function PokemonProjectCard({
                   {project.title}
                 </h3>
                 <span className="text-[11px] text-yellow-300 font-bold">
-                  PROJECT #{project.no} · {project.category}
+                  {cardT.projectPrefix}{project.no} · {project.category}
                 </span>
               </div>
             </div>
 
             <div className="pokemon-back-desc-box">
-              <div className="box-title">OVERVIEW &amp; ARCHITECTURE</div>
+              <div className="box-title">{cardT.overviewArch}</div>
               <p className="text-xs leading-relaxed text-slate-200 line-clamp-3">
                 {project.details || project.desc}
               </p>
             </div>
 
             <div className="my-2">
-              <div className="box-title">TECH STACK</div>
+              <div className="box-title">{cardT.techStack}</div>
               <div className="flex flex-wrap gap-1">
                 {project.tags.map((tag) => (
                   <span
@@ -542,17 +547,17 @@ export default function PokemonProjectCard({
                   playClickSound(!soundEnabled);
                   onSelect(project);
                 }}
-                title="View full details and screenshots"
+                title={cardT.viewDetailsTitle}
               >
                 <Maximize2 size={13} />
-                <span>View Details</span>
+                <span>{cardT.viewDetails}</span>
               </button>
 
               <button
                 type="button"
                 className="pokemon-flipback-btn"
                 onClick={handleFlip}
-                title="Flip back to front"
+                title={cardT.flipBackTitle}
               >
                 <RotateCw size={13} />
               </button>

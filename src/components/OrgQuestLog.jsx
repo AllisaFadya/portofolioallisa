@@ -1,4 +1,6 @@
 import React from "react";
+import { useLanguage } from "../context/languageContext";
+import { COMPONENT_TRANSLATIONS } from "../data/translations";
 import {
   Wallet,
   Users,
@@ -9,80 +11,50 @@ import {
   Check,
 } from "lucide-react";
 
-const ORG_ACTIVITIES = [
+const ORG_BASE = [
   {
     id: "permitech",
     Icon: Wallet,
-    role: "Treasurer / Finance Lead",
-    org: "National Seminar PERMITECH 2021",
-    category: "Finance & Operations",
-    period: "October 2021",
     color: "#f59e0b",
     bgLight: "#fffbeb",
-    badgeText: "LEADERSHIP ROLE",
-    tasks: [
-      "Structured and managed the comprehensive event budget, ensuring optimal fund allocation across all committee divisions.",
-      "Negotiated with external vendors and partners to secure competitive pricing while maintaining high cost efficiency.",
-      "Supervised financial bookkeeping and authored transparency accountability reports adhering to institutional standards.",
-      "Coordinated with the committee chair and departmental leads to fulfill all operational needs right on schedule.",
-    ],
-    tags: ["Budget Management", "Vendor Negotiation", "Financial Reporting", "Coordination"],
   },
   {
     id: "paradoks",
     Icon: Users,
-    role: "Student Mentor & Facilitator",
-    org: "Paradoks HMITIF 2021",
-    category: "Mentorship & Leadership",
-    period: "October 2021",
     color: "#3b82f6",
     bgLight: "#eff6ff",
-    badgeText: "STUDENT ORIENTATION",
-    tasks: [
-      "Actively contributed to organizing and executing basic leadership development training for incoming informatics freshmen.",
-      "Managed participant registration workflows, program scheduling, and logistical resources throughout the multi-day event.",
-      "Facilitated small group discussions and provided constructive peer mentorship in every leadership training module.",
-    ],
-    tags: ["Student Mentorship", "Event Logistics", "Leadership Training", "Facilitation"],
   },
   {
     id: "pikr",
     Icon: HeartHandshake,
-    role: "Program & Activity Coordinator",
-    org: "Youth Information & Counseling Center (PIK-R)",
-    category: "Community & Counseling",
-    period: "Jun 2017 – Aug 2019",
     color: "#10b981",
     bgLight: "#f0fdf4",
-    badgeText: "2 YEARS DEDICATION",
-    tasks: [
-      "Coordinated community-wide educational seminars and campaigns on adolescent health, wellbeing, and future life planning.",
-      "Collaborated directly with BKKBN (National Population & Family Planning Agency) in planning and executing outreach initiatives.",
-      "Delivered peer-to-peer counseling and emotional guidance for teenagers navigating personal and developmental challenges.",
-    ],
-    tags: ["Youth Counseling", "BKKBN Collaboration", "Community Outreach", "Coordination"],
   },
 ];
 
 export default function OrgQuestLog() {
+  const { lang } = useLanguage();
+  const orgT = (COMPONENT_TRANSLATIONS[lang] || COMPONENT_TRANSLATIONS.en).org;
+
   return (
     <div className="org-modern-showcase">
       <div className="org-cards-container">
-        {ORG_ACTIVITIES.map((item) => {
-          const IconComponent = item.Icon;
+        {ORG_BASE.map((base) => {
+          const item = orgT.items[base.id];
+          const IconComponent = base.Icon;
           return (
             <div
-              key={item.id}
+              key={base.id}
               className="org-feature-card"
               style={{
-                "--accent-color": item.color,
-                "--card-bg-light": item.bgLight,
+                "--accent-color": base.color,
+                "--card-bg-light": base.bgLight,
               }}
             >
               {/* Top Color Accent Strip */}
               <div
                 className="org-card-top-strip"
-                style={{ background: item.color }}
+                style={{ background: base.color }}
               />
 
               {/* Row 1: Meta Bar (Badge + Date never collide) */}
@@ -90,7 +62,7 @@ export default function OrgQuestLog() {
                 <span
                   className="org-badge-pill"
                   style={{
-                    background: item.color,
+                    background: base.color,
                     color: "#111111",
                   }}
                 >
@@ -107,7 +79,7 @@ export default function OrgQuestLog() {
               <div className="org-card-header">
                 <span
                   className="org-emoji-box"
-                  style={{ borderColor: item.color, color: item.color }}
+                  style={{ borderColor: base.color, color: base.color }}
                 >
                   <IconComponent size={22} strokeWidth={2.3} />
                 </span>
@@ -123,15 +95,15 @@ export default function OrgQuestLog() {
               {/* Key Contributions / Tasks */}
               <div className="org-responsibilities-box">
                 <div className="org-section-label">
-                  <ClipboardCheck size={14} style={{ color: item.color }} />
-                  <span>KEY CONTRIBUTIONS</span>
+                  <ClipboardCheck size={14} style={{ color: base.color }} />
+                  <span>{orgT.keyContributions}</span>
                 </div>
                 <ul className="org-tasks-list">
                   {item.tasks.map((task, i) => (
                     <li key={i} className="org-task-point">
                       <span
                         className="org-bullet-dot"
-                        style={{ background: item.color }}
+                        style={{ background: base.color }}
                       />
                       <span>{task}</span>
                     </li>
@@ -147,7 +119,7 @@ export default function OrgQuestLog() {
                       key={tag}
                       className="org-skill-tag"
                       style={{
-                        borderColor: item.color,
+                        borderColor: base.color,
                       }}
                     >
                       #{tag}
@@ -163,12 +135,12 @@ export default function OrgQuestLog() {
                   <span
                     className="org-cleared-stamp"
                     style={{
-                      color: item.color,
-                      borderColor: item.color,
+                      color: base.color,
+                      borderColor: base.color,
                     }}
                   >
                     <Check size={12} strokeWidth={3} />
-                    <span>VERIFIED</span>
+                    <span>{orgT.verified}</span>
                   </span>
                 </div>
               </div>

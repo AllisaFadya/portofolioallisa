@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Star, PawPrint, Heart, Footprints, BadgeCheck } from "lucide-react";
+import { useLanguage } from "../context/languageContext";
+import { COMPONENT_TRANSLATIONS } from "../data/translations";
 
 const STORAGE_KEY = "allisa_portfolio_visits_v1";
 const COUNTER_HIT_URL = "https://abacus.jasoncameron.dev/hit/allisafdy-portfolio/visits";
@@ -40,6 +42,8 @@ function fetchOrIncrementVisits() {
 }
 
 export default function VisitorCounterFooter() {
+  const { lang } = useLanguage();
+  const footerT = (COMPONENT_TRANSLATIONS[lang] || COMPONENT_TRANSLATIONS.en).footer;
   const [visitCount, setVisitCount] = useState(() => {
     if (typeof window !== "undefined") {
       const cached = parseInt(localStorage.getItem(STORAGE_KEY) || "0", 10);
@@ -71,7 +75,7 @@ export default function VisitorCounterFooter() {
         {/* Corner Tag */}
         <span className="visitor-chocobi-tag inline-flex items-center gap-1.5" aria-hidden="true">
           <Star size={12} className="fill-yellow-300 text-yellow-300" />
-          <span>CHOCOBI GUESTBOOK</span>
+          <span>{footerT.tag}</span>
         </span>
 
         <div className="visitor-card-inner">
@@ -85,10 +89,10 @@ export default function VisitorCounterFooter() {
             </div>
             <div className="visitor-copy">
               <h3 className="visitor-title">
-                Kasukabe Visitor Counter
+                {footerT.title}
               </h3>
               <p className="visitor-subtitle">
-                Thanks for stopping by Allisa&apos;s portfolio! Don&apos;t forget to grab a Chocobi before you leave.
+                {footerT.subtitle}
               </p>
             </div>
           </div>
@@ -98,7 +102,7 @@ export default function VisitorCounterFooter() {
             <div className="visitor-digits-frame" role="status" aria-live="polite">
               <span className="visitor-digits-label inline-flex items-center gap-1">
                 <Footprints size={13} />
-                <span>VISITORS</span>
+                <span>{footerT.visitorsLabel}</span>
               </span>
               <div className="visitor-digits-row">
                 {formattedDigits.map((digit, idx) => (
@@ -112,7 +116,7 @@ export default function VisitorCounterFooter() {
             {visitCount !== null && (
               <div className="visitor-you-pill">
                 <BadgeCheck size={14} />
-                <span>You&apos;re visitor</span>
+                <span>{footerT.youAreVisitor}</span>
                 <strong>#{visitCount.toLocaleString()}</strong>
               </div>
             )}

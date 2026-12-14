@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import { useLanguage } from "../context/languageContext";
+import { COMPONENT_TRANSLATIONS } from "../data/translations";
 import {
   Pin,
   BarChart3,
@@ -68,6 +70,8 @@ const CERTS = [
 ];
 
 export default function CertificateBadgeBoard() {
+  const { lang } = useLanguage();
+  const certT = (COMPONENT_TRANSLATIONS[lang] || COMPONENT_TRANSLATIONS.en).cert;
   const [hovered, setHovered] = useState(null);
 
   return (
@@ -77,14 +81,16 @@ export default function CertificateBadgeBoard() {
         <div className="cert-board-heading">
           <span className="inline-flex items-center gap-2">
             <Pin size={16} className="text-red-600" />
-            <span>Certificate Collection</span>
+            <span>{certT.heading}</span>
           </span>
-          <span className="cert-count-badge">{CERTS.length} Earned</span>
+          <span className="cert-count-badge">{CERTS.length} {certT.earnedSuffix}</span>
         </div>
 
         <div className="cert-badges-grid">
           {CERTS.map((cert, idx) => {
             const IconComponent = cert.Icon;
+            const localizedType = certT.types[cert.id] || cert.type;
+            const localizedSkills = certT.skills[cert.id] || cert.skills;
             return (
               <div
                 key={cert.id}
@@ -112,7 +118,7 @@ export default function CertificateBadgeBoard() {
                     className="cert-type-tag"
                     style={{ background: cert.color, color: "#fff" }}
                   >
-                    {cert.type}
+                    {localizedType}
                   </div>
 
                   {/* Icon */}
@@ -135,7 +141,7 @@ export default function CertificateBadgeBoard() {
 
                   {/* Skills */}
                   <div className="cert-skills-row">
-                    {cert.skills.map((s) => (
+                    {localizedSkills.map((s) => (
                       <span
                         key={s}
                         className="cert-skill-tag"
@@ -151,7 +157,7 @@ export default function CertificateBadgeBoard() {
                     className="cert-verified-stamp inline-flex items-center gap-1"
                     style={{ borderColor: cert.stampColor, color: cert.stampColor }}
                   >
-                    <span>VERIFIED</span>
+                    <span>{certT.verified}</span>
                     <Check size={12} strokeWidth={3} />
                   </div>
                 </div>

@@ -2637,6 +2637,74 @@
   box-shadow: 2px 2px 0 #000000;
 }
 
+/* Language Switcher Pill (EN / IN) in Header */
+.lang-toggle-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: #ffffff;
+  border: 2.5px solid #000000;
+  border-radius: 30px;
+  box-shadow: 3px 3px 0 #000000;
+}
+
+.dark .lang-toggle-group {
+  background: #1e293b;
+  border-color: #000000;
+}
+
+.lang-toggle-icon {
+  margin-left: 5px;
+  margin-right: 2px;
+  color: #475569;
+  flex-shrink: 0;
+}
+
+.dark .lang-toggle-icon {
+  color: #cbd5e1;
+}
+
+.lang-toggle-opt {
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  padding: 4px 8px;
+  border-radius: 20px;
+  cursor: pointer;
+  line-height: 1.1;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.dark .lang-toggle-opt {
+  color: #cbd5e1;
+}
+
+.lang-toggle-opt:hover:not(.active) {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.dark .lang-toggle-opt:hover:not(.active) {
+  background: #334155;
+  color: #ffffff;
+}
+
+.lang-toggle-opt.active {
+  background: #ed1c24;
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1.5px #000000;
+}
+
+.dark .lang-toggle-opt.active {
+  background: #ffda58;
+  color: #111111;
+}
+
 
 /* =========================================================
    CERTIFICATE BADGE BOARD - CertificateBadgeBoard.jsx

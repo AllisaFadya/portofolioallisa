@@ -696,7 +696,26 @@ html.dark .section-subtitle {
 /* ============================================================
    RESPONSIVE CORE RULES (TABLETS & MOBILE)
    ============================================================ */
-@media (max-width: 960px) {
+@media (max-width: 1180px) {
+  .nav {
+    gap: 10px;
+    padding: 7px 14px;
+  }
+  .nav-desktop-links {
+    gap: 10px;
+  }
+  .nav a {
+    font-size: 0.84rem;
+    white-space: nowrap;
+  }
+  .theme-toggle-btn,
+  .sound-toggle-btn {
+    padding: 5px 10px;
+    font-size: 0.78rem;
+  }
+}
+
+@media (max-width: 1024px) {
   .nav-desktop-links {
     display: none !important;
   }
@@ -730,12 +749,26 @@ html.dark .section-subtitle {
     padding: 0 8px;
   }
   .nav {
-    padding: 6px 12px;
+    padding: 6px 10px;
+    gap: 6px;
+  }
+  .nav-controls-group {
+    gap: 5px;
+  }
+  .lang-toggle-group {
+    padding: 2px;
+  }
+  .lang-toggle-icon {
+    display: none;
+  }
+  .lang-toggle-opt {
+    padding: 4px 7px !important;
+    font-size: 0.72rem !important;
   }
   .theme-toggle-btn,
   .sound-toggle-btn {
-    padding: 5px 10px !important;
-    font-size: 0.76rem !important;
+    padding: 5px 8px !important;
+    font-size: 0.74rem !important;
   }
   .section-title {
     font-size: 1.85rem !important;

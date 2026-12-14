@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import { useLanguage } from "../context/languageContext";
+import { COMPONENT_TRANSLATIONS } from "../data/translations";
 import {
   Smile,
   Wrench,
@@ -99,6 +101,8 @@ const SKILL_CATEGORIES = [
 ];
 
 export default function SkillTreePanel() {
+  const { lang } = useLanguage();
+  const skillT = (COMPONENT_TRANSLATIONS[lang] || COMPONENT_TRANSLATIONS.en).skills;
   const [activeTab, setActiveTab] = useState("soft");
 
   const activeCategory = SKILL_CATEGORIES.find((c) => c.id === activeTab);
@@ -129,7 +133,7 @@ export default function SkillTreePanel() {
               <span className="skill-tab-icon inline-flex items-center">
                 <TabIcon size={16} strokeWidth={2.3} />
               </span>
-              <span>{cat.label}</span>
+              <span>{skillT.tabs[cat.id] || cat.label}</span>
             </button>
           );
         })}
@@ -164,7 +168,7 @@ export default function SkillTreePanel() {
                   >
                     <ItemIcon size={15} strokeWidth={2.4} />
                   </span>
-                  <span className="soft-skill-name">{item.name}</span>
+                  <span className="soft-skill-name">{skillT.softItems[i] || item.name}</span>
                 </div>
               );
             })}
@@ -197,7 +201,7 @@ export default function SkillTreePanel() {
                       className="hard-skill-name"
                       style={{ color: activeCategory.borderColor }}
                     >
-                      {item.name}
+                      {skillT.hardItems[i] || item.name}
                     </div>
                     {item.tools && (
                       <div className="hard-skill-tools">{item.tools}</div>
@@ -212,52 +216,55 @@ export default function SkillTreePanel() {
         {/* Languages */}
         {activeTab === "language" && (
           <div className="lang-skills-list">
-            {activeCategory.items.map((item, i) => (
-              <div
-                key={i}
-                className="lang-skill-item"
-                style={{ animationDelay: `${i * 0.15}s` }}
-              >
-                <div className="lang-header-row">
-                  <span
-                    className="inline-flex items-center justify-center w-8 h-6 rounded-md border-2 border-black text-xs font-black bg-white"
-                    style={{ color: activeCategory.borderColor }}
-                  >
-                    {item.code}
-                  </span>
-                  <span
-                    className="lang-name"
-                    style={{ color: activeCategory.borderColor }}
-                  >
-                    {item.name}
-                  </span>
-                  <span
-                    className="lang-level-badge"
-                    style={{
-                      background: activeCategory.color,
-                      color: "#fff",
-                    }}
-                  >
-                    {item.level}
-                  </span>
-                </div>
-                <div className="lang-bar-track">
-                  <div
-                    className="lang-bar-fill"
-                    style={{
-                      width: `${item.bar}%`,
-                      background: `linear-gradient(90deg, ${activeCategory.color}, ${activeCategory.borderColor})`,
-                    }}
-                  />
-                </div>
+            {activeCategory.items.map((item, i) => {
+              const localizedLang = skillT.langItems[i] || item;
+              return (
                 <div
-                  className="lang-bar-pct"
-                  style={{ color: activeCategory.borderColor }}
+                  key={i}
+                  className="lang-skill-item"
+                  style={{ animationDelay: `${i * 0.15}s` }}
                 >
-                  {item.bar}%
+                  <div className="lang-header-row">
+                    <span
+                      className="inline-flex items-center justify-center w-8 h-6 rounded-md border-2 border-black text-xs font-black bg-white"
+                      style={{ color: activeCategory.borderColor }}
+                    >
+                      {item.code}
+                    </span>
+                    <span
+                      className="lang-name"
+                      style={{ color: activeCategory.borderColor }}
+                    >
+                      {localizedLang.name}
+                    </span>
+                    <span
+                      className="lang-level-badge"
+                      style={{
+                        background: activeCategory.color,
+                        color: "#fff",
+                      }}
+                    >
+                      {localizedLang.level}
+                    </span>
+                  </div>
+                  <div className="lang-bar-track">
+                    <div
+                      className="lang-bar-fill"
+                      style={{
+                        width: `${item.bar}%`,
+                        background: `linear-gradient(90deg, ${activeCategory.color}, ${activeCategory.borderColor})`,
+                      }}
+                    />
+                  </div>
+                  <div
+                    className="lang-bar-pct"
+                    style={{ color: activeCategory.borderColor }}
+                  >
+                    {item.bar}%
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

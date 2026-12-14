@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { playClickSound, playCarHornSound } from "../utils/audio";
+import { useLanguage } from "../context/languageContext";
+import { COMPONENT_TRANSLATIONS } from "../data/translations";
 import {
   Calendar,
   Building2,
@@ -29,6 +31,8 @@ export default function CareerJourneyRoad({
   onOpenPhotos,
   soundEnabled = true,
 }) {
+  const { lang } = useLanguage();
+  const roadT = (COMPONENT_TRANSLATIONS[lang] || COMPONENT_TRANSLATIONS.en).road;
   const [honking, setHonking] = useState(false);
   const [carTranslateY, setCarTranslateY] = useState(0);
   const roadTimelineRef = useRef(null);
@@ -73,7 +77,7 @@ export default function CareerJourneyRoad({
         <div className="road-sign-post">
           <span className="road-sign-text inline-flex items-center gap-2">
             <Compass size={16} />
-            <span>ALLISA&apos;S CAREER EXPEDITION · KASUKABE EXPRESS</span>
+            <span>{roadT.banner}</span>
           </span>
         </div>
       </div>
@@ -96,7 +100,7 @@ export default function CareerJourneyRoad({
                 handleHonk();
               }
             }}
-            title="Click to sound the horn! 📣"
+            title={roadT.hornTitle}
             role="button"
             tabIndex={0}
           >
@@ -149,7 +153,7 @@ export default function CareerJourneyRoad({
               {/* Speech bubble / Horn Button */}
               <div className="shinchan-speech-bubble">
                 <Megaphone size={13} className="shinchan-horn-icon" aria-hidden="true" />
-                <span>{honking ? "Beep beep!" : "Horn"}</span>
+                <span>{honking ? roadT.hornHonking : roadT.hornIdle}</span>
               </div>
             </div>
           </div>
@@ -174,7 +178,7 @@ export default function CareerJourneyRoad({
                     return <StationIcon size={20} strokeWidth={2.3} />;
                   })()}
                 </div>
-                <div className="station-num">STOP #{index + 1}</div>
+                <div className="station-num">{roadT.stopPrefix}{index + 1}</div>
               </div>
 
               {/* Station Milestone Content Card */}
@@ -183,7 +187,7 @@ export default function CareerJourneyRoad({
                   <div className="flex items-center gap-2">
                     <span className="station-badge">
                       <MapPin size={12} className="inline mr-1 text-red-600" />
-                      BUS STOP {index + 1}
+                      {roadT.busStopPrefix}{index + 1}
                     </span>
                     <span className="station-period-pill">
                       <Calendar size={12} className="inline mr-1" />
@@ -226,7 +230,7 @@ export default function CareerJourneyRoad({
                         onOpenPhotos(exp);
                       }}
                     >
-                      <span>View Photo</span>
+                      <span>{roadT.viewPhoto}</span>
                     </button>
                   </div>
                 )}

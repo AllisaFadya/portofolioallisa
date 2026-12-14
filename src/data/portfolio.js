@@ -415,3 +415,253 @@ export const PAJAMA_SHAPES = [
   { type: "square", top: "95%", left: "26%", rot: -32 },
   { type: "circle", top: "94%", left: "79%", rot: 5 },
 ];
+
+const EXPERIENCE_ID_TRANSLATIONS = {
+  itm: {
+    period: "2026 — Sekarang",
+    role: "Helpdesk",
+    place: "PT Indo Techno Medic",
+    description:
+      "Memberikan dukungan aplikasi SIMRS (Sistem Informasi Manajemen Rumah Sakit) dengan menangani pertanyaan pengguna, menerima dan mendokumentasikan kendala teknis serta permintaan fitur dari rumah sakit, berkoordinasi dengan tim pengembang untuk troubleshooting dan penyelesaian, serta memantau progres penanganan agar tindak lanjut tepat waktu dan komunikatif.",
+    highlights: [
+      "Dukungan aplikasi SIMRS & pendampingan pengguna",
+      "Pelacakan, klasifikasi & prioritas kendala",
+      "Koordinasi teknis & tindak lanjut developer",
+      "Komunikasi dengan klien rumah sakit",
+      "Dokumentasi & panduan pengguna",
+    ],
+  },
+  shopee: {
+    period: "Nov 2025 — Jan 2026",
+    role: "Live Chat Customer Support",
+    place: "Shopee Indonesia",
+    description:
+      "Membantu penjual e-commerce melalui layanan live chat secara real-time, menjawab pertanyaan operasional toko, menangani kendala logistik, serta melakukan eskalasi isu platform.",
+    highlights: [
+      "Layanan pelanggan via live chat",
+      "Pendampingan penjual e-commerce",
+      "Komunikasi tertulis yang profesional",
+      "Penyelesaian masalah secara cepat",
+    ],
+    photoCaptions: [
+      "Ruang Kerja Shopee Indonesia",
+      "Kolaborasi tim di Shopee",
+      "Aktivitas kerja di Shopee",
+    ],
+  },
+  freelance: {
+    period: "Des 2024 — Sekarang",
+    role: "Freelance Data Analyst & Web Developer",
+    place: "Remote / Berbasis Proyek",
+    description:
+      "Membangun alur kerja data untuk web scraping, pembersihan data, analisis data eksploratif (EDA), serta pemodelan prediktif menggunakan Python, R, dan Excel untuk proyek akademik maupun klien bisnis.",
+    highlights: [
+      "Pengumpulan & pembersihan data",
+      "Analisis dengan Python, R & Excel",
+      "Visualisasi data interaktif",
+      "Laporan riset yang komprehensif",
+    ],
+  },
+  bimawa: {
+    period: "Jun 2022 — Jul 2024",
+    role: "Staf Layanan Mahasiswa & Tracer Study",
+    place: "BIMAWA — Universitas Ahmad Dahlan",
+    description:
+      "Mendukung layanan pertanyaan mahasiswa dan alumni secara langsung maupun digital, mengelola survei tracer study universitas, serta mengolah data survei menjadi laporan eksekutif.",
+    highlights: [
+      "Layanan mahasiswa & alumni",
+      "Pengelolaan & tindak lanjut survei tracer study",
+      "Dukungan administrasi & pengelolaan data",
+      "Google Sheets & Microsoft Excel",
+      "Pengolahan data, rekap & pelaporan",
+      "Komunikasi & koordinasi layanan",
+    ],
+    photoCaptions: [
+      "Kegiatan Layanan Mahasiswa BIMAWA",
+      "Tracer Study & Kolaborasi Tim",
+    ],
+  },
+  diskominfo: {
+    period: "Agu — Des 2023",
+    role: "IT Intern Web Developer",
+    place: "Dinas Komunikasi dan Informatika Kab. Kebumen",
+    description:
+      "Mengembangkan aplikasi web menggunakan CodeIgniter 3 dan MySQL, merancang antarmuka pengguna yang rapi, serta mendigitalisasi arsip dokumen dinas.",
+    highlights: [
+      "Pengembangan web full-stack",
+      "HTML, CSS, JavaScript, PHP",
+      "Framework CodeIgniter 3",
+      "Klasifikasi dokumen digital",
+    ],
+    photoCaptions: ["Magang di Diskominfo Kebumen"],
+  },
+  jayadigital: {
+    period: "Mar — Agu 2023",
+    role: "UI Designer",
+    place: "Jaya Digital, Kalimantan Tengah",
+    description:
+      "Merancang identitas merek dan desain antarmuka (UI) sesuai kebutuhan klien dengan menganalisis referensi visual, menyusun wireframe, serta membangun layout yang selaras dengan proses bisnis.",
+    highlights: [
+      "Membuat desain logo tim dan logo klien",
+      "Menganalisis referensi UI design sesuai keinginan klien",
+      "Menyusun wireframe terstruktur untuk alur pengguna utama",
+      "Membuat layout UI berdasarkan proses bisnis yang telah dibuat",
+    ],
+  },
+};
+
+const PROJECT_ID_TRANSLATIONS = {
+  "katalog-lensakita": {
+    title: "Lensa Kita Public Catalog Bridge",
+    category: "Aplikasi Web",
+    desc: "Katalog sewa publik real-time yang terhubung langsung dengan database admin Lensa Kita.",
+    details:
+      "Katalog penyewaan kamera & lensa responsif yang dibangun dengan HTML5, Tailwind CSS, dan Vanilla JavaScript, terhubung melalui API bridge Native PHP (`bridge/api/katalog.php`) ke database MySQL admin Laravel untuk sinkronisasi stok unit langsung, cek jadwal ketersediaan, serta keranjang booking multi-unit.",
+    highlights: [
+      "API bridge PHP real-time yang menyinkronkan stok dengan database Admin",
+      "Pengecek jadwal & durasi sewa interaktif",
+      "Keranjang booking multi-unit & lencana ketersediaan langsung",
+    ],
+    photoCaptions: [
+      "Katalog Lensa Kita — Tampilan Unit Real-Time",
+      "Katalog Lensa Kita — Alur Jadwal & Booking",
+    ],
+  },
+  lensa: {
+    title: "Lensa Kita",
+    category: "Aplikasi Web",
+    desc: "Aplikasi Web Manajemen Sewa & Admin yang dibangun menggunakan Laravel.",
+    details:
+      "Sistem manajemen penyewaan berbasis web yang dirancang untuk membantu staf mengelola sewa perlengkapan kamera, verifikasi pelanggan, ketersediaan inventaris, dan pelaporan transaksi.",
+    highlights: [
+      "Operasional penyewaan & penjadwalan",
+      "Manajemen pelanggan & inventaris",
+      "Bukti transaksi otomatis",
+    ],
+    photoCaptions: [
+      "Lensa Kita - Dashboard",
+      "Lensa Kita - Formulir Sewa",
+    ],
+  },
+  ocr: {
+    title: "Sistem Klasifikasi Aksara Bali",
+    category: "Aplikasi Web Deep Learning",
+    desc: "Aplikasi web Flask interaktif yang mengintegrasikan model TensorFlow/Keras SavedModel untuk klasifikasi aksara Bali secara real-time.",
+    details:
+      "SistemAksara — Web Pengenalan Citra Aksara Bali Berbasis Deep Learning. Aplikasi web interaktif untuk mendeteksi dan mengklasifikasikan karakter Aksara Bali dari unggahan gambar pengguna. Dibangun menggunakan Python dan Flask dengan arsitektur modular (Application Factory dan Blueprints), menghubungkan antarmuka HTML/CSS/JavaScript dengan model TensorFlow/Keras SavedModel untuk prediksi real-time dan visualisasi hasil (Matplotlib).",
+    highlights: [
+      "Aplikasi web Flask yang mengintegrasikan TensorFlow/Keras SavedModel untuk klasifikasi Aksara Bali real-time",
+      "Backend modular dengan Flask Blueprints (routes, utils, templates) untuk memisahkan routing, pra-pemrosesan citra, dan inferensi",
+      "Visualisasi prediksi Matplotlib & pengelolaan bobot model berukuran besar menggunakan Git LFS",
+    ],
+    photoCaptions: [
+      "SistemAksara — Antarmuka Web",
+      "SistemAksara — Hasil Klasifikasi",
+      "SistemAksara — Visualisasi Matplotlib",
+    ],
+  },
+  bpjs: {
+    title: "BPJS Ketenagakerjaan Tolitoli",
+    category: "Landing Page Perusahaan",
+    desc: "Landing page responsif untuk menyajikan layanan publik dan program BPJS Ketenagakerjaan.",
+    details:
+      "Landing page perusahaan responsif yang dikembangkan untuk menyampaikan program jaminan sosial ketenagakerjaan, informasi publik, serta akses layanan bagi cabang BPJS Ketenagakerjaan Tolitoli.",
+    highlights: [
+      "Tata letak responsif",
+      "Informasi layanan publik",
+      "Akses informasi interaktif",
+    ],
+    photoCaptions: [
+      "BPJS Ketenagakerjaan Tolitoli",
+      "BPJS Ketenagakerjaan Tolitoli",
+    ],
+  },
+  analysis: {
+    title: "Data Analysis Collection",
+    category: "Analisis Data",
+    desc: "Analisis data eksploratif mencakup smoothing, clustering, dan association rules.",
+    details:
+      "Kumpulan proyek data science dan eksperimen statistik meliputi data smoothing, klasterisasi prevalensi stunting, analisis asosiasi Apriori, dan peramalan deret waktu (forecasting).",
+    highlights: [
+      "Data smoothing & penyaringan anomali",
+      "Klasterisasi K-Means & validasi",
+      "Apriori rule mining & forecasting",
+    ],
+    photoCaptions: [
+      "Klasterisasi (Clustering)",
+      "Decision Tree",
+      "Peramalan (Forecasting)",
+      "Smoothing",
+      "Prevalensi Stunting",
+    ],
+  },
+  scraping: {
+    title: "Data Analysis & Web Scraping",
+    category: "Pengumpulan Data",
+    desc: "Alur pengumpulan data dengan Python melalui scraping Twitter dan artikel berita publik.",
+    details:
+      "Pipeline web scraping otomatis untuk mengumpulkan ribuan cuitan media sosial dan artikel berita daring guna eksperimen analisis sentimen dan prapemrosesan NLP.",
+    highlights: [
+      "Scraping Twitter · 4.000+ tweet",
+      "Scraping Berita · 9.000+ data",
+      "Alur Regex & pembersihan teks",
+    ],
+  },
+  spk: {
+    title: "Sistem Prioritas Infrastruktur",
+    category: "Sistem Pendukung Keputusan",
+    desc: "Sistem pendukung keputusan prioritas infrastruktur desa menggunakan metode AHP & WP.",
+    details:
+      "Proyek skripsi sarjana yang mengimplementasikan Analytical Hierarchy Process (AHP) untuk pembobotan kriteria dan Weighted Product (WP) untuk pemeringkatan usulan infrastruktur desa secara objektif.",
+    highlights: [
+      "Mesin pembobotan kriteria AHP",
+      "Algoritma pemeringkatan Weighted Product",
+      "Laporan perbandingan prioritas visual",
+    ],
+  },
+  magang: {
+    title: "Sistem Informasi Magang",
+    category: "Sistem Informasi",
+    desc: "Sistem informasi web terpusat untuk mengelola peserta magang.",
+    details:
+      "Sistem informasi berbasis web yang dirancang untuk mengelola pendaftar magang, penjadwalan penempatan, pelacakan evaluasi berkala, serta pencatatan administrasi dalam satu basis data terpusat.",
+    highlights: [
+      "Data peserta magang",
+      "Pelacakan berkas administrasi",
+      "Modul evaluasi & pelaporan",
+    ],
+  },
+};
+
+function mergeLocalizedItem(item, tr) {
+  if (!tr) return item;
+  const photos = tr.photoCaptions
+    ? (item.photos || []).map((p, idx) => ({
+        ...p,
+        caption: tr.photoCaptions[idx] ?? p.caption,
+      }))
+    : item.photos;
+
+  const { photoCaptions: _omit, ...restTr } = tr;
+  return {
+    ...item,
+    ...restTr,
+    photos,
+  };
+}
+
+/** Returns career experiences localized to `"en"` or `"id"`. */
+export function getExperiences(lang = "en") {
+  if (lang !== "id") return experiences;
+  return experiences.map((exp) =>
+    mergeLocalizedItem(exp, EXPERIENCE_ID_TRANSLATIONS[exp.id])
+  );
+}
+
+/** Returns portfolio projects localized to `"en"` or `"id"`. */
+export function getProjects(lang = "en") {
+  if (lang !== "id") return projects;
+  return projects.map((proj) =>
+    mergeLocalizedItem(proj, PROJECT_ID_TRANSLATIONS[proj.id])
+  );
+}
