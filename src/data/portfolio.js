@@ -1,4 +1,5 @@
 export const myProfilePhotos = [
+  { src: "/photo/all8.jpeg", caption: "Allisa Fadya ✿" },
   { src: "/photo/all1.jpeg", caption: "Curious mind, always learning ✿" },
   { src: "/photo/all2.jpeg", caption: "A little moment of Allisa 💻" },
 ];

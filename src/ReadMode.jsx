@@ -292,7 +292,11 @@ export default function ReadMode() {
 
   // Hero Photo Toggle (every 5 seconds)
   const [heroPhotoIdx, setHeroPhotoIdx] = useState(0);
-  const HERO_PHOTOS = ["/photo/all1.jpeg", "/photo/all2.jpeg"];
+  const HERO_PHOTOS = [
+    "/photo/all8.jpeg",
+    "/photo/all1.jpeg",
+    "/photo/all2.jpeg",
+  ];
 
   // Typewriter effect state
   const [typewriterText, setTypewriterText] = useState("");
@@ -317,10 +321,10 @@ export default function ReadMode() {
   // Hero photo auto-switching every 5 seconds
   useEffect(() => {
     const photoTimer = setInterval(() => {
-      setHeroPhotoIdx((prev) => (prev === 0 ? 1 : 0));
+      setHeroPhotoIdx((prev) => (prev + 1) % HERO_PHOTOS.length);
     }, 5000);
     return () => clearInterval(photoTimer);
-  }, []);
+  }, [HERO_PHOTOS.length]);
 
   // Typewriter hook logic
   useEffect(() => {
@@ -1003,7 +1007,7 @@ export default function ReadMode() {
               {/* Photo Frame Column: Auto-switching, rotating double border & glow */}
               <div className="hero-photo-showcase">
                 <div
-                  className={`hero-photo-rotating-stage ${heroPhotoIdx === 0 ? "theme-blue" : "theme-red"
+                  className={`hero-photo-rotating-stage ${heroPhotoIdx % 2 === 0 ? "theme-blue" : "theme-red"
                     }`}
                 >
                   {/* Outer Rotating Double-border Ring */}
@@ -1011,23 +1015,20 @@ export default function ReadMode() {
 
                   {/* Inner Main Photo Frame with Glow Pulsing */}
                   <div className="hero-photo-inner-frame">
-                    <img
-                      src={HERO_PHOTOS[0]}
-                      alt="Allisa Fadya "
-                      className={`hero-crossfade-img ${heroPhotoIdx === 0 ? "is-visible" : "is-hidden"
-                        }`}
-                    />
-                    <img
-                      src={HERO_PHOTOS[1]}
-                      alt="Allisa Fadya "
-                      className={`hero-crossfade-img ${heroPhotoIdx === 1 ? "is-visible" : "is-hidden"
-                        }`}
-                    />
+                    {HERO_PHOTOS.map((src, idx) => (
+                      <img
+                        key={src}
+                        src={src}
+                        alt="Allisa Fadya"
+                        className={`hero-crossfade-img ${heroPhotoIdx === idx ? "is-visible" : "is-hidden"
+                          }`}
+                      />
+                    ))}
 
                     {/* Profile Badge */}
                     <div className="hero-photo-badge">
                       <span className="inline-flex items-center gap-1.5">
-                        {heroPhotoIdx === 0 ? (
+                        {heroPhotoIdx % 2 === 0 ? (
                           <>
                             <Star size={12} className="fill-yellow-400 text-black" />
                             <span>Allisa</span>
